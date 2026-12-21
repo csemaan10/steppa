@@ -35,7 +35,19 @@ import {
   type Motion,
   type RigLook,
 } from '@/components/character/rig';
+import {
+  costumeKit,
+  drawCostumeBack,
+  drawCostumeBody,
+  drawCostumeBoots,
+  drawCostumeHands,
+  drawCostumeHead,
+  drawCostumeShoulders,
+  type CostumeKit,
+} from '@/components/character/costumes/skia';
+import { COSTUME_SPECS, dressLook, showsFace } from '@/components/character/costumes/specs';
 import { CATS, DOGS, isBird, isSmallPet, type CharacterLook, type Glasses, type Pet } from '@/lib/character';
+import type { CostumeKey } from '@/lib/costumes';
 
 /**
  * Paints are shared by every character: drawing only ever changes a paint's alpha for a moment and
@@ -237,10 +249,14 @@ type Props = {
   medal?: number;
   /** Drives the pose from this clock (seconds) instead of the running one, e.g. for entrances. */
   clock?: SharedValue<number>;
+  /** Dresses them in a hero costume (the Showdown Wrapped theme) over their own outfit. */
+  costume?: CostumeKey | null;
 };
 
 /** A player's animated character, ball or other move props, and pets, drawn with Skia as one picture per frame. */
-export function CharacterCanvas({ look, seed, width = 88, animate = true, fps = 60, motion, medal, clock }: Props) {
+export function CharacterCanvas({ look: chosen, seed, width = 88, animate = true, fps = 60, motion, medal, clock, costume }: Props) {
+  // In a costume the suit replaces the outfit, and its headgear takes off what it covers.
+  const look = useMemo(() => (costume ? dressLook(chosen, costume) : chosen), [chosen, costume]);
   const own = useSceneClock(animate && !clock, fps);
   // A clock passed in (an entrance) is held to the same frame rate as the character's own.
   const time = useSteppedClock(clock ?? own, fps);
@@ -262,7 +278,7 @@ export function CharacterCanvas({ look, seed, width = 88, animate = true, fps = 
     [look.hair, look.top, look.bottom, look.topFit, look.bottomFit, look.expression, idle, look.pets, entering]
   );
 
-  const kit = useMemo(() => makeKit(shown, idle, medal), [shown, idle, medal]);
+  const kit = useMemo(() => makeKit(shown, idle, medal, costume), [shown, idle, medal, costume]);
 
   const scale = width / 120;
   const picture = useDerivedValue(() => {
@@ -326,7 +342,8 @@ function glassesPaints(look: CharacterLook): Record<string, SkPaint> {
 }
 
 /** Everything that doesn't change per frame: which parts exist, their paints, fixed shapes. */
-function makeKit(look: CharacterLook, idle: Motion, medal?: number): Kit {
+function makeKit(look: CharacterLook, idle: Motion, medal?: number, costume?: CostumeKey | null): Kit {
+  const suit = costume ? COSTUME_SPECS[costume] : null;
   const medalColors = medal === undefined ? null : MEDAL_COLORS[Math.min(Math.max(medal, 0), 2)]!;
   const { skin, topColor, pantsColor, hairColor } = look;
   const sleeveColor = look.sleeveColor ?? topColor;
@@ -396,6 +413,8 @@ function makeKit(look: CharacterLook, idle: Motion, medal?: number): Kit {
     freckles: look.freckles,
     pattern: look.pattern,
     watch: look.watch,
+    costume: costume ? costumeKit(costume, idle, makePaint) : null,
+    face: costume ? showsFace(costume) : true,
     medal: medalColors
       ? {
           strapL: makePaint(medalColors.straps[0], 1.5),
@@ -429,6 +448,8 @@ function makeKit(look: CharacterLook, idle: Motion, medal?: number): Kit {
       biceps: makePaint(armColor),
       sleeves: makePaint(sleeveColor, baggyTop ? 5.6 : 3.9),
       skin: makePaint(skin),
+      // Gloved in a costume.
+      hands: makePaint(suit ? suit.suit.gloves : skin),
       cheeks: makePaint('#FF6F91', undefined, 0.35),
       freckles: makePaint('#A0522D', undefined, 0.65),
       eyes: makePaint(look.eyeColor),
@@ -498,7 +519,7 @@ function makeKit(look: CharacterLook, idle: Motion, medal?: number): Kit {
       cardMark: makePaint('#E53935'),
       cardGlow: makePaint('#FF4FD8', undefined, 0.35),
       burst: makePaint('#FF4FD8', 0.8),
-      cape: makePaint('#D32F2F'),
+      cape: makePaint(suit?.cape ?? '#D32F2F'),
       constructGlow: makePaint('#69F0AE', 2.4, 0.3),
       constructFill: makePaint('#00E676', undefined, 0.8),
       constructShine: makePaint('#B9F6CA', undefined, 0.6),
@@ -596,6 +617,10 @@ type Kit = {
   pattern: CharacterLook['pattern'];
   watch: CharacterLook['watch'];
   medal: { strapL: SkPaint; strapR: SkPaint; rim: SkPaint; disc: SkPaint; shine: SkPaint } | null;
+  /** The hero costume's shapes, or null in their own clothes. */
+  costume: CostumeKit | null;
+  /** False under a full mask: no eyes, mouth, cheeks or brows. */
+  face: boolean;
   paint: Record<string, SkPaint>;
   smalls: SmallPet[];
   dog: { coat: SkPaint; tail: SkPaint; light: SkPaint; dark: SkPaint; tongue: SkPaint; nose: SkPaint; eye: SkPaint; blaze: boolean } | null;
@@ -862,6 +887,7 @@ function drawScene(canvas: SkCanvas, F: Frame, kit: Kit) {
   'worklet';
   const P = kit.paint;
   const S = kit.paths;
+  const C = kit.costume;
   const path = (key: string) => Skia.Path.MakeFromSVGString(F[key] as string);
   const fill = (key: string, paint: SkPaint, alpha = 1) => {
     if (alpha <= 0) return;
@@ -897,7 +923,7 @@ function drawScene(canvas: SkCanvas, F: Frame, kit: Kit) {
     canvas.translate(F.handRX as number, F.handRY as number);
     canvas.rotate(F.handRDeg as number, 0, 0);
     faded(P.ringGlow!, F.ringGlow as number, () => canvas.drawCircle(2.1, 0, 1.9, P.ringGlow!));
-    canvas.drawPath(S.finger, P.skin!);
+    canvas.drawPath(S.finger, P.hands!);
     canvas.drawPath(S.ringBand, P.ringBand!);
     canvas.drawCircle(2.1, 0, 0.36, P.ringGem!);
     canvas.restore();
@@ -932,10 +958,14 @@ function drawScene(canvas: SkCanvas, F: Frame, kit: Kit) {
   }
 
   oval(F.shadowX as number, 58.6, F.shadowRx as number, F.shadowRy as number, P.shadow!);
+  if (C) drawCostumeBack(canvas, F, C);
   if (kit.hoodie) canvas.drawCircle(F.hoodX as number, F.hoodY as number, 10.1, P.hood!);
   if (kit.longHair) fill('hairBack', P.hair!);
   if (kit.idle === 'jumprope' && !F.ropeFront) fill('rope', P.rope!);
-  if (kit.idle === 'hero' || kit.idle === 'flight') fill('cape', P.cape!);
+  // In a caped costume, an entrance that flies its own cape (e-fly) shows it too, in the costume's colour.
+  if (kit.idle === 'hero' || kit.idle === 'flight' || (C && C.cape && typeof F.cape === 'string')) {
+    fill('cape', P.cape!);
+  }
   if (kit.idle === 'skate') {
     const dust = F.dustO as number;
     if (dust > 0) {
@@ -959,6 +989,7 @@ function drawScene(canvas: SkCanvas, F: Frame, kit: Kit) {
     fill('baggyPants', P.pants!);
     fill('baggyKnees', P.pants!);
   }
+  if (C) drawCostumeBoots(canvas, F, C);
   fill('shoes', P.shoes!);
   // Tops go over the bottoms, so a skirt is drawn first and the shirt hangs over its waist. Sitting
   // cross-legged the shirt stops at the waist instead, with the skirt in front of the legs below it.
@@ -983,18 +1014,21 @@ function drawScene(canvas: SkCanvas, F: Frame, kit: Kit) {
     canvas.drawPath(S[kit.pattern], kit.pattern === 'stripes' ? P.patternLine! : P.patternFill!);
     canvas.restore();
   }
+  if (C) drawCostumeBody(canvas, F, C);
   const armSet = (alpha: number, back: boolean) => {
     if (alpha <= 0) return;
     if (!back && kit.idle.startsWith('p-')) fill('arms', P.armEdge!);
     fill('arms', P.arms!);
     if (back && kit.idle === 'flex') fill('biceps', P.biceps!);
     if (kit.tee) fill('sleeves', P.sleeves!);
-    fill('hands', P.skin!);
-    if (kit.idle === 'p-peace') fill('fingers', P.skin!);
+    if (C) drawCostumeHands(canvas, F, C);
+    fill('hands', P.hands!);
+    if (kit.idle === 'p-peace') fill('fingers', P.hands!);
     watch();
     ring();
   };
   armSet(F.armsBack as number, true);
+  if (C) drawCostumeShoulders(canvas, F, C);
   if (kit.idle === 'weights') {
     for (const [x, y] of [
       [F.handLX as number, F.handLY as number],
@@ -1029,7 +1063,7 @@ function drawScene(canvas: SkCanvas, F: Frame, kit: Kit) {
     fill('guitarStrings', P.guitarStrings!);
     // The strumming forearm and hand in front of the strings.
     fill('strumArm', P.arms!);
-    fill('strumHand', P.skin!);
+    fill('strumHand', P.hands!);
   }
   if (kit.idle === 'tennis') {
     fill('racketHandle', P.racketHandle!);
@@ -1037,9 +1071,10 @@ function drawScene(canvas: SkCanvas, F: Frame, kit: Kit) {
     fill('racketHead', P.racketFrame!);
   }
 
-  fill('head', P.skin!);
+  // No face under a full mask (dressLook has already taken off its hair, glasses and facial hair).
+  if (kit.face) fill('head', P.skin!);
   // No blush under a beard or stubble.
-  if (kit.facialHair !== 'beard' && kit.facialHair !== 'stubble') fill('cheeks', P.cheeks!);
+  if (kit.face && kit.facialHair !== 'beard' && kit.facialHair !== 'stubble') fill('cheeks', P.cheeks!);
   if (kit.freckles || kit.facialHair !== 'none') {
     inHead();
     if (kit.freckles) canvas.drawPath(S.freckles, P.freckles!);
@@ -1051,14 +1086,17 @@ function drawScene(canvas: SkCanvas, F: Frame, kit: Kit) {
     } else if (fh === 'disconnected') canvas.drawPath(S.chinTuft, P.hair!);
     canvas.restore();
   }
-  fill('eyes', P.eyes!);
-  fill('mouth', P.mouth!, F.mouthO as number);
-  fill('grin', P.grinFill!, F.grinO as number);
-  fill('grin', P.mouth!, F.grinO as number);
+  if (kit.face) {
+    fill('eyes', P.eyes!);
+    fill('mouth', P.mouth!, F.mouthO as number);
+    fill('grin', P.grinFill!, F.grinO as number);
+    fill('grin', P.mouth!, F.grinO as number);
+  }
   const moustache = kit.facialHair === 'moustache' || kit.facialHair === 'disconnected';
-  if (F.ohO || moustache) {
+  const oh = kit.face && !!F.ohO;
+  if (oh || moustache) {
     inHead();
-    if (F.ohO) canvas.drawPath(S.oh, P.mouthFill!);
+    if (oh) canvas.drawPath(S.oh, P.mouthFill!);
     if (moustache) canvas.drawPath(S.moustache, P.hair!);
     canvas.restore();
   }
@@ -1111,9 +1149,19 @@ function drawScene(canvas: SkCanvas, F: Frame, kit: Kit) {
     else if (g !== 'sport' && g !== 'visor') canvas.drawPath(S.glint, P.glint!);
     canvas.restore();
   }
+  if (C) {
+    // Brows and tears go under the headgear's brow; none under a full mask.
+    if (kit.face) {
+      if (kit.idle === 'sad' || F.angry) fill('brows', P.brows!);
+      if (kit.idle === 'sad') fill('tear', P.tear!, F.tearO as number);
+    }
+    drawCostumeHead(canvas, F, C);
+  }
   if (kit.bird) drawBird(canvas, F, kit);
-  if (kit.idle === 'sad' || F.angry) fill('brows', P.brows!);
-  if (kit.idle === 'sad') fill('tear', P.tear!, F.tearO as number);
+  if (!C) {
+    if (kit.idle === 'sad' || F.angry) fill('brows', P.brows!);
+    if (kit.idle === 'sad') fill('tear', P.tear!, F.tearO as number);
+  }
   if (kit.frontArms) armSet(F.armsFront as number, false);
   // In front of the hands, which circle behind it.
   if (kit.idle === 'spell') {

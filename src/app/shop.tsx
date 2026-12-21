@@ -25,8 +25,10 @@ import { PetPostcardModal, type OpenPostcard } from '@/components/pet-adventures
 import { usePetPlay } from '@/components/pet-play';
 import { TreatsSheet } from '@/components/pet-treats';
 import { TreatIcon } from '@/components/treat-icon';
-import { PrimaryTabs } from '@/components/primary-tabs';
-import { BuyCard, LooksTab } from '@/components/shop/looks-tab';
+import { SegmentedTabs } from '@/components/segmented-tabs';
+import { hasFreshLooks, LooksTab } from '@/components/shop/looks-tab';
+import { PetIdentity } from '@/components/shop/pet-identity';
+import { BuyCard, ShopTab as ForSaleTab } from '@/components/shop/shop-tab';
 import { TricksTab } from '@/components/shop/tricks-tab';
 import { TripsTab, type Outing } from '@/components/shop/trips-tab';
 import { visitCardFor, type VisitCard } from '@/components/visit-postcard';
@@ -69,7 +71,7 @@ import {
 } from '@/lib/pet-adventures';
 import { toDayKey } from '@/lib/dates';
 import { timeOfDay } from '@/lib/scene-art';
-import { isShopTab, parseFresh, priceList, type Fresh, type ShopTab, type ShopThing } from '@/lib/shop';
+import { parseFresh, shopTabParam, priceList, type Fresh, type ShopTab, type ShopThing } from '@/lib/shop';
 import {
   drawWorld,
   learnedTricks,
@@ -93,21 +95,18 @@ const SMALL_STAGE = 0.45;
 /** After the treats land: the pet eats and has a go, then the trick is announced. */
 const ANNOUNCE_AFTER_MS = 1700;
 
-const TABS = [
-  { value: 'looks' as const, label: 'Looks', icon: 'tshirt-crew-outline' as const, activeIcon: 'tshirt-crew' as const },
-  {
-    value: 'tricks' as const,
-    label: 'Tricks',
-    icon: 'star-four-points-outline' as const,
-    activeIcon: 'star-four-points' as const,
-  },
-  { value: 'trips' as const, label: 'Trips', icon: 'airplane' as const },
+const TABS: { value: ShopTab; label: string }[] = [
+  { value: 'shop', label: 'Shop' },
+  { value: 'tricks', label: 'Tricks' },
+  { value: 'trips', label: 'Trips' },
+  { value: 'wardrobe', label: 'Wardrobe' },
 ];
 
 /**
- * The shop: looks you've unlocked by walking (the wardrobe), and tricks and trips you buy with
- * treats. Your pet stands on a stage at the top, wearing whatever you pick and doing what you buy.
- * `tab` opens a section; `fresh` ("3-5") marks the looks those milestones just unlocked as new.
+ * The shop: things, tricks and trips you buy with treats, and the wardrobe of looks you've unlocked by
+ * walking. Your pet stands on a stage at the top, with its name and species under it, wearing whatever
+ * you pick and doing what you buy. `tab` opens a section; `fresh` ("3-5") marks the looks those
+ * milestones just unlocked as new, and opens the wardrobe.
  */
 export default function ShopScreen() {
   const theme = useAppTheme();
@@ -190,7 +189,7 @@ export default function ShopScreen() {
           loadedVisitPostcards={data.visitPostcards}
           visitCount={data.visitCount}
           you={data.you}
-          initialTab={isShopTab(params.tab) ? params.tab : 'looks'}
+          requestedTab={shopTabParam(params.tab)}
           fresh={parseFresh(params.fresh)}
           editor={editor}
         />
@@ -213,7 +212,7 @@ function Shop({
   loadedVisitPostcards,
   visitCount,
   you,
-  initialTab,
+  requestedTab,
   fresh,
   editor,
 }: {
@@ -235,7 +234,8 @@ function Shop({
   /** How many visits it has been on. */
   visitCount: number;
   you: string;
-  initialTab: ShopTab;
+  /** The tab a link asked for; otherwise the shop opens on Shop, or the wardrobe if it has news. */
+  requestedTab: ShopTab | undefined;
   fresh: Fresh | null;
   editor: ReturnType<typeof useWorldEditor>;
 }) {
@@ -291,6 +291,10 @@ function Shop({
   const [sheetOpen, setSheetOpen] = useState(false);
   const play = usePetPlay(art.pet, { tricks: learnedTricks(fed).map((t) => t.id) });
 
+  // The wardrobe when milestones just brought new looks; otherwise the shop's things for sale.
+  const [initialTab] = useState<ShopTab>(
+    () => requestedTab ?? (hasFreshLooks(def, level, fresh, owned) ? 'wardrobe' : 'shop')
+  );
   const [tab, setTab] = useState<ShopTab>(initialTab);
   // The tabs and the stage answer a switch at once; the tab's content follows a moment behind, built
   // in the background, so a heavy one (Trips) doesn't freeze the switch while it's laid out.
@@ -311,6 +315,8 @@ function Shop({
   const visited = visitedDestinations(adventures.map((a) => a.place));
 
   const counterRef = useRef<View>(null);
+  // Each of the wardrobe's tabs starts at the top.
+  const wardrobeScroll = useRef<ScrollView>(null);
   const mouthRef = useRef<View>(null);
   const { fly, flights } = useCookieFlights();
   // Something tried on brings up a card to buy it, floating over the bottom of the screen; the
@@ -466,28 +472,28 @@ function Shop({
   }
 
   function renderTab(which: ShopTab) {
-    if (which === 'looks') {
+    if (which === 'wardrobe') {
       return (
         <LooksTab
+          onPage={() => wardrobeScroll.current?.scrollTo({ y: 0, animated: false })}
           def={def}
           level={level}
           visited={visited}
           newSouvenir={newSouvenir}
           picks={picks}
           fresh={fresh}
-          name={saved?.name ?? ''}
-          placeholder={`Your ${def.title.toLowerCase()}`}
-          onRename={editor.rename}
           onPick={pick}
           owned={owned}
-          prices={price}
-          trying={trying}
-          onTry={tryOn}
         />
       );
     }
     if (!treats) {
       return <Text style={styles.message}>Treats aren&apos;t switched on yet, so there&apos;s nothing to buy here.</Text>;
+    }
+    if (which === 'shop') {
+      return (
+        <ForSaleTab def={def} picks={picks} owned={owned} prices={price} trying={trying} onTry={tryOn} onPick={pick} />
+      );
     }
     if (which === 'tricks') {
       return (
@@ -528,14 +534,6 @@ function Shop({
       <Appbar.Header style={transparentHeader}>
         <GlassBackAction onPress={() => router.back()} />
         <Appbar.Content title="Shop" />
-        {treats ? (
-          <TreatCounter
-            count={available}
-            toNext={treats.toNext}
-            targetRef={counterRef}
-            onPress={() => setSheetOpen(true)}
-          />
-        ) : null}
       </Appbar.Header>
 
       <Animated.View style={[styles.stage, stageBox]}>
@@ -564,14 +562,39 @@ function Shop({
         </Animated.View>
       </Animated.View>
 
-      <PrimaryTabs
-        value={tab}
-        onChange={(next) => {
-          setTab(next);
-          setTrying(null);
-        }}
-        tabs={TABS}
+      <PetIdentity
+        def={def}
+        level={level}
+        picks={picks}
+        name={saved?.name ?? ''}
+        placeholder={`Your ${def.title.toLowerCase()}`}
+        onRename={editor.rename}
+        onPick={pick}
+        trying={trying?.name ?? null}
+        balance={
+          treats ? (
+            <TreatCounter
+              count={available}
+              toNext={treats.toNext}
+              targetRef={counterRef}
+              onPress={() => setSheetOpen(true)}
+            />
+          ) : null
+        }
+        style={styles.identity}
       />
+
+      <View style={styles.tabs}>
+        <SegmentedTabs
+          value={tab}
+          onChange={(next) => {
+            setTab(next);
+            // Only the shop tries things on.
+            setTrying(null);
+          }}
+          tabs={TABS}
+        />
+      </View>
 
       {/* Each tab stays built once it's been opened, just hidden while another shows, and keeps its
           own scroll: tearing a big one down (the wardrobe, the album) and building the next froze
@@ -581,9 +604,10 @@ function Shop({
           opened.has(value) ? (
             <ShopPage key={value} visible={value === page}>
               <ScrollView
+                ref={value === 'wardrobe' ? wardrobeScroll : undefined}
                 contentContainerStyle={[
                   styles.content,
-                  { paddingBottom: insets.bottom + 32 + (buyCardShown && value === 'looks' ? BUY_CARD_ROOM : 0) },
+                  { paddingBottom: insets.bottom + 32 + (buyCardShown && value === 'shop' ? BUY_CARD_ROOM : 0) },
                 ]}>
                 {renderTab(value)}
               </ScrollView>
@@ -640,7 +664,7 @@ function Shop({
           onWear={() => {
             setUnpacking(null);
             setNewSouvenir(unpacking.choice.id);
-            setTab('looks');
+            setTab('wardrobe');
             pick(unpacking.slot, unpacking.choice.id);
           }}
           onLater={() => {
@@ -696,7 +720,9 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   buyCard: { position: 'absolute', left: 16, right: 16 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  stage: { alignItems: 'center', marginBottom: 8 },
+  stage: { alignItems: 'center', marginBottom: 4 },
+  identity: { marginHorizontal: 16 },
+  tabs: { marginHorizontal: 16, marginTop: 4, marginBottom: 4 },
   stageScale: { transformOrigin: 'top' },
   mouth: { position: 'absolute', width: 4, height: 4 },
   content: { padding: 16, paddingTop: 12 },

@@ -65,8 +65,15 @@ export function choiceLevel(slot: Slot, choice: Choice): number {
  */
 export function resolvePicks(def: WorldDef, level: number, saved: KindPicks | undefined): Picks {
   const picks: Picks = {};
+  // Colours carried over from merged choices (a blue kennel is now the kennel in blue).
+  const mergedColours: Record<string, string> = {};
   for (const slot of def.slots) {
-    const wanted = saved?.[slot.id];
+    let wanted = saved?.[slot.id];
+    const merged = wanted ? slot.merged?.[wanted] : undefined;
+    if (merged) {
+      mergedColours[slot.id] = saved?.[colourKey(slot.id, wanted!)] ?? merged.colour;
+      wanted = merged.into;
+    }
     const earned =
       def.souvenirs?.some((s) => s.slot === slot.id && s.choice.id === wanted) ||
       slot.choices.some((c) => c.shop && c.id === wanted);
@@ -82,7 +89,8 @@ export function resolvePicks(def: WorldDef, level: number, saved: KindPicks | un
   }
   for (const slot of COLOURABLE_SLOTS) {
     const worn = picks[slot];
-    const colour = worn && worn !== 'none' ? saved?.[colourKey(slot, worn)] : undefined;
+    // A colour picked for the thing itself wins over one carried over from a merged choice.
+    const colour = worn && worn !== 'none' ? (saved?.[colourKey(slot, worn)] ?? mergedColours[slot]) : undefined;
     if (itemColour(colour)) picks[slotColourKey(slot)] = colour!;
   }
   return picks;

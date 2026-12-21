@@ -23,6 +23,7 @@ import { PetIntroCard } from '@/components/pet-intro-card';
 import { StreakCard } from '@/components/profile-stats';
 import { ProgressRing } from '@/components/progress-ring';
 import { RecapPreview } from '@/components/recap/recap-preview';
+import { WrappedPreview } from '@/components/wrapped/wrapped-preview';
 import { SectionHeader } from '@/components/section-header';
 import { WeekDetail, type WeekDetailKind } from '@/components/week-detail';
 import { useCountUp } from '@/hooks/use-count-up';
@@ -53,6 +54,7 @@ import { syncPushToken } from '@/lib/notifications';
 import { notifyPetMilestone, syncPetPushSetting } from '@/lib/pet-milestones';
 import { firstUnseenGroup, isRecapShowing, loadRecap, markRecapSeen } from '@/lib/recap';
 import { updateWidgets } from '@/lib/widgets';
+import { wrappedYear } from '@/lib/wrapped';
 import { readWidgetState } from '@/lib/widgets/data';
 import { useUserId } from '@/providers/auth-provider';
 import { glassCard, ringTrack, screenBackground, transparentHeader, useAppTheme } from '@/theme';
@@ -78,6 +80,8 @@ async function connectAndSync(userId: string): Promise<{ health: HealthState; sy
 
 export default function TodayScreen() {
   const theme = useAppTheme();
+  // The year Steppa Wrapped is open for (December and January), or null.
+  const wrapped = wrappedYear();
   const userId = useUserId();
   const tabBarSpace = useTabBarSpace();
   const [dismissedError, setDismissedError] = useState<string | null>(null);
@@ -324,6 +328,12 @@ export default function TodayScreen() {
                 />
               </InsightTile>
             </View>
+          </Appear>
+        ) : null}
+
+        {data && wrapped !== null ? (
+          <Appear index={2}>
+            <WrappedPreview year={wrapped} />
           </Appear>
         ) : null}
 

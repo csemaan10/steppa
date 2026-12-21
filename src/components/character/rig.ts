@@ -145,6 +145,8 @@ type Pose = {
   peace?: boolean;
   /** Hands hidden (tucked under folded arms). */
   tuckHands?: boolean;
+  /** How high in the air a hop is (0 → 1), for costume capes and wings that open on a cheer. */
+  air?: number;
 };
 
 function f(n: number): string {
@@ -747,7 +749,7 @@ function pose(idle: Motion, t: number, seed: number): Pose {
       angle: 0, bob: -6 * air + crouch, tilt: 0.08 * s(0.7), shadow: 1 - 0.4 * air,
       armL: { a: 2.55 + pump, f: 2.85 + pump }, armR: { a: 2.55 - pump, f: 2.85 - pump },
       legL: 0.08 + 0.12 * crouch, legR: 0.08 + 0.12 * crouch, kneeL: 0.8 * air, kneeR: 0.8 * air,
-      eyes: blink(t, seed), mouth: { w: 5.6, curve: 2.8, open: 1 },
+      eyes: blink(t, seed), mouth: { w: 5.6, curve: 2.8, open: 1 }, air,
     };
   }
   if (idle === 'sad') {
@@ -1360,7 +1362,20 @@ export function sceneFrame(look: RigLook, t: number, seed: number): Frame {
     const foot = { x: knee.x + dir.x * (LEG / 2), y: knee.y + dir.y * (LEG / 2) };
     foot.y -= (side === 'R' ? P.liftR : P.liftL) || 0;
     const b = B(foot.x, foot.y);
-    legsD += seg(B(hip.x, hip.y), B(knee.x, knee.y), b);
+    const kb = B(knee.x, knee.y);
+    // Each knee and foot, for costume boots drawn along the shins.
+    if (i === 0) {
+      F.kneeLX = kb.x;
+      F.kneeLY = kb.y;
+      F.footLX = b.x;
+      F.footLY = b.y;
+    } else {
+      F.kneeRX = kb.x;
+      F.kneeRY = kb.y;
+      F.footRX = b.x;
+      F.footRY = b.y;
+    }
+    legsD += seg(B(hip.x, hip.y), kb, b);
     shoesD += circlePath({ x: b.x, y: b.y + 0.4 }, 2.3);
     const reach = 0.8;
     // Start the shorts a little behind the hip, along the leg, so the bare leg's rounded top never
@@ -1383,6 +1398,7 @@ export function sceneFrame(look: RigLook, t: number, seed: number): Frame {
     }
   }
   F.legs = legsD;
+  F.air = P.air || 0;
   F.shoes = shoesD;
   F.thighs = look.bottom === 'shorts' && !baggyBottom ? thighsD : 'M0 0';
   F.baggyPants = baggyD || 'M0 0';

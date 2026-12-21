@@ -924,6 +924,32 @@ function collar(body: Pen, id: string) {
     chain(body, id === 'gold');
   } else if (id === 'pearls') {
     pearls(body);
+  } else if (id === 'bell') {
+    // A teal collar with a little gold bell.
+    body.fill('M-15.5 -35Q0 -27 15.5 -35L15.5 -30.5Q0 -22.5 -15.5 -30.5Z', '#2E9C8F');
+    body.fill('M-3.6 -20.6Q-3.8 -27 0 -27.6Q3.8 -27 3.6 -20.6Z', '#F2C14E');
+    body.fill(rect(-4.2, -21.4, 8.4, 1.6), '#D9A23A');
+    body.fill(circle(0, -19.6, 1.1), '#8A5A1E');
+    body.fill(ellipse(-1.4, -24.6, 0.9, 1.6), '#FFFFFF', 0.6);
+  } else if (id === 'medal') {
+    // A gold medal on a striped ribbon.
+    body.fill(poly(-9, -33.6, -5.6, -33, -0.6, -22, -3.2, -21.4), '#4C8FE0');
+    body.fill(poly(9, -33.6, 5.6, -33, 0.6, -22, 3.2, -21.4), '#E5534B');
+    body.fill(circle(0, -18.4, 4.8), '#D9A23A');
+    body.fill(circle(0, -18.4, 3.7), '#F7C64A');
+    body.fill(star(0, -18.4, 2.6, 5, 0.5), '#FFE9A8');
+  } else if (id === 'locket') {
+    // A fine gold chain with a heart locket.
+    const links: string[] = [];
+    for (let i = 0; i <= 18; i++) {
+      const t = i / 18;
+      const y = -34 * (1 - t) ** 2 - 46 * (1 - t) * t - 34 * t * t;
+      links.push(circle(-16 + 32 * t, y, 0.75));
+    }
+    body.fill(links.join(''), '#E9AE35');
+    body.fill(heart(0, -21.6, 3.4), '#F2C14E');
+    body.fill(heart(0, -21.9, 2.2), '#F7D774');
+    body.fill(circle(-1.4, -23.4, 0.8), '#FFFFFF', 0.7);
   }
 }
 
@@ -1026,7 +1052,7 @@ const OUTFITS: Record<string, string> = {
 /** Outfits with their own neckwear, which a collar would cover up (a necklace still goes over it). */
 const NECKWEAR = ['lenin-suit', 'tuxedo', 'pirate-coat', 'jersey'];
 /** Collars that are necklaces: worn over any outfit but a scarf. */
-const NECKLACES = ['pearls', 'gold', 'diamond'];
+const NECKLACES = ['pearls', 'gold', 'diamond', 'medal', 'locket'];
 
 /** Sleeves in another colour from the rest (a tee under dungarees). */
 const SLEEVES: Record<string, string> = { overalls: '#FFD166' };
@@ -1722,6 +1748,19 @@ const CLOUD = { back: '#E9E6FF', puff: '#FFFFFF', shade: '#D8D3FA' } as const;
 /** A lilac beanbag. */
 const BEANBAG = '#A99BEA';
 const HEART_BED = '#FF8FB3';
+const DONUT = { dough: '#E2A35E', icing: '#FF8FB8' };
+const ROYAL = '#7B4FC9';
+
+/** Sprinkles scattered over a box: short coloured dashes. */
+function sprinkles(x: number, y: number, w: number, h: number): string {
+  const out: string[] = [];
+  for (let i = 0; i < 14; i++) {
+    const sx = x + ((i * 37) % 100) / 100 * w;
+    const sy = y + ((i * 53) % 100) / 100 * h;
+    out.push(i % 2 ? rect(sx, sy, 2.4, 0.9) : rect(sx, sy, 0.9, 2.4));
+  }
+  return out.join('');
+}
 
 function bed(art: Art, id: string, spot: Spot) {
   const pen = new Pen(art, ...spot);
@@ -1735,6 +1774,17 @@ function bed(art: Art, id: string, spot: Spot) {
     pen.fill(ellipse(-3, -16, 35, 18), BEANBAG);
     pen.fill(ellipse(-12, -26, 14, 5), lighter(BEANBAG, 0.25), 0.6);
     pen.fill(ellipse(2, -8, 28, 8.6), darker(BEANBAG, 0.14));
+  } else if (id === 'donut') {
+    pen.fill(ellipse(0, -8, 38, 13), DONUT.dough);
+    pen.fill(ellipse(0, -10, 35, 10.5), DONUT.icing);
+    pen.fill(sprinkles(-30, -16, 60, 9), '#FFFFFF', 0.9);
+    pen.fill(ellipse(0, -8, 25, 6.8), darker(DONUT.dough, 0.18));
+  } else if (id === 'royal') {
+    // A plump velvet cushion with gold piping and a tassel at each end.
+    pen.fill(ellipse(0, -8, 38, 13), ROYAL);
+    pen.fill(ellipse(0, -8, 31, 8.6), lighter(ROYAL, 0.25));
+    pen.fill(circle(-38, -8, 3) + circle(38, -8, 3), '#F2C14E');
+    pen.fill(poly(-40, -6, -36, -6, -37, 1, -39, 1) + poly(40, -6, 36, -6, 37, 1, 39, 1), '#D9A23A');
   } else if (id === 'heartbed') {
     pen.fill('M0 -4C-26 -8 -42 -22 -30 -32C-20 -40 -6 -34 0 -26C6 -34 20 -40 30 -32C42 -22 26 -8 0 -4Z', HEART_BED);
     pen.fill(ellipse(0, -8, 30, 8.4), lighter(HEART_BED, 0.45));
@@ -1763,6 +1813,17 @@ function bedFront(art: Art, id: string, spot: Spot) {
     pen.fill('M-31 -3A35 11 0 0 0 31 -3L30 -5A33 9.6 0 0 1 -30 -5Z', lighter(BEANBAG, 0.3), 0.7);
     return;
   }
+  if (id === 'donut') {
+    pen.fill('M-38 -8A38 13 0 0 0 38 -8L25 -8A25 6.8 0 0 1 -25 -8Z', DONUT.dough);
+    pen.fill('M-35 -6A35 10 0 0 0 35 -6L27 -6A27 6 0 0 1 -27 -6Z', DONUT.icing);
+    pen.fill(sprinkles(-26, -4, 52, 4), '#FFFFFF', 0.9);
+    return;
+  }
+  if (id === 'royal') {
+    pen.fill('M-38 -8A38 13 0 0 0 38 -8L31 -8A31 8.6 0 0 1 -31 -8Z', ROYAL);
+    pen.fill('M-34 -2A38 13 0 0 0 34 -2L33 -4A36 11 0 0 1 -33 -4Z', '#F2C14E', 0.9);
+    return;
+  }
   const color = id === 'basket' ? '#B9824F' : id === 'blue' ? '#8EC5F0' : id === 'heartbed' ? HEART_BED : '#FFAFC8';
   pen.fill('M-38 -8A38 13 0 0 0 38 -8L31 -8A31 8.6 0 0 1 -31 -8Z', color);
   pen.fill('M-34 -2A38 13 0 0 0 34 -2L33 -4A36 11 0 0 1 -33 -4Z', lighter(color, 0.3), 0.7);
@@ -1789,7 +1850,30 @@ function foodBowl(art: Art, color: string, spot: Spot) {
 function toy(art: Art, id: string, spot: Spot) {
   const pen = new Pen(art, ...spot);
   pen.fill(ellipse(0, 0.5, 11, 2.6), '#000000', 0.12);
-  if (id === 'ball') {
+  if (id === 'tennis') {
+    pen.fill(circle(0, -8, 8), '#D4E157');
+    pen.fill('M-6 -13.6Q-1 -8.6 -5.4 -2.4L-4.2 -2Q0 -8.6 -4.8 -14.4Z' + 'M6 -13.6Q1 -8.6 5.4 -2.4L4.2 -2Q0 -8.6 4.8 -14.4Z', '#FFFFFF', 0.9);
+    pen.fill(circle(-2.6, -11.6, 2), '#FFFFFF', 0.45);
+  } else if (id === 'duck') {
+    // A rubber duck.
+    pen.fill(ellipse(-1, -5.6, 10, 5.8), '#FFD54F');
+    pen.fill(circle(5, -13.6, 5.4), '#FFD54F');
+    pen.fill(ellipse(-3, -7, 5, 3), '#F5C23C');
+    pen.fill(poly(9.6, -14, 14.4, -12.6, 9.6, -11), '#FF9F43');
+    pen.fill(circle(6.6, -15, 1.1), INK);
+    pen.fill(ellipse(-2, -9.6, 3, 1.2), '#FFFFFF', 0.5);
+  } else if (id === 'teddy') {
+    const fur = '#C68A55';
+    pen.fill(ellipse(-5, -1.6, 3.4, 2.4) + ellipse(5, -1.6, 3.4, 2.4), darker(fur, 0.1));
+    pen.fill(ellipse(0, -7, 8, 7.2), fur);
+    pen.fill(ellipse(0, -6, 4.6, 4.4), '#EBC9A0');
+    pen.fill(circle(-5.2, -22, 2.8) + circle(5.2, -22, 2.8), fur);
+    pen.fill(circle(-5.2, -22, 1.4) + circle(5.2, -22, 1.4), '#EBC9A0');
+    pen.fill(circle(0, -16.6, 6.6), fur);
+    pen.fill(ellipse(0, -14.6, 3.2, 2.4), '#EBC9A0');
+    pen.fill(ellipse(0, -15.6, 1.3, 0.9) + circle(-2.6, -18.4, 0.9) + circle(2.6, -18.4, 0.9), INK);
+    bow(pen, 0, -10.2);
+  } else if (id === 'ball') {
     pen.fill(circle(0, -9, 9), '#FF6B6B');
     pen.fill('M-9 -10Q0 -4 9 -10L9 -7.6Q0 -1.6 -9 -7.6Z', '#FFFFFF');
     pen.fill(circle(-3.5, -13, 2.2), '#FFFFFF', 0.6);
@@ -1868,6 +1952,14 @@ function buddy(art: Art, id: string, layout: Layout) {
     });
     return;
   }
+  if (id === 'bunny' || id === 'tortoise') {
+    // They breathe, and hop (or plod) along whenever the pet does.
+    const [x, y, k] = layout.buddy;
+    art.fill(ellipse(x, y + 0.5 * k, 13 * k, 2.6 * k), '#000000', 0.12);
+    const draw = id === 'bunny' ? bunny : tortoise;
+    art.move({ type: 'breathe', amount: 0.04, x, y, period: 2600 }, () => draw(new Pen(art, x, y, k * 1.1)), { follow: true });
+    return;
+  }
   if (id === 'hedgehog') {
     // It breathes, and hops along whenever the pet does.
     const [x, y, k] = layout.buddy;
@@ -1895,6 +1987,32 @@ function buddy(art: Art, id: string, layout: Layout) {
     pen.fill(circle(6.4, -18.6, 1.3), INK);
     pen.fill(ellipse(5.6, -14.6, 1.8, 1.1), BLUSH, 0.6);
   }
+}
+
+/** A white bunny facing right: long ears, a cotton tail. */
+function bunny(pen: Pen) {
+  const fur = '#F4EFEA';
+  pen.fill(ellipse(-4, -0.8, 3.4, 1.6) + ellipse(5, -0.8, 3.4, 1.6), darker(fur, 0.08));
+  pen.fill(ellipse(-2, -7.6, 9.6, 7.4), fur);
+  pen.fill(circle(-11.4, -9, 2.8), '#FFFFFF');
+  pen.fill(ellipse(3.2, -24, 1.9, 6.2) + ellipse(7.6, -23.4, 1.9, 6.2), fur);
+  pen.fill(ellipse(3.2, -23.4, 0.9, 4.4) + ellipse(7.6, -22.8, 0.9, 4.4), '#FFB3C7');
+  pen.fill(circle(6.4, -14, 5.8), fur);
+  pen.fill(circle(8.4, -15, 1.2), INK);
+  pen.fill(ellipse(11.6, -12.6, 1.1, 0.8), '#FF8FA8');
+  pen.fill(ellipse(8.2, -11.6, 1.8, 1.1), BLUSH, 0.6);
+}
+
+/** A tortoise facing right: a domed shell with plates, a little head peeking out. */
+function tortoise(pen: Pen) {
+  const skin = '#A8C97F';
+  pen.fill(ellipse(-7, -1, 2.8, 2) + ellipse(6, -1, 2.8, 2), darker(skin, 0.1));
+  pen.fill('M9 -6Q14 -9 16 -6.4Q16.4 -3 12.4 -2.8Z', skin);
+  pen.fill(circle(14.6, -7.6, 3.8), skin);
+  pen.fill(circle(15.8, -8.6, 0.9), INK);
+  pen.fill('M-12 -2Q-12 -16 0 -16Q12 -16 12 -2Z', '#6E9F45');
+  pen.fill(poly(-3.6, -12.6, 3.6, -12.6, 5, -8, 0, -5, -5, -8) + poly(-11, -4, -6.6, -10.6, -5.6, -6.6, -8, -3) + poly(11, -4, 6.6, -10.6, 5.6, -6.6, 8, -3), '#8FBF5A');
+  pen.fill(rect(-12.4, -3.4, 24.8, 1.8), '#5A8538');
 }
 
 /** A hedgehog facing right: spines over its back, a pointed cream face, a button nose. */
@@ -2139,6 +2257,69 @@ function seasonal(art: Art, id: string, spot: Spot) {
   else if (id === 'festive-tree') festiveTree(art, pen);
   else if (id === 'tulips') tulips(pen);
   else if (id === 'sunflowers') sunflowers(pen);
+  else if (id === 'snowman') snowman(pen);
+  else if (id === 'eggs') eggs(pen);
+  else if (id === 'leaves') leafPile(pen);
+  else if (id === 'parasol') parasol(pen);
+}
+
+/** A snowman in a red scarf and a top hat, with a carrot nose and twig arms. */
+function snowman(pen: Pen) {
+  pen.fill(ellipse(0, 0.5, 18, 3), '#000000', 0.12);
+  pen.fill(poly(-9, -26, -21, -32, -20.4, -33.2, -8.4, -27.6) + poly(9, -26, 21, -32, 20.4, -33.2, 8.4, -27.6), '#7A4A26');
+  pen.fill(circle(0, -11, 11.5), '#FAFAFA');
+  pen.fill(ellipse(4, -8, 6, 7), '#E3E9F0', 0.7);
+  pen.fill(circle(0, -29, 8.2), '#FAFAFA');
+  pen.fill(roundRect(-8.4, -24, 16.8, 3.4, 1.4) + roundRect(3, -23, 3.6, 8, 1.2), '#E5534B');
+  pen.fill(poly(0.6, -29.6, 9, -28.2, 0.6, -27.4), '#FF9A3D');
+  pen.fill(circle(-3, -31.6, 1.1) + circle(3, -31.6, 1.1) + circle(0, -14, 1.1) + circle(0, -9, 1.1), INK);
+  pen.fill(rect(-9, -37.6, 18, 2) + rect(-6, -47, 12, 9.6), '#2F2B36');
+  pen.fill(rect(-6, -40.6, 12, 1.8), '#E5534B');
+}
+
+/** A basket of painted eggs in the grass. */
+function eggs(pen: Pen) {
+  pen.fill(ellipse(0, 0.5, 20, 3), '#000000', 0.12);
+  const colors = ['#FF9EC4', '#7FC8F8', '#FFD166', '#A8E39A'];
+  [-9, -3, 3, 9].forEach((x, i) => {
+    const y = -13 + (i % 2) * 2;
+    pen.fill(ellipse(x, y, 4, 5.4), colors[i]!);
+    pen.fill(rect(x - 3.8, y - 0.6, 7.6, 1.4), '#FFFFFF', 0.8);
+  });
+  pen.fill('M-16 -11Q0 -8 16 -11L13 0Q0 2 -13 0Z', '#C98F5A');
+  pen.fill('M-15 -7Q0 -4 15 -7L14.4 -5.4Q0 -2.4 -14.4 -5.4Z', darker('#C98F5A', 0.15));
+  pen.fill('M-16 -11Q-14 -26 0 -26Q14 -26 16 -11L13.6 -11Q12 -23.6 0 -23.6Q-12 -23.6 -13.6 -11Z', darker('#C98F5A', 0.08));
+}
+
+/** A heap of autumn leaves. */
+function leafPile(pen: Pen) {
+  pen.fill(ellipse(0, 0.5, 26, 3.4), '#000000', 0.12);
+  pen.fill('M-26 0Q-20 -14 0 -15Q20 -14 26 0Z', '#C9682A');
+  const colors = ['#E5534B', '#FF9A3D', '#F2C14E', '#B5542A'];
+  const leaves: Record<string, string[]> = {};
+  for (let i = 0; i < 18; i++) {
+    const x = -20 + ((i * 41) % 100) * 0.4;
+    const y = -2 - ((i * 29) % 100) * 0.11 * (1 - Math.abs(x) / 30);
+    (leaves[colors[i % colors.length]!] ??= []).push(ellipse(x, y, 3.2, 1.8));
+  }
+  for (const [color, d] of Object.entries(leaves)) pen.fill(d.join(''), color);
+  // A couple of leaves drifted off the pile.
+  pen.fill(ellipse(-31, -1, 3.2, 1.6) + ellipse(30, -1.6, 3, 1.5), '#F2C14E');
+}
+
+/** A striped beach parasol over a towel. */
+function parasol(pen: Pen) {
+  pen.fill(ellipse(0, 0.5, 24, 3.2), '#000000', 0.12);
+  pen.fill(poly(-22, -1, 16, -1, 20, -7, -18, -7), '#7FC8F8');
+  pen.fill(poly(-12, -1, -6, -1, -4.4, -7, -10.2, -7) + poly(4, -1, 10, -1, 11.6, -7, 5.8, -7), '#FFFFFF');
+  pen.fill(rect(-0.9, -50, 1.8, 46), '#EDEDED');
+  const wedges = [-26, -15.6, -5.2, 5.2, 15.6, 26];
+  for (let i = 0; i < wedges.length - 1; i++) {
+    const a = wedges[i]!;
+    const b = wedges[i + 1]!;
+    pen.fill(`M0 -60L${a} -44Q${(a + b) / 2} -47 ${b} -44Z`, i % 2 ? '#FFFFFF' : '#E5534B');
+  }
+  pen.fill(circle(0, -60.6, 1.6), '#E5534B');
 }
 
 // ---------- Flags (from the shop), flying from a pole in the yard ----------
@@ -2497,6 +2678,59 @@ function party(art: Art, id: string) {
   else if (id === 'fairy-lights') fairyLights(art);
   else if (id === 'pinata') pinata(art);
   else if (id === 'paper-lanterns') paperLanterns(art);
+  else if (id === 'balloons') balloonBunch(art);
+  else if (id === 'streamers') streamers(art);
+  else if (id === 'star-garland') starGarland(art);
+}
+
+/** A bunch of party balloons tied together, swaying on their strings. */
+function balloonBunch(art: Art) {
+  const knot = { x: 300, y: 112 };
+  const balloons = [
+    [284, 30, '#FF6F91'],
+    [300, 22, '#FFD166'],
+    [316, 32, '#7FC8F8'],
+    [292, 44, '#A8E39A'],
+    [310, 46, '#C9A8FF'],
+  ] as const;
+  art.move({ type: 'sway', deg: 2.5, x: knot.x, y: knot.y, period: 4600 }, () => {
+    art.fill(balloons.map(([x, y]) => `M${x} ${y + 8}L${knot.x} ${knot.y}L${knot.x + 0.6} ${knot.y}L${x + 0.6} ${y + 8}Z`).join(''), '#6A6A76', 0.7);
+    for (const [x, y, color] of balloons) {
+      art.fill(ellipse(x, y, 7, 8.4), color);
+      art.fill(poly(x - 1.4, y + 9.4, x + 1.4, y + 9.4, x, y + 7.6), darker(color, 0.1));
+      art.fill(ellipse(x - 2.4, y - 3.4, 1.6, 2.6), '#FFFFFF', 0.5);
+    }
+  });
+}
+
+/** Curly paper streamers hanging from the strings across the yard. */
+function streamers(art: Art) {
+  art.move({ type: 'sway', deg: 1, x: 180, y: -4, period: 5400 }, () => {
+    art.fill(swagStrings(0.8), '#FFFFFF', 0.8);
+    const byColor: Record<string, string[]> = {};
+    swagPoints(9).forEach(([x, y], i) => {
+      const d: string[] = [];
+      for (let j = 0; j < 4; j++) {
+        const sy = y + j * 4;
+        d.push(poly(x - 2, sy, x + 2, sy + 2, x + 2, sy + 4, x - 2, sy + 2));
+      }
+      (byColor[PARTY_COLORS[i % PARTY_COLORS.length]!] ??= []).push(d.join(''));
+    });
+    for (const [color, d] of Object.entries(byColor)) art.fill(d.join(''), color);
+  });
+}
+
+/** Gold and silver stars strung across the yard, glowing after dark. */
+function starGarland(art: Art) {
+  art.fill(swagStrings(0.8), '#3A3A44', 0.6);
+  swagPoints(8).forEach(([x, y], i) => {
+    const color = i % 2 ? '#DDE3EA' : '#F2C14E';
+    const d = star(x, y + 6, 5, 5, 0.5);
+    if (art.dark) {
+      art.light(circle(x, y + 6, 9), color, 0.25);
+      art.light(d, lighter(color, 0.3));
+    } else art.fill(d, color);
+  });
 }
 
 // ---------- Keepsakes (one for each passport page you fill) ----------
@@ -2947,12 +3181,15 @@ export const PET: WorldDef = {
       title: 'Collar',
       level: 2,
       choices: [
-        { id: 'red', label: 'Red collar', color: '#E5534B' },
-        { id: 'bandana', label: 'Blue bandana', color: '#5B9BE6' },
-        { id: 'bow', label: 'Pink bow', emoji: '🎀' },
+        { id: 'red', label: 'Collar', color: '#E5534B' },
+        { id: 'bandana', label: 'Bandana', color: '#5B9BE6' },
+        { id: 'bow', label: 'Bow', emoji: '🎀' },
         { id: 'gold', label: 'Gold chain', color: '#F2C14E', level: 12 },
         { id: 'diamond', label: 'Diamond chain', emoji: '💎', level: 16 },
         { id: 'pearls', label: 'Pearls', emoji: '🦪', shop: true },
+        { id: 'bell', label: 'Bell collar', emoji: '🔔', shop: true },
+        { id: 'medal', label: 'Medal', emoji: '🏅', shop: true },
+        { id: 'locket', label: 'Heart locket', emoji: '💛', shop: true },
         { id: 'none', label: 'None' },
       ],
     },
@@ -2968,29 +3205,34 @@ export const PET: WorldDef = {
         { id: 'frisbee', label: 'Frisbee', emoji: '🥏', shop: true },
         { id: 'rope', label: 'Tug rope', emoji: '🪢', shop: true },
         { id: 'bubbles', label: 'Bubbles', emoji: '🫧', shop: true },
+        { id: 'tennis', label: 'Tennis ball', emoji: '🎾', shop: true },
+        { id: 'duck', label: 'Rubber duck', emoji: '🦆', shop: true },
+        { id: 'teddy', label: 'Teddy', emoji: '🧸', shop: true },
       ],
     },
     {
       id: 'bed',
       title: 'Bed',
       level: 4,
+      // One cushion now, in any colour: the blue one was a second choice.
+      merged: { blue: { into: 'pink', colour: 'blue' } },
       choices: [
-        { id: 'pink', label: 'Pink cushion', color: '#FFAFC8' },
-        { id: 'blue', label: 'Blue cushion', color: '#8EC5F0' },
+        { id: 'pink', label: 'Cushion', emoji: '🛏️' },
         { id: 'basket', label: 'Wicker basket', emoji: '🧺' },
         { id: 'cloudbed', label: 'Cloud bed', emoji: '☁️', shop: true },
         { id: 'beanbag', label: 'Beanbag', emoji: '🛋️', shop: true },
         { id: 'heartbed', label: 'Heart bed', emoji: '💗', shop: true },
+        { id: 'donut', label: 'Donut bed', emoji: '🍩', shop: true },
+        { id: 'royal', label: 'Royal cushion', emoji: '👑', shop: true },
       ],
     },
     {
       id: 'bowl',
       title: 'Food bowl',
       level: 5,
+      merged: { blue: { into: 'red', colour: 'blue' }, yellow: { into: 'red', colour: 'yellow' } },
       choices: [
-        { id: 'red', label: 'Red', color: BOWLS.red },
-        { id: 'blue', label: 'Blue', color: BOWLS.blue },
-        { id: 'yellow', label: 'Yellow', color: BOWLS.yellow },
+        { id: 'red', label: 'Bowl', emoji: '🥣' },
       ],
     },
     {
@@ -3023,6 +3265,8 @@ export const PET: WorldDef = {
         { id: 'bird', label: 'Bird', emoji: '🐦' },
         { id: 'duckling', label: 'Duckling', emoji: '🐥' },
         { id: 'hedgehog', label: 'Hedgehog', emoji: '🦔', shop: true },
+        { id: 'tortoise', label: 'Tortoise', emoji: '🐢', shop: true },
+        { id: 'bunny', label: 'Bunny', emoji: '🐇', shop: true },
         { id: 'none', label: 'None' },
       ],
     },
@@ -3030,10 +3274,9 @@ export const PET: WorldDef = {
       id: 'house',
       title: 'Pet house',
       level: 8,
+      merged: { blue: { into: 'red', colour: 'blue' }, pink: { into: 'red', colour: 'pink' } },
       choices: [
-        { id: 'red', label: 'Red kennel', color: KENNELS.red },
-        { id: 'blue', label: 'Blue kennel', color: KENNELS.blue },
-        { id: 'pink', label: 'Pink kennel', color: KENNELS.pink },
+        { id: 'red', label: 'Kennel', emoji: '🛖' },
         { id: 'cottage', label: 'Cottage', emoji: '🏠', shop: true },
         { id: 'treehouse', label: 'Treehouse', emoji: '🌳', shop: true },
         { id: 'tent', label: 'Play tent', emoji: '⛺', shop: true },
@@ -3114,8 +3357,8 @@ export const PET: WorldDef = {
       level: 15,
       choices: [
         { id: 'white', label: 'Fresh whites', color: KICKS.white!.shoe },
-        { id: 'red', label: 'Red', color: KICKS.red!.shoe },
-        { id: 'gold', label: 'Gold', color: KICKS.gold!.shoe },
+        { id: 'red', label: 'Sneakers', color: KICKS.red!.shoe },
+        { id: 'gold', label: 'Gold sneakers', color: KICKS.gold!.shoe },
         { id: 'none', label: 'None' },
       ],
     },
@@ -3154,6 +3397,9 @@ export const PET: WorldDef = {
         { id: 'fairy-lights', label: 'Fairy lights', emoji: '💡', shop: true },
         { id: 'pinata', label: 'Piñata', emoji: '🪅', shop: true },
         { id: 'paper-lanterns', label: 'Paper lanterns', emoji: '🏮', shop: true },
+        { id: 'balloons', label: 'Balloons', emoji: '🎈', shop: true },
+        { id: 'streamers', label: 'Streamers', emoji: '🎊', shop: true },
+        { id: 'star-garland', label: 'Star garland', emoji: '⭐', shop: true },
         { id: 'none', label: 'None' },
       ],
     },
@@ -3167,6 +3413,10 @@ export const PET: WorldDef = {
         { id: 'festive-tree', label: 'Festive tree', emoji: '🎄', shop: true },
         { id: 'tulips', label: 'Tulips', emoji: '🌷', shop: true },
         { id: 'sunflowers', label: 'Sunflowers', emoji: '🌻', shop: true },
+        { id: 'snowman', label: 'Snowman', emoji: '⛄', shop: true },
+        { id: 'eggs', label: 'Easter eggs', emoji: '🥚', shop: true },
+        { id: 'parasol', label: 'Beach parasol', emoji: '🏖️', shop: true },
+        { id: 'leaves', label: 'Autumn leaves', emoji: '🍂', shop: true },
         { id: 'none', label: 'None' },
       ],
     },

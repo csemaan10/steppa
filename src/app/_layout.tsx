@@ -89,6 +89,7 @@ function RootNavigator() {
         <Stack.Screen name="group-settings/[id]" />
         <Stack.Screen name="settings" />
         <Stack.Screen name="recap" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="wrapped" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="journey" />
         <Stack.Screen name="shop" />
         <Stack.Screen name="playdate/[id]" />

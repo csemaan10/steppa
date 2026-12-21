@@ -80,7 +80,18 @@ export type Choice = { id: string; label: string; emoji?: string; color?: string
  * is the default, so the world gains it the moment it unlocks. Decorations end with a 'none' choice.
  * A `shop` slot only holds things from the shop (the seasonal ones), so it shows once you own one.
  */
-export type Slot = { id: string; title: string; level: number; choices: Choice[]; shop?: boolean };
+export type Slot = {
+  id: string;
+  title: string;
+  level: number;
+  choices: Choice[];
+  shop?: boolean;
+  /**
+   * Choices that were the same thing in another colour, before things could be worn in any colour:
+   * a pet saved wearing one wears `into` in `colour` (an ITEM_COLOURS id) instead.
+   */
+  merged?: Record<string, { into: string; colour: string }>;
+};
 
 /** Chosen option id for each unlocked slot. Draw functions only ever see complete, valid picks. */
 export type Picks = Record<string, string>;

@@ -1,61 +1,73 @@
-import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { Icon, Text, TextInput } from 'react-native-paper';
-import Animated, {
-  interpolate,
-  useAnimatedStyle,
-  useSharedValue,
-  withSequence,
-  withTiming,
-} from 'react-native-reanimated';
+import { Fragment, useState, type ReactNode } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Icon, Text } from 'react-native-paper';
 
 import { Button } from '@/components/button';
-import { ButtonGroup } from '@/components/button-group';
-import { TREAT } from '@/components/game/colors';
-import { NewBadge, SparkleBurst } from '@/components/game/game-fx';
-import { gameMotion } from '@/components/game/game-motion';
-import { SpendButton } from '@/components/game/spend-button';
 import { PressableScale } from '@/components/pressable-scale';
-import { TreatIcon } from '@/components/treat-icon';
+import { SectionHeader } from '@/components/section-header';
+import { GAP, ItemTile, solidFill, stepsLock, useTileSize } from '@/components/shop/item-tile';
 import { shortSteps } from '@/components/world-parts';
-import { usePressed } from '@/hooks/use-pressed';
-import type { ShopPrice } from '@/lib/api';
 import { destinationNamed } from '@/lib/pet-adventures';
-import { isFresh, onSale, saleMonths, SECTION_TITLES, SHOP, type Fresh, type ShopSection, type ShopThing } from '@/lib/shop';
+import { isFresh, type Fresh } from '@/lib/shop';
 import {
   choiceLevel,
   COLOURABLE_SLOTS,
   colourKey,
   ITEM_COLOURS,
   LEVELS,
-  NAME_LENGTH,
   slotColourKey,
-  type Choice,
   type Picks,
   type Slot,
   type WorldDef,
 } from '@/lib/world';
 import { glass, useAppTheme, withAlpha } from '@/theme';
 
-const COLUMNS = 3;
-const GAP = 10;
-/** Who your pet is rather than what it wears: kept in their own part of Looks, with its name. */
+/** Who your pet is rather than what it wears: set in PetIdentity, with its name, not in the wardrobe. */
 export const IDENTITY_SLOTS = ['species'];
 
-type Part = 'wardrobe' | 'sale' | 'pet';
-const PARTS = [
-  { value: 'wardrobe' as const, label: 'Wardrobe', icon: 'hanger' as const },
-  { value: 'sale' as const, label: 'For sale', icon: 'tag-outline' as const },
-  { value: 'pet' as const, label: 'Name & species', icon: 'paw' as const },
+/** A tab of the wardrobe: its name, its icon, and the slots on it, in order. */
+export type WardrobeGroup = { id: string; title: string; icon: string; slots: string[] };
+
+/**
+ * The wardrobe's tabs. A slot not listed here goes on the last one, so a new slot never goes missing;
+ * Souvenirs comes after them when there are souvenirs to show.
+ */
+export const WARDROBE_GROUPS: WardrobeGroup[] = [
+  { id: 'pet', title: 'Pet', icon: 'paw', slots: ['coat', 'pattern', 'eyes', 'aura'] },
+  { id: 'clothes', title: 'Clothes', icon: 'tshirt-crew', slots: ['hat', 'glasses', 'collar', 'outfit', 'kicks'] },
+  { id: 'home', title: 'Home', icon: 'home-variant', slots: ['house', 'bed', 'bowl', 'yard', 'sky'] },
+  {
+    id: 'fun',
+    title: 'Fun',
+    icon: 'party-popper',
+    slots: ['toy', 'buddy', 'friend', 'fun', 'fun2', 'party', 'flag', 'season', 'keepsake'],
+  },
 ];
-const SECTIONS: ShopSection[] = ['toys', 'wear', 'yard', 'party', 'flags', 'season', 'buddy'];
 
-/** Why a look can't be worn yet: shown small under it, and read out in full. */
-type Lock = { note: string; spoken: string; icon: string };
+/** The souvenirs' tab. */
+const SOUVENIRS = 'souvenirs';
 
-function stepsLock(level: number): Lock {
-  const steps = shortSteps(LEVELS[level]!);
-  return { note: steps, spoken: `unlocks at ${steps} steps`, icon: 'lock' };
+/** The group a slot is on: the last one if it isn't listed. */
+function groupOf(slot: string): WardrobeGroup {
+  return WARDROBE_GROUPS.find((g) => g.slots.includes(slot)) ?? WARDROBE_GROUPS[WARDROBE_GROUPS.length - 1]!;
+}
+
+/** The wardrobe's slots: the ones to dress now, and the ones still to unlock by walking. */
+function wardrobeSlots(def: WorldDef, level: number, owned: ReadonlySet<string>) {
+  const looks = def.slots.filter((s) => !IDENTITY_SLOTS.includes(s.id));
+  // Something bought for a slot shows it early; the seasonal and keepsake slots only hold such things.
+  const owns = (slot: Slot) => slot.choices.some((c) => c.shop && owned.has(c.id));
+  return {
+    unlocked: looks.filter((s) => (s.level <= level && !s.shop) || owns(s)),
+    locked: looks.filter((s) => s.level > level && !s.shop && !owns(s)),
+  };
+}
+
+const hasFresh = (slot: Slot, fresh: Fresh | null) => slot.choices.some((c) => isFresh(slot, c, fresh));
+
+/** Whether milestones just reached brought new looks, so the shop opens on the wardrobe. */
+export function hasFreshLooks(def: WorldDef, level: number, fresh: Fresh | null, owned: ReadonlySet<string>): boolean {
+  return wardrobeSlots(def, level, owned).unlocked.some((s) => hasFresh(s, fresh));
 }
 
 type Props = {
@@ -63,179 +75,108 @@ type Props = {
   level: number;
   /** Destinations it has been to (src/lib/pet-adventures.ts): their souvenirs are its to wear. */
   visited: Set<string>;
-  /** A souvenir just brought home, marked new and shelved first. */
+  /** A souvenir just brought home, marked new and opened on. */
   newSouvenir: string | null;
   /** What's worn now, for every unlocked slot. */
   picks: Picks;
-  /** Milestones just reached: their looks are marked new and shelved first. */
+  /** Milestones just reached: their looks are marked new and their tab opened on. */
   fresh: Fresh | null;
-  /** The saved name, or empty. */
-  name: string;
-  /** "Your pet", shown when it has no name. */
-  placeholder: string;
-  onRename: (name: string) => void;
   onPick: (slot: string, choice: string) => void;
   /** Things bought with treats, and keepsakes from full passport pages. */
   owned: ReadonlySet<string>;
-  /** What the shop sells, by item (empty before migration 021). */
-  prices: ReadonlyMap<string, ShopPrice>;
-  /** Shown on the pet above before you buy it (the shop floats a BuyCard for it). */
-  trying: ShopThing | null;
-  onTry: (thing: ShopThing | null) => void;
+  /** Another tab was chosen, so the shop scrolls back to the top. */
+  onPage?: () => void;
 };
 
 /**
- * Looks, in three parts. The wardrobe: every look on shelves of tiles, tap one to put it on (and
- * choose its colour, for things that come in colours), locked ones saying when they unlock, and
- * souvenirs from its trips (and keepsakes from full passport pages) on a shelf of their own. For
- * sale: things to buy with treats, each tried on above before you buy it (see BuyCard). Name &
- * species: who your pet is, kept apart from what it wears.
+ * The wardrobe: a row of tabs (Pet, Clothes, Home, Fun, and Souvenirs), each showing its slots one
+ * under another, every one a shelf of tiles. Tap a look to put it on (and choose its colour, for things
+ * that come in colours). Slots still to unlock sit at the bottom as rows that open to show what's coming.
+ *
+ * A souvenir just brought home opens on Souvenirs; otherwise a milestone's new looks open their tab.
  */
-export function LooksTab({
-  def,
-  level,
-  visited,
-  newSouvenir,
-  picks,
-  fresh,
-  name,
-  placeholder,
-  onRename,
-  onPick,
-  owned,
-  prices,
-  trying,
-  onTry,
-}: Props) {
-  const theme = useAppTheme();
-  const { width } = useWindowDimensions();
-  const [part, setPart] = useState<Part>('wardrobe');
-  // Each part stays built once it's been opened, just hidden while another shows: the wardrobe has a
-  // hundred-odd tiles, and tearing them down and building them again made every switch slow.
-  const [opened, setOpened] = useState<ReadonlySet<Part>>(() => new Set<Part>(['wardrobe']));
-  const [draft, setDraft] = useState(name);
+export function LooksTab({ def, level, visited, newSouvenir, picks, fresh, onPick, owned, onPage }: Props) {
   // The shelf whose worn thing is having its colour chosen.
   const [colouring, setColouring] = useState<string | null>(null);
-  // Rounded down: three tiles that add up to exactly the row would wrap the last one on rounding.
-  const tile = Math.floor((Math.min(width, 520) - 32 - GAP * (COLUMNS - 1)) / COLUMNS) - 1;
-  const looks = def.slots.filter((s) => !IDENTITY_SLOTS.includes(s.id));
-  // Something bought for a slot shows it early; the seasonal and keepsake slots only hold such things.
-  const owns = (slot: Slot) => slot.choices.some((c) => c.shop && owned.has(c.id));
-  const unlocked = looks.filter((s) => (s.level <= level && !s.shop) || owns(s));
-  const locked = looks.filter((s) => s.level > level && !s.shop && !owns(s));
+  // Locked slots opened to see what's coming.
+  const [peeking, setPeeking] = useState<ReadonlySet<string>>(new Set());
+  const tile = useTileSize();
+  const { unlocked, locked } = wardrobeSlots(def, level, owned);
   const wearable = (slot: Slot) => slot.choices.filter((c) => !c.shop || owned.has(c.id));
-  const hasFresh = (slot: Slot) => slot.choices.some((c) => isFresh(slot, c, fresh));
-  // A milestone's new looks are the first thing you see.
-  const shelves = [...unlocked].sort((a, b) => Number(hasFresh(b)) - Number(hasFresh(a)));
-  const identity = def.slots.filter((s) => IDENTITY_SLOTS.includes(s.id) && s.level <= level);
+  const yours = (slot: Slot) => wearable(slot).filter((c) => c.shop || choiceLevel(slot, c) <= level);
+  const souvenirs = def.souvenirs ?? [];
+  // A trip's souvenir is yours once it has been there; a keepsake once the server says the page is full.
+  const hasSouvenir = (s: (typeof souvenirs)[number]) => (s.full ? owned.has(s.choice.id) : visited.has(s.from));
 
-  function open(next: Part) {
-    setPart(next);
-    setOpened((was) => (was.has(next) ? was : new Set([...was, next])));
+  // The tabs: each group with something in it, then Souvenirs.
+  const groups = [
+    ...WARDROBE_GROUPS.map((g) => {
+      const open = unlocked.filter((s) => groupOf(s.id) === g);
+      return {
+        id: g.id,
+        title: g.title,
+        icon: g.icon,
+        unlocked: open,
+        locked: locked.filter((s) => groupOf(s.id) === g),
+        fresh: open.some((s) => hasFresh(s, fresh)),
+      };
+    }).filter((g) => g.unlocked.length || g.locked.length),
+    ...(souvenirs.length
+      ? [{ id: SOUVENIRS, title: 'Souvenirs', icon: 'bag-suitcase', unlocked: [], locked: [], fresh: !!newSouvenir }]
+      : []),
+  ];
+
+  const [group, setGroup] = useState(() => {
+    if (newSouvenir && souvenirs.length) return SOUVENIRS;
+    const first = unlocked.find((s) => hasFresh(s, fresh));
+    return first ? groupOf(first.id).id : (groups[0]?.id ?? SOUVENIRS);
+  });
+  // A souvenir brought home while the shop is open (after its reveal) opens Souvenirs.
+  const [shownSouvenir, setShownSouvenir] = useState(newSouvenir);
+  if (newSouvenir !== shownSouvenir) {
+    setShownSouvenir(newSouvenir);
+    if (newSouvenir) setGroup(SOUVENIRS);
+  }
+  // A tab that's gone falls back to the first.
+  const current = groups.find((g) => g.id === group) ?? groups[0];
+
+  function choose(id: string) {
+    if (id === current?.id) return;
+    setGroup(id);
+    setColouring(null);
+    setPeeking(new Set());
+    onPage?.();
   }
 
-  function saveName() {
-    if (draft.trim() !== name) onRename(draft);
+  function peek(slot: string) {
+    const next = new Set(peeking);
+    if (!next.delete(slot)) next.add(slot);
+    setPeeking(next);
   }
 
-  function renderSale() {
-    if (!prices.size) {
-      return (
-        <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-          Nothing for sale yet.
-        </Text>
-      );
-    }
-    return SECTIONS.map((section) => {
-      const things = SHOP.filter((t) => t.section === section && prices.get(t.id)?.treats);
-      if (!things.length) return null;
-      return (
-        <View key={section} style={styles.shelf}>
-          <Shelf title={SECTION_TITLES[section]} note={`${things.filter((t) => owned.has(t.id)).length} of ${things.length} yours`}>
-            {things.map((thing) => {
-              const choice = def.slots.find((sl) => sl.id === thing.slot)?.choices.find((c) => c.id === thing.id);
-              if (!choice) return null;
-              const cost = prices.get(thing.id)!;
-              const mine = owned.has(thing.id);
-              const forSale = onSale(cost);
-              return (
-                <ItemTile
-                  key={thing.id}
-                  choice={choice}
-                  size={tile}
-                  equipped={mine && picks[thing.slot] === thing.id}
-                  lock={
-                    mine || forSale
-                      ? null
-                      : { note: cost.months ? saleMonths(cost.months) : '', spoken: 'not on sale this month', icon: 'calendar' }
-                  }
-                  tag={mine ? undefined : { note: `${cost.treats}`, spoken: `${cost.treats} treats`, icon: 'treat' }}
-                  trying={trying?.id === thing.id}
-                  fresh={false}
-                  onPress={() => (mine ? onPick(thing.slot, thing.id) : onTry(trying?.id === thing.id ? null : thing))}
-                />
-              );
-            })}
-          </Shelf>
-        </View>
-      );
-    });
-  }
-
-  function renderPet() {
-    return (
-      <>
-        <TextInput
-          mode="outlined"
-          label="Name"
-          placeholder={placeholder}
-          value={draft}
-          onChangeText={setDraft}
-          onBlur={saveName}
-          onSubmitEditing={saveName}
-          maxLength={NAME_LENGTH}
-          returnKeyType="done"
-          style={styles.name}
-        />
-        {identity.map((slot) => (
-          <Shelf key={slot.id} title={slot.title} note={`${slot.choices.length} to choose from`}>
-            {slot.choices.map((choice) => (
-              <ItemTile
-                key={choice.id}
-                choice={choice}
-                size={tile}
-                equipped={picks[slot.id] === choice.id}
-                lock={choiceLevel(slot, choice) > level ? stepsLock(choiceLevel(slot, choice)) : null}
-                fresh={false}
-                onPress={() => onPick(slot.id, choice.id)}
-              />
-            ))}
-          </Shelf>
-        ))}
-      </>
-    );
-  }
+  // ---------- Shelves ----------
 
   function renderShelf(slot: Slot) {
-    const choices = wearable(slot);
-    const yours = choices.filter((c) => c.shop || choiceLevel(slot, c) <= level).length;
     const colourable = COLOURABLE_SLOTS.includes(slot.id);
     const worn = picks[slot.id];
     const wornChoice = worn && worn !== 'none' ? slot.choices.find((c) => c.id === worn) : undefined;
     const choosing = colourable && colouring === slot.id && wornChoice;
     return (
-      <View key={slot.id} style={styles.shelf}>
-        <Shelf title={slot.title} note={`${yours} of ${choices.length}`} fresh={hasFresh(slot)}>
-          {choices.map((choice) => {
-            const at = choice.shop ? 0 : choiceLevel(slot, choice);
-            const equipped = worn === choice.id;
+      <>
+        <View style={styles.grid}>
+          {wearable(slot).map((choice) => {
+            const none = choice.id === 'none';
+            // Taking something off is always free, even on a shelf shown early for something bought.
+            const at = choice.shop || none ? 0 : choiceLevel(slot, choice);
+            // A shelf shown early has nothing on it until something's put on: that's None.
+            const equipped = worn === choice.id || (none && !worn);
             const hasColours = colourable && choice.id !== 'none';
             return (
               <ItemTile
                 key={choice.id}
                 choice={choice}
                 size={tile}
-                equipped={equipped}
+                worn={equipped}
                 lock={at > level ? stepsLock(at) : null}
                 fresh={isFresh(slot, choice, fresh)}
                 // Putting something on opens its colours; tapping it again closes them.
@@ -247,7 +188,7 @@ export function LooksTab({
               />
             );
           })}
-        </Shelf>
+        </View>
         {choosing ? (
           <ColourPicker
             label={wornChoice.label}
@@ -256,38 +197,29 @@ export function LooksTab({
             onDone={() => setColouring(null)}
           />
         ) : null}
-      </View>
+      </>
     );
   }
 
-  function renderWardrobe() {
-    const souvenirs = def.souvenirs ?? [];
-    // A trip's souvenir is yours once it has been there; a keepsake once the server says the page is full.
-    const has = (s: (typeof souvenirs)[number]) => (s.full ? owned.has(s.choice.id) : visited.has(s.from));
-    const souvenirShelf = souvenirs.length ? (
-      <Shelf
-        key="souvenirs"
-        title="Souvenirs"
-        note={`${souvenirs.filter(has).length} of ${souvenirs.length}`}
-        fresh={!!newSouvenir}>
+  function renderSouvenirs() {
+    return (
+      <View style={styles.grid}>
         {souvenirs.map((souvenir) => {
           const { from, slot, choice, full } = souvenir;
-          const where = destinationNamed(from);
-          const mine = has(souvenir);
+          const place = destinationNamed(from)?.name ?? from;
           const worn = picks[slot] === choice.id;
-          const place = where?.name ?? from;
           return (
             <ItemTile
               key={choice.id}
               choice={choice}
               size={tile}
-              equipped={worn}
+              worn={worn}
               lock={
-                mine
+                hasSouvenir(souvenir)
                   ? null
                   : full
-                    ? { note: `Fill ${place}`, spoken: `for filling the ${place} page of the passport`, icon: 'passport' }
-                    : { note: place, spoken: `a souvenir from ${place}`, icon: 'airplane' }
+                    ? { note: `Fill ${place}`, spoken: `for filling the ${place} page of the passport`, kind: 'keepsake' }
+                    : { note: place, spoken: `a souvenir from ${place}`, kind: 'souvenir' }
               }
               fresh={choice.id === newSouvenir}
               // Tap one you're wearing to take it off.
@@ -296,113 +228,148 @@ export function LooksTab({
             />
           );
         })}
-      </Shelf>
-    ) : null;
-    const firstShelves = newSouvenir ? [] : shelves.filter(hasFresh);
-    const restShelves = shelves.filter((slot) => !firstShelves.includes(slot));
+      </View>
+    );
+  }
 
+  function renderLocked(slot: Slot) {
+    return (
+      <View style={styles.grid}>
+        {slot.choices
+          .filter((c) => !c.shop)
+          .map((choice) => (
+            <ItemTile
+              key={choice.id}
+              choice={choice}
+              size={tile}
+              worn={false}
+              lock={stepsLock(choiceLevel(slot, choice))}
+              fresh={false}
+            />
+          ))}
+      </View>
+    );
+  }
+
+  function renderGroup(g: NonNullable<typeof current>) {
+    if (g.id === SOUVENIRS) {
+      return (
+        <>
+          <SectionHeader title="Souvenirs" note={`${souvenirs.filter(hasSouvenir).length} of ${souvenirs.length}`} />
+          {renderSouvenirs()}
+        </>
+      );
+    }
     return (
       <>
-        {firstShelves.map((slot) => renderShelf(slot))}
-        {souvenirShelf}
-        {restShelves.map((slot) => renderShelf(slot))}
-
-        {locked.length ? (
-          <>
-            <Text variant="labelLarge" style={[styles.coming, { color: theme.colors.onSurfaceVariant }]}>
-              COMING UP
-            </Text>
-            {locked.map((slot) => (
-              <Shelf key={slot.id} title={slot.title} note={`${shortSteps(LEVELS[slot.level]!)} steps`} locked>
-                {slot.choices.filter((c) => !c.shop).map((choice) => (
-                  <ItemTile
-                    key={choice.id}
-                    choice={choice}
-                    size={tile}
-                    equipped={false}
-                    lock={stepsLock(choiceLevel(slot, choice))}
-                    fresh={false}
-                  />
-                ))}
-              </Shelf>
+        {g.unlocked.map((slot) => (
+          <Fragment key={slot.id}>
+            <SectionHeader title={slot.title} note={`${yours(slot).length} of ${wearable(slot).length}`} />
+            {renderShelf(slot)}
+          </Fragment>
+        ))}
+        {g.locked.length ? (
+          <View style={styles.lockedList}>
+            {g.locked.map((slot) => (
+              <Fragment key={slot.id}>
+                <LockedRow slot={slot} open={peeking.has(slot.id)} onPress={() => peek(slot.id)} />
+                {peeking.has(slot.id) ? renderLocked(slot) : null}
+              </Fragment>
             ))}
-          </>
+          </View>
         ) : null}
       </>
     );
   }
 
-  const render: Record<Part, () => ReactNode> = { wardrobe: renderWardrobe, sale: renderSale, pet: renderPet };
-
   return (
     <View style={styles.page}>
-      <ButtonGroup value={part} onChange={open} options={PARTS} />
-      <View>
-        {PARTS.map(({ value }) =>
-          opened.has(value) ? (
-            // The part showing sets the height; the others lie over it unseen and untouchable.
-            <View
-              key={value}
-              style={value === part ? styles.part : [styles.part, styles.hidden]}
-              pointerEvents={value === part ? 'auto' : 'none'}
-              importantForAccessibility={value === part ? 'auto' : 'no-hide-descendants'}
-              accessibilityElementsHidden={value !== part}>
-              {render[value]()}
-            </View>
-          ) : null
-        )}
+      <View accessibilityRole="tablist" style={styles.groupTabs}>
+        {groups.map((g) => (
+          <GroupTab
+            key={g.id}
+            title={g.title}
+            icon={g.icon}
+            fresh={g.fresh}
+            selected={g.id === current?.id}
+            onPress={() => choose(g.id)}
+          />
+        ))}
       </View>
+      {current ? renderGroup(current) : null}
     </View>
   );
 }
 
 /**
- * Buying what's being tried on: its name and what it is, the price, and Not now. The shop floats it
- * over the bottom of the screen, so it's in view however far down the shelf you've scrolled.
+ * One of the wardrobe's tabs: its icon in a round disc, and its name. The one showing sits on a solid
+ * fill, its disc filled with the theme's colour; the rest are glass. A dot marks something new on it.
  */
-export function BuyCard({
-  thing,
-  price,
-  available,
-  buying,
-  onBuy,
-  onCancel,
+function GroupTab({
+  title,
+  icon,
+  fresh,
+  selected,
+  onPress,
 }: {
-  thing: ShopThing;
-  price: number;
-  /** Treats to spend. */
-  available: number;
-  /** What's being bought right now. */
-  buying: string | null;
-  onBuy: () => void;
-  onCancel: () => void;
+  title: string;
+  icon: string;
+  fresh: boolean;
+  selected: boolean;
+  onPress: () => void;
 }) {
   const theme = useAppTheme();
+  const primary = theme.colors.primary;
   return (
-    <View style={[glass(theme, 'strong'), styles.buy]}>
-      <View style={styles.flex}>
-        <Text variant="titleSmall" style={styles.bold}>
-          {thing.name}
-        </Text>
-        <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-          {thing.blurb}
-        </Text>
+    <PressableScale
+      onPress={onPress}
+      pressedScale={0.95}
+      accessibilityRole="tab"
+      accessibilityState={{ selected }}
+      accessibilityLabel={fresh ? `${title}, new` : title}
+      style={[
+        glass(theme, 'small'),
+        styles.groupTab,
+        selected && { experimental_backgroundImage: 'none', backgroundColor: solidFill(theme), borderColor: 'transparent' },
+      ]}>
+      <View style={[styles.disc, { backgroundColor: selected ? primary : withAlpha(primary, 0.12) }]}>
+        <Icon source={icon} size={22} color={selected ? theme.colors.onPrimary : primary} />
+        {fresh ? <View style={[styles.dot, { backgroundColor: primary, borderColor: solidFill(theme) }]} /> : null}
       </View>
-      <View style={styles.buyActions}>
-        <SpendButton
-          label="Buy"
-          price={price}
-          compact
-          disabled={available < price || !!buying}
-          loading={buying === thing.id}
-          onPress={onBuy}
-          accessibilityLabel={`Buy ${thing.name} for ${price} treats`}
-        />
-        <Button compact onPress={onCancel}>
-          Not now
-        </Button>
-      </View>
-    </View>
+      <Text
+        variant="labelMedium"
+        numberOfLines={2}
+        style={[styles.bold, styles.groupLabel, { color: selected ? primary : theme.colors.onSurface }]}>
+        {title}
+      </Text>
+    </PressableScale>
+  );
+}
+
+/** A slot still to unlock: dimmed, with the steps it needs. Opens to show what's on it. */
+function LockedRow({ slot, open, onPress }: { slot: Slot; open: boolean; onPress: () => void }) {
+  const theme = useAppTheme();
+  const muted = theme.colors.onSurfaceVariant;
+  const steps = shortSteps(LEVELS[slot.level]!);
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ expanded: open }}
+      accessibilityLabel={`${slot.title}, unlocks at ${steps} steps`}
+      style={({ pressed }) => [
+        styles.lockedRow,
+        { backgroundColor: withAlpha(theme.colors.onSurface, pressed ? 0.08 : 0.04) },
+      ]}>
+      <Icon source="lock" size={16} color={muted} />
+      <Text variant="bodyLarge" numberOfLines={1} style={[styles.flex, { color: muted }]}>
+        {slot.title}
+      </Text>
+      <Text variant="bodySmall" style={{ color: muted }}>
+        Unlocks at {steps} steps
+      </Text>
+      <Icon source={open ? 'chevron-up' : 'chevron-down'} size={18} color={muted} />
+    </Pressable>
   );
 }
 
@@ -426,7 +393,7 @@ function ColourPicker({
   const theme = useAppTheme();
   return (
     <View style={[glass(theme, 'card'), styles.colours]}>
-      <View style={styles.shelfHead}>
+      <View style={styles.coloursHead}>
         <Text variant="titleSmall" numberOfLines={1} style={[styles.bold, styles.flex]}>
           {`${label} colour`}
         </Text>
@@ -487,202 +454,20 @@ function Swatch({
   );
 }
 
-function Shelf({
-  title,
-  note,
-  fresh,
-  locked,
-  children,
-}: {
-  title: string;
-  note: string;
-  fresh?: boolean;
-  locked?: boolean;
-  children: ReactNode;
-}) {
-  const theme = useAppTheme();
-  return (
-    <View style={styles.shelf}>
-      <View style={styles.shelfHead}>
-        {locked ? <Icon source="lock" size={16} color={theme.colors.onSurfaceVariant} /> : null}
-        <Text variant="titleMedium" style={[styles.bold, locked && { color: theme.colors.onSurfaceVariant }]}>
-          {title}
-        </Text>
-        {fresh ? <NewBadge /> : null}
-        <View style={styles.flex} />
-        <Text variant="labelMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-          {note.toUpperCase()}
-        </Text>
-      </View>
-      <View style={styles.grid}>{children}</View>
-    </View>
-  );
-}
-
-/**
- * One look on the shelf, on the app's glass. Tapping one you own dips it, pops it and bursts a few
- * sparkles (the pet above twirls into it); the one being worn fills with the theme's colour and is
- * ticked; a locked one is dimmed with the steps it needs.
- */
-function ItemTile({
-  choice,
-  size,
-  equipped,
-  lock,
-  tag,
-  trying,
-  fresh,
-  onPress,
-  pressableWorn,
-}: {
-  choice: Choice;
-  size: number;
-  equipped: boolean;
-  /** Why it can't be worn yet, or null if it can. */
-  lock: Lock | null;
-  /** Its price, for something not yet bought: shown like a lock, but it can still be tapped to try it on. */
-  tag?: Lock;
-  /** Being tried on above. */
-  trying?: boolean;
-  fresh: boolean;
-  onPress?: () => void;
-  /** It can still be tapped while it's worn (to take a souvenir off, or to choose a colour). */
-  pressableWorn?: boolean;
-}) {
-  const theme = useAppTheme();
-  const { pressed, onPressIn, onPressOut } = usePressed();
-  const pop = useSharedValue(1);
-  const [burst, setBurst] = useState(0);
-  const locked = lock !== null;
-
-  function press() {
-    pop.set(withSequence(withTiming(0.86, { duration: 70 }), withTiming(1, gameMotion.pop)));
-    setBurst((n) => n + 1);
-    onPress?.();
-  }
-
-  const style = useAnimatedStyle(() => ({
-    transform: [{ scale: pop.value * interpolate(pressed.value, [0, 1], [1, 0.95]) }],
-  }));
-
-  const fill = theme.colors.primaryContainer;
-
-  return (
-    <Pressable
-      onPress={press}
-      onPressIn={onPressIn}
-      onPressOut={onPressOut}
-      disabled={locked || (equipped && !pressableWorn) || !onPress}
-      accessibilityRole="radio"
-      accessibilityState={{ selected: equipped, disabled: locked }}
-      accessibilityLabel={lock ? `${choice.label}, ${lock.spoken}` : tag ? `${choice.label}, ${tag.spoken}` : choice.label}>
-      <Animated.View
-        style={[
-          glass(theme, 'small'),
-          styles.tile,
-          { width: size },
-          equipped && {
-            experimental_backgroundImage: `linear-gradient(${fill}, ${fill})`,
-            borderColor: theme.colors.primary,
-            borderWidth: 2,
-          },
-          locked && { experimental_backgroundImage: 'none', backgroundColor: withAlpha(theme.colors.onSurface, 0.04) },
-          trying && { borderColor: TREAT.deep, borderWidth: 2 },
-          style,
-        ]}>
-        <View style={[styles.tileArt, locked && styles.dim]}>
-          {choice.color ? (
-            <View style={[styles.swatch, { backgroundColor: choice.color }]} />
-          ) : (
-            <Text style={styles.tileEmoji}>{choice.emoji ?? '✨'}</Text>
-          )}
-        </View>
-        <Text
-          variant="labelMedium"
-          numberOfLines={2}
-          style={[
-            styles.tileLabel,
-            { color: equipped ? theme.colors.onPrimaryContainer : theme.colors.onSurface },
-            locked && styles.dim,
-          ]}>
-          {choice.label}
-        </Text>
-        {lock ? (
-          <View style={styles.lockRow}>
-            <Icon source={lock.icon} size={11} color={theme.colors.onSurfaceVariant} />
-            <Text variant="labelSmall" numberOfLines={1} style={[styles.lockNote, { color: theme.colors.onSurfaceVariant }]}>
-              {lock.note}
-            </Text>
-          </View>
-        ) : tag ? (
-          <View style={styles.lockRow}>
-            <TreatIcon size={14} />
-            <Text variant="labelMedium" style={[styles.bold, { color: TREAT.deep }]}>
-              {tag.note}
-            </Text>
-          </View>
-        ) : null}
-        {equipped ? (
-          <View style={[styles.check, { backgroundColor: theme.colors.primary, borderColor: theme.colors.surface }]}>
-            <Icon source="check-bold" size={13} color={theme.colors.onPrimary} />
-          </View>
-        ) : null}
-        {fresh ? <NewBadge style={styles.newSpot} /> : null}
-        {burst ? <SparkleBurst key={burst} count={10} radius={size * 0.55} /> : null}
-      </Animated.View>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
-  page: { gap: 20 },
-  part: { gap: 20 },
-  hidden: { position: 'absolute', top: 0, left: 0, right: 0, opacity: 0 },
   flex: { flex: 1 },
   bold: { fontWeight: '700' },
-  coming: { letterSpacing: 1.5, marginBottom: -8 },
-  name: { backgroundColor: 'transparent' },
-  shelf: { gap: 10 },
-  shelfHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  page: { gap: 12 },
+  groupTabs: { flexDirection: 'row', gap: 8, marginBottom: 4 },
+  groupTab: { flex: 1, alignItems: 'center', gap: 6, paddingTop: 10, paddingBottom: 8, paddingHorizontal: 2, borderRadius: 18 },
+  disc: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  dot: { position: 'absolute', top: -1, right: -1, width: 12, height: 12, borderRadius: 6, borderWidth: 2 },
+  groupLabel: { textAlign: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP },
-  tile: {
-    minHeight: 100,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingHorizontal: 8,
-    paddingVertical: 12,
-    borderRadius: 18,
-  },
-  tileArt: { height: 38, alignItems: 'center', justifyContent: 'center' },
-  tileEmoji: { fontSize: 30, lineHeight: 38 },
-  swatch: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    borderWidth: 3,
-    borderColor: '#FFFFFF',
-    boxShadow: '0 1px 4px rgba(0, 0, 0, 0.25)',
-  },
-  tileLabel: { textAlign: 'center' },
-  dim: { opacity: 0.4 },
-  lockRow: { flexDirection: 'row', alignItems: 'center', gap: 3, maxWidth: '100%' },
-  lockNote: { flexShrink: 1 },
-  check: {
-    position: 'absolute',
-    top: -7,
-    right: -7,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  newSpot: { position: 'absolute', top: -7, left: -5 },
-  buy: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 20 },
-  buyActions: { alignItems: 'center', gap: 2 },
+  lockedList: { gap: 8, marginTop: 8 },
+  lockedRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 14, borderRadius: 14 },
   colours: { gap: 8, paddingHorizontal: 14, paddingTop: 6, paddingBottom: 14, borderRadius: 20 },
+  coloursHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   swatchRing: { width: 42, height: 42, borderRadius: 21, borderWidth: 2.5, alignItems: 'center', justifyContent: 'center' },
   colourSwatch: {
