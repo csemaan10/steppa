@@ -165,7 +165,7 @@ export function BestDayPage({ w, play, width, height }: PageProps) {
           </WText>
         </Reveal>
         <Reveal play={play} delay={BEAT * 2} style={styles.center}>
-          <CharacterCanvas look={look} seed={seed} width={220} motion="cheer" medal={0} animate={play} costume={costume} />
+          <CharacterCanvas look={look} seed={seed} width={220} motion="speedster" animate={play} costume={costume} />
         </Reveal>
         <Reveal play={play} delay={BEAT * 3} style={styles.center}>
           <WText kind="number">{formatSteps(steps)}</WText>
@@ -390,7 +390,7 @@ export function MedalsPage({ w, play }: PageProps) {
   return (
     <Page>
       <Reveal play={play} style={styles.center}>
-        <CharacterCanvas look={look} seed={seed} width={150} motion="cheer" animate={play} costume={costume} />
+        <CharacterCanvas look={look} seed={seed} width={180} motion="flex" medal={0} animate={play} costume={costume} />
         <WText kind="title" style={styles.centerText}>
           Your medals
         </WText>

@@ -48,7 +48,7 @@ const END_ALONE = 2.0;
 /** The fade into page one, on Next. */
 const FADE_MS = 280;
 /** How bright the eyes stay, watching, once the shape has gone. */
-const GLINT = 0.28;
+export const GLINT = 0.28;
 
 function clamp01(v: number): number {
   'worklet';
@@ -93,7 +93,7 @@ const HOOD =
   'M0 -1.3C0.58 -1.22 0.98 -0.72 0.98 0.05C0.98 0.5 1.08 0.86 1.38 1.14L1.95 1.5L2.5 3.8L-2.5 3.8L-1.95 1.5' +
   'L-1.38 1.14C-1.08 0.86 -0.98 0.5 -0.98 0.05C-0.98 -0.72 -0.58 -1.22 0 -1.3Z';
 const FACE = 'M0 -0.76C0.46 -0.7 0.63 -0.3 0.61 0.15C0.59 0.56 0.3 0.86 0 0.9C-0.3 0.86 -0.59 0.56 -0.61 0.15C-0.63 -0.3 -0.46 -0.7 0 -0.76Z';
-const EYE_SLITS = 'M-0.46 -0.08L-0.1 0.01L-0.12 0.1L-0.47 0.03ZM0.46 -0.08L0.1 0.01L0.12 0.1L0.47 0.03Z';
+export const EYE_SLITS = 'M-0.46 -0.08L-0.1 0.01L-0.12 0.1L-0.47 0.03ZM0.46 -0.08L0.1 0.01L0.12 0.1L0.47 0.03Z';
 const GRILLE = 'M-0.2 0.42H0.2M-0.16 0.54H0.16M-0.12 0.66H0.12';
 
 function path(d: string) {

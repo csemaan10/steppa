@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { WrappedIntro } from '@/components/wrapped/intro';
+import { RivalGlint } from '@/components/wrapped/rival-glint';
 import { SharePage } from '@/components/wrapped/share-card';
 import { ThemePicker } from '@/components/wrapped/theme-picker';
 import {
@@ -194,6 +195,8 @@ function ThemedWrapped({ theme, costume, w, me, year, page, onPage, onRestyle, i
           <Animated.View entering={FadeIn.duration(250)} style={styles.flex}>
             <View style={StyleSheet.absoluteFill} pointerEvents="none">
               <Backdrop width={width} height={height} progress={progress} pages={Math.max(1, pages.length)} />
+              {/* The rival's eyes, still watching from the dark (only the Showdown look has them). */}
+              {w?.rival && costume ? <RivalGlint /> : null}
             </View>
             <View style={[styles.flex, { paddingTop: insets.top, paddingBottom: insets.bottom + 12 }]}>
               <View style={styles.header}>
