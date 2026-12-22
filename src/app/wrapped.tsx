@@ -13,6 +13,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { WrappedIntro } from '@/components/wrapped/intro';
 import { SharePage } from '@/components/wrapped/share-card';
 import { ThemePicker } from '@/components/wrapped/theme-picker';
 import {
@@ -85,6 +86,8 @@ export default function WrappedScreen() {
   const [choice, setChoice] = useState<WrappedThemeKey | null>(readWrappedTheme);
   const [costume, setCostume] = useState<CostumeKey>(() => readCostume() ?? 'armour');
   const [picking, setPicking] = useState(choice === null);
+  // The opening, played each time a suit is picked; it leads into the first page.
+  const [intro, setIntro] = useState(false);
   // Where you were, so changing the look mid-way comes back to the same page.
   const [page, setPage] = useState(0);
   const me = useMemo(() => (w ? lookOf(w) : null), [w]);
@@ -104,6 +107,10 @@ export default function WrappedScreen() {
         initialCostume={costume}
         me={me}
         onPick={(picked, suit) => {
+          if (me) {
+            setIntro(true);
+            setPage(0);
+          }
           saveWrappedTheme(picked);
           saveCostume(suit);
           setChoice(picked);
@@ -126,6 +133,8 @@ export default function WrappedScreen() {
       page={page}
       onPage={setPage}
       onRestyle={() => setPicking(true)}
+      intro={intro}
+      onIntroDone={() => setIntro(false)}
     />
   );
 }
@@ -139,9 +148,12 @@ type ThemedProps = {
   page: number;
   onPage: (page: number) => void;
   onRestyle: () => void;
+  /** Play the opening over the first page, which waits to play until it's done. */
+  intro: boolean;
+  onIntroDone: () => void;
 };
 
-function ThemedWrapped({ theme, costume, w, me, year, page, onPage, onRestyle }: ThemedProps) {
+function ThemedWrapped({ theme, costume, w, me, year, page, onPage, onRestyle, intro, onIntroDone }: ThemedProps) {
   const app = useAppTheme();
   const paper = useMemo(() => theme.paper(app), [theme, app]);
   const insets = useSafeAreaInsets();
@@ -172,6 +184,8 @@ function ThemedWrapped({ theme, costume, w, me, year, page, onPage, onRestyle }:
   }
 
   const { Backdrop, CloseButton, NextButton, PageDot, Progress } = theme;
+  // The opening needs your character in a costume (only Showdown has them).
+  const opening = intro && me && costume ? { me, costume } : null;
   return (
     <ThemeProvider theme={paper}>
       <WrappedThemeContext.Provider value={theme}>
@@ -215,7 +229,7 @@ function ThemedWrapped({ theme, costume, w, me, year, page, onPage, onRestyle }:
                   {pages.map(({ key: pageKey, Page }, i) => (
                     <View key={pageKey} style={{ width }}>
                       {Math.abs(i - page) <= 1 ? (
-                        <Page w={w} play={i === page} width={width} height={pageHeight || height} />
+                        <Page w={w} play={i === page && !opening} width={width} height={pageHeight || height} />
                       ) : null}
                     </View>
                   ))}
@@ -245,6 +259,9 @@ function ThemedWrapped({ theme, costume, w, me, year, page, onPage, onRestyle }:
               ) : null}
             </View>
           </Animated.View>
+          {opening ? (
+            <WrappedIntro me={opening.me} costume={opening.costume} year={year} rival={!!w?.rival} onDone={onIntroDone} />
+          ) : null}
         </WrappedCostumeContext.Provider>
       </WrappedThemeContext.Provider>
     </ThemeProvider>

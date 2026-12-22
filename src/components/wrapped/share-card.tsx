@@ -16,7 +16,7 @@ import { useAppTheme } from '@/theme';
  * numbers shared as text through the phone's share sheet (React Native's own Share, so no extra
  * native code).
  */
-export function SharePage({ w, play }: PageProps) {
+export function SharePage({ w, play, width }: PageProps) {
   const theme = useAppTheme();
   const { Frame, NextButton } = useWrappedTheme();
   const costume = useWrappedCostume();
@@ -65,13 +65,15 @@ export function SharePage({ w, play }: PageProps) {
           <WText kind="headline" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} style={styles.centerText}>
             {w.profile.display_name}
           </WText>
+          {/* As wide as the card's inside: the character stands about half that tall, with room
+              either side for its power's beams and bolts. */}
           <CharacterCanvas
             look={look}
             seed={seed}
-            width={170}
+            width={Math.min(width - 88, 380)}
             animate={play}
             costume={costume}
-            motion={costume ? powerFor(costume) : undefined}
+            motion={costume ? powerFor(costume) : 'cheer'}
           />
           <View style={styles.stats}>
             {stats.map((s) => (

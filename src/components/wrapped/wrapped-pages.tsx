@@ -4,6 +4,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring } fro
 
 import { MedalIcon } from '@/components/award-icons';
 import { CharacterCanvas } from '@/components/character/character-canvas';
+import { powerFor } from '@/components/character/rig';
 import { ProgressRing } from '@/components/progress-ring';
 import { Confetti } from '@/components/recap/celebration';
 import { RouteMap } from '@/components/route-map';
@@ -285,7 +286,7 @@ export function GoalPage({ w, play }: PageProps) {
 // ---------- 7. Your rival ----------
 
 /** Who you finished right next to most often, side by side, and who came out ahead more. */
-export function RivalPage({ w, play }: PageProps) {
+export function RivalPage({ w, play, width }: PageProps) {
   const theme = useAppTheme();
   const costume = useWrappedCostume();
   const rival = w.rival!;
@@ -294,8 +295,9 @@ export function RivalPage({ w, play }: PageProps) {
   const theirSeed = (hashString(rival.userId) % 1000) / 1000;
   const together = useCountUp(play ? rival.together : 0, 1100, BEAT * 3);
   const theirs = rival.together - rival.ahead;
-  // The one ahead more often cheers.
-  const leader = rival.ahead === theirs ? null : rival.ahead > theirs ? 'me' : 'them';
+  // A face-off: each canvas is the page's full inner width (the character about half that tall),
+  // and the two overlap by half, so their powers fire across at each other.
+  const stage = width - 48;
 
   const split = useSharedValue(0.5);
   useEffect(() => {
@@ -315,22 +317,34 @@ export function RivalPage({ w, play }: PageProps) {
         <WText kind="muted">{rival.name}</WText>
       </Reveal>
       <Reveal play={play} delay={BEAT} style={styles.duo}>
-        <View style={styles.center}>
-          <CharacterCanvas
-            look={mine.look}
-            seed={mine.seed}
-            width={150}
-            motion={leader === 'me' ? 'cheer' : undefined}
-            animate={play}
-            costume={costume}
-          />
+        <View style={[styles.center, { width: stage / 2 }]}>
+          <View style={[styles.duoStage, { width: stage, zIndex: 1 }]}>
+            <CharacterCanvas
+              look={mine.look}
+              seed={mine.seed}
+              width={stage}
+              motion={costume ? powerFor(costume) : 'cheer'}
+              animate={play}
+              costume={costume}
+            />
+          </View>
           <WText kind="label" style={{ color: theme.colors.primary }}>
             You
           </WText>
         </View>
-        <View style={styles.center}>
-          <CharacterCanvas look={theirLook} seed={theirSeed} width={150} motion={leader === 'them' ? 'cheer' : undefined} animate={play} />
-          <WText kind="label" numberOfLines={1} style={styles.duoName}>
+        <View style={[styles.center, { width: stage / 2 }]}>
+          {/* The rival is always in the Mr Doom suit, turned round to face you. */}
+          <View style={[styles.duoStage, styles.mirror, { width: stage }]}>
+            <CharacterCanvas
+              look={theirLook}
+              seed={theirSeed}
+              width={stage}
+              motion={powerFor('ironmask')}
+              animate={play}
+              costume="ironmask"
+            />
+          </View>
+          <WText kind="label" numberOfLines={1} style={[styles.duoName, { maxWidth: stage / 2 }]}>
             {rival.name}
           </WText>
         </View>
@@ -469,8 +483,11 @@ const styles = StyleSheet.create({
   barTrack: { height: BAR_HEIGHT, width: '100%', justifyContent: 'flex-end' },
   bar: { width: '100%', borderRadius: 10 },
   ringInside: { alignItems: 'center' },
-  duo: { flexDirection: 'row', justifyContent: 'center', gap: 8 },
-  duoName: { maxWidth: 150 },
+  duo: { flexDirection: 'row', justifyContent: 'center' },
+  duoName: { textAlign: 'center' },
+  // Centred on its half of the row, spilling over the middle into the other half.
+  duoStage: { alignItems: 'center', marginHorizontal: '-50%' },
+  mirror: { transform: [{ scaleX: -1 }] },
   splitBlock: { gap: 8 },
   split: { flexDirection: 'row', height: 14, borderRadius: 7, overflow: 'hidden', gap: 3 },
   splitPart: { borderRadius: 7 },
