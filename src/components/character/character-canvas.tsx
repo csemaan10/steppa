@@ -44,6 +44,7 @@ import {
   drawCostumeBoots,
   drawCostumeHands,
   drawCostumeHead,
+  drawCostumeMaskOff,
   drawCostumeShoulders,
   type CostumeKit,
 } from '@/components/character/costumes/skia';
@@ -406,7 +407,8 @@ function makeKit(look: CharacterLook, motion: Motion, medal?: number, costume?: 
     frontArms:
       idle === 'vbset' || idle === 'basket' || idle === 'yoga' || idle === 'boxing' ||
       idle === 'claws' || idle === 'spell' || idle === 'eyebeam' || idle === 'e-web' ||
-      idle === 'p-peace' || idle === 'p-salute' || idle === 'p-crossed' || idle === 'pw-thunder',
+      idle === 'p-peace' || idle === 'p-salute' || idle === 'p-crossed' || idle === 'pw-thunder' ||
+      idle === 'unmask',
     ball: ballRadius(idle),
     horse: look.pets.includes('horse'),
     bird: (() => {
@@ -1165,6 +1167,8 @@ function drawScene(canvas: SkCanvas, F: Frame, kit: Kit) {
       if (kit.idle === 'sad') fill('tear', P.tear!, F.tearO as number);
     }
     drawCostumeHead(canvas, F, C);
+    // The unmask's mask, over the face and on its way to the hand, under the hand holding it.
+    drawCostumeMaskOff(canvas, F, C);
   }
   if (kit.bird) drawBird(canvas, F, kit);
   if (!C) {

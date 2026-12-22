@@ -55,6 +55,7 @@ import { notifyPetMilestone, syncPetPushSetting } from '@/lib/pet-milestones';
 import { firstUnseenGroup, isRecapShowing, loadRecap, markRecapSeen } from '@/lib/recap';
 import { updateWidgets } from '@/lib/widgets';
 import { wrappedYear } from '@/lib/wrapped';
+import { useWrappedDismissed } from '@/lib/wrapped-dismiss';
 import { readWidgetState } from '@/lib/widgets/data';
 import { useUserId } from '@/providers/auth-provider';
 import { glassCard, ringTrack, screenBackground, transparentHeader, useAppTheme } from '@/theme';
@@ -82,6 +83,8 @@ export default function TodayScreen() {
   const theme = useAppTheme();
   // The year Steppa Wrapped is open for (December 1 to January 1), or null.
   const wrapped = wrappedYear();
+  // Dismissed, it moves to Profile until Wrapped closes.
+  const wrappedDismissed = useWrappedDismissed(wrapped);
   const userId = useUserId();
   const tabBarSpace = useTabBarSpace();
   const [dismissedError, setDismissedError] = useState<string | null>(null);
@@ -233,8 +236,8 @@ export default function TodayScreen() {
         {/* Everything below the ring arrives once the first load lands, in a quick top-to-bottom stagger,
             and slides along when a card above it comes or goes. */}
         {/* Steppa Wrapped leads the screen while it's open. */}
-        {data && wrapped !== null ? (
-          <Appear>
+        {data && wrapped !== null && !wrappedDismissed ? (
+          <Appear exits>
             <WrappedPreview year={wrapped} />
           </Appear>
         ) : null}

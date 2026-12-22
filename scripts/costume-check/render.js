@@ -79,6 +79,13 @@ async function main() {
     return Array.from({ length: n }, (_, i) => ({ costume, look, motion, t: (POWER_SECONDS[motion] * (i + 0.5)) / n, seed: 0.3 }));
   };
   sheets.powers = () => COSTUMES.map((costume) => powerRow(costume, 8));
+  // Mr Doom's unmask through its run, on a few looks, then the power move's first moment.
+  const { UNMASK_SECONDS } = app('components/character/rig.ts');
+  sheets.unmask = () =>
+    [L.busy, ...L.faces.slice(0, 3)].map((look) => [
+      ...Array.from({ length: 7 }, (_, i) => ({ costume: 'ironmask', look, motion: 'unmask', t: (UNMASK_SECONDS * i) / 6, seed: 0.3 })),
+      { costume: 'ironmask', look, motion: 'pw-ironmask', t: 0, seed: 0.3 },
+    ]);
   for (const costume of COSTUMES) {
     sheets['power-' + costume] = () => [0, 1, 2].map((r) => powerRow(costume, 12).slice(r * 4, r * 4 + 4));
     sheets['motions-' + costume] = () => {

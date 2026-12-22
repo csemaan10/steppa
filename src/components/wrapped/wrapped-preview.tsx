@@ -1,14 +1,15 @@
 import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
-import { Text } from 'react-native-paper';
+import { Icon, Text } from 'react-native-paper';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
 import { Button } from '@/components/button';
 import { shapePath } from '@/components/glass-shape';
 import { TapCard } from '@/components/tap-card';
-import { useAppTheme, withAlpha } from '@/theme';
+import { dismissWrapped } from '@/lib/wrapped-dismiss';
+import { glassCard, useAppTheme, withAlpha } from '@/theme';
 
 /** The sticker with the year on it. */
 const BADGE = 112;
@@ -23,7 +24,8 @@ function sparkle(x: number, y: number, r: number): string {
 
 /**
  * Top of the Today screen while Steppa Wrapped is open (December 1 to January 1): a bold card in
- * the theme's primary container with the year on a scalloped sticker. Tap anywhere to watch.
+ * the theme's primary container with the year on a scalloped sticker. Tap anywhere to watch, or
+ * dismiss it: then a small one waits on Profile instead (WrappedProfileCard) until Wrapped closes.
  */
 export function WrappedPreview({ year }: { year: number }) {
   const theme = useAppTheme();
@@ -62,9 +64,14 @@ export function WrappedPreview({ year }: { year: number }) {
           <Text variant="bodyMedium" style={{ color: withAlpha(ink, 0.8) }}>
             Steps, streaks and a few surprises.
           </Text>
-          <Button mode="contained" icon="play" onPress={open} style={styles.button}>
-            Watch
-          </Button>
+          <View style={styles.actions}>
+            <Button mode="contained" icon="play" onPress={open} compact>
+              Watch
+            </Button>
+            <Button mode="text" onPress={() => dismissWrapped(year)} textColor={ink} compact accessibilityLabel="Dismiss Steppa Wrapped">
+              Dismiss
+            </Button>
+          </View>
         </View>
 
         <View style={[styles.badgeBox, stacked && styles.badgeFirst]}>
@@ -92,6 +99,45 @@ export function WrappedPreview({ year }: { year: number }) {
   );
 }
 
+/** The small sticker on the Profile card. */
+const MINI = 52;
+
+/**
+ * Profile's reminder once the Today card has been dismissed: one compact row, the year on the same
+ * sticker, to watch again until Wrapped closes.
+ */
+export function WrappedProfileCard({ year }: { year: number }) {
+  const theme = useAppTheme();
+  const open = () => router.push('/wrapped');
+  return (
+    <TapCard
+      mode="contained"
+      style={glassCard(theme)}
+      onPress={open}
+      accessibilityLabel={`Steppa Wrapped ${year}`}
+      accessibilityHint="Opens your year on Steppa">
+      <View style={styles.mini}>
+        <View style={[styles.miniBadge, { transform: [{ rotate: `${TILT}deg` }] }]}>
+          <Svg width={MINI} height={MINI} style={StyleSheet.absoluteFill}>
+            <Path d={shapePath('cookie', MINI)} fill={theme.colors.primary} />
+          </Svg>
+          <Text variant="labelLarge" numberOfLines={1} adjustsFontSizeToFit style={[styles.miniYear, styles.heavy, { color: theme.colors.onPrimary }]}>
+            {year}
+          </Text>
+        </View>
+        <View style={styles.flex}>
+          <Text variant="titleMedium" style={styles.bold}>
+            Steppa Wrapped
+          </Text>
+          <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
+            Watch your year again
+          </Text>
+        </View>
+        <Icon source="chevron-right" size={24} color={theme.colors.onSurfaceVariant} />
+      </View>
+    </TapCard>
+  );
+}
 const styles = StyleSheet.create({
   // Material 3 Expressive's extra-large corners.
   card: { borderRadius: 32, overflow: 'hidden' },
@@ -102,8 +148,12 @@ const styles = StyleSheet.create({
   text: { flex: 1, alignSelf: 'stretch', gap: 4, alignItems: 'flex-start' },
   bold: { fontWeight: '700' },
   heavy: { fontWeight: '800' },
-  button: { marginTop: 10 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 4, marginTop: 10 },
   badgeBox: { width: BADGE + 24, height: BADGE + 24, alignItems: 'center', justifyContent: 'center' },
   badge: { width: BADGE, height: BADGE, alignItems: 'center', justifyContent: 'center' },
   year: { width: BADGE - 28, textAlign: 'center', fontVariant: ['tabular-nums'] },
+  flex: { flex: 1 },
+  mini: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, paddingLeft: 14, paddingRight: 10 },
+  miniBadge: { width: MINI, height: MINI, alignItems: 'center', justifyContent: 'center' },
+  miniYear: { width: MINI - 14, textAlign: 'center', fontVariant: ['tabular-nums'] },
 });

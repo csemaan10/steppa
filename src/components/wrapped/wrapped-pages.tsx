@@ -1,14 +1,23 @@
-import { useEffect, useMemo, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedStyle,
+  useDerivedValue,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withSpring,
+} from 'react-native-reanimated';
 
 import { MedalIcon } from '@/components/award-icons';
 import { CharacterCanvas } from '@/components/character/character-canvas';
-import { powerFor } from '@/components/character/rig';
+import { powerFor, UNMASK_SECONDS } from '@/components/character/rig';
+import { useSceneClock } from '@/components/character/scene-common';
 import { ProgressRing } from '@/components/progress-ring';
 import { Confetti } from '@/components/recap/celebration';
-import { RouteMap } from '@/components/route-map';
-import { BEAT, Reveal, useSeen } from '@/components/wrapped/reveal';
+import { DOOM_EYES_MS, DoomFigure } from '@/components/wrapped/doom';
+import { DOT_SWEEP_MS, DotMap, dayMap } from '@/components/wrapped/dot-map';
+import { BEAT, Reveal, Stamp, useSeen } from '@/components/wrapped/reveal';
 import { useWrappedCostume, useWrappedTheme, WText } from '@/components/wrapped/themes/parts';
 import { EARTH_KM, WorldGlobe } from '@/components/wrapped/world-globe';
 import { StageBadge } from '@/components/world-parts';
@@ -16,7 +25,7 @@ import { WorldScene } from '@/components/world-scene';
 import { useCountUp } from '@/hooks/use-count-up';
 import { hashString, normalizeLook, type CharacterLook } from '@/lib/character';
 import { formatSteps } from '@/lib/dates';
-import { formatKm, kmFromSteps } from '@/lib/journeys';
+import { formatKm } from '@/lib/journeys';
 import { timeOfDay } from '@/lib/scene-art';
 import { drawWorld, stageOf, WORLDS } from '@/lib/world';
 import { WEEKDAYS, type Wrapped } from '@/lib/wrapped';
@@ -285,15 +294,21 @@ export function GoalPage({ w, play }: PageProps) {
 
 // ---------- 7. Your rival ----------
 
+/** The unmask, in milliseconds: nothing else on the rival page comes in until it's done. */
+const UNMASK_MS = UNMASK_SECONDS * 1000;
+
 /** Who you finished right next to most often, side by side, and who came out ahead more. */
 export function RivalPage({ w, play, width }: PageProps) {
   const theme = useAppTheme();
   const costume = useWrappedCostume();
+  const reduceMotion = useReducedMotion();
   const rival = w.rival!;
   const mine = useMyLook(w);
   const theirLook = useMemo(() => normalizeLook(rival.look, rival.userId), [rival.look, rival.userId]);
   const theirSeed = (hashString(rival.userId) % 1000) / 1000;
-  const together = useCountUp(play ? rival.together : 0, 1100, BEAT * 3);
+  // The rival takes the mask off first; everything else comes in after.
+  const lead = reduceMotion ? 0 : UNMASK_MS + 200;
+  const together = useCountUp(play ? rival.together : 0, 1100, lead + BEAT * 5);
   const theirs = rival.together - rival.ahead;
   // A face-off: each canvas is the page's full inner width (the character about half that tall),
   // and the two overlap by half, so their powers fire across at each other.
@@ -303,22 +318,26 @@ export function RivalPage({ w, play, width }: PageProps) {
   useEffect(() => {
     if (!play) return;
     split.set(0.5);
-    split.set(withDelay(BEAT * 6, withSpring(rival.ahead / rival.together, motion.smooth)));
-  }, [play, rival.ahead, rival.together, split]);
+    split.set(withDelay(lead + BEAT * 8, withSpring(rival.ahead / rival.together, motion.smooth)));
+  }, [play, lead, rival.ahead, rival.together, split]);
   const mineBar = useAnimatedStyle(() => ({ flex: split.value }));
   const theirBar = useAnimatedStyle(() => ({ flex: 1 - split.value }));
 
   return (
     <Page>
-      <Reveal play={play} style={styles.center}>
-        <WText kind="title" style={styles.centerText}>
+      <Reveal play={play} delay={lead} style={styles.center}>
+        <WText kind="eyebrow" style={styles.centerText}>
           Your rival
         </WText>
-        <WText kind="muted">{rival.name}</WText>
       </Reveal>
-      <Reveal play={play} delay={BEAT} style={styles.duo}>
-        <View style={[styles.center, { width: stage / 2 }]}>
-          <View style={[styles.duoStage, { width: stage, zIndex: 1 }]}>
+      <Stamp play={play} delay={lead + BEAT}>
+        <WText kind="headline" numberOfLines={1} adjustsFontSizeToFit style={styles.centerText}>
+          {rival.name}
+        </WText>
+      </Stamp>
+      <View style={styles.duo}>
+        <Reveal play={play} delay={lead + BEAT * 3} style={[styles.center, styles.front, { width: stage / 2 }]}>
+          <View style={[styles.duoStage, { width: stage }]}>
             <CharacterCanvas
               look={mine.look}
               seed={mine.seed}
@@ -331,31 +350,26 @@ export function RivalPage({ w, play, width }: PageProps) {
           <WText kind="label" style={{ color: theme.colors.primary }}>
             You
           </WText>
-        </View>
+        </Reveal>
         <View style={[styles.center, { width: stage / 2 }]}>
           {/* The rival is always in the Mr Doom suit, turned round to face you. */}
           <View style={[styles.duoStage, styles.mirror, { width: stage }]}>
-            <CharacterCanvas
-              look={theirLook}
-              seed={theirSeed}
-              width={stage}
-              motion={powerFor('ironmask')}
-              animate={play}
-              costume="ironmask"
-            />
+            <RivalUnmasking look={theirLook} seed={theirSeed} width={stage} play={play} />
           </View>
-          <WText kind="label" numberOfLines={1} style={[styles.duoName, { maxWidth: stage / 2 }]}>
-            {rival.name}
-          </WText>
+          <Reveal play={play} delay={lead + BEAT * 2} rise={0}>
+            <WText kind="label" numberOfLines={1} style={[styles.duoName, { maxWidth: stage / 2 }]}>
+              {rival.name}
+            </WText>
+          </Reveal>
         </View>
-      </Reveal>
-      <Reveal play={play} delay={BEAT * 3} style={styles.center}>
+      </View>
+      <Reveal play={play} delay={lead + BEAT * 5} style={styles.center}>
         <WText kind="number">{together}</WText>
         <WText kind="muted" style={styles.centerText}>
           days you finished side by side
         </WText>
       </Reveal>
-      <Reveal play={play} delay={BEAT * 5} style={styles.splitBlock}>
+      <Reveal play={play} delay={lead + BEAT * 7} style={styles.splitBlock}>
         <View style={styles.split}>
           <Animated.View style={[styles.splitPart, { backgroundColor: theme.colors.primary }, mineBar]} />
           <Animated.View style={[styles.splitPart, { backgroundColor: theme.colors.outlineVariant }, theirBar]} />
@@ -373,6 +387,45 @@ export function RivalPage({ w, play, width }: PageProps) {
   );
 }
 
+/**
+ * The rival in the Mr Doom suit: masked until the page plays, then taking the iron mask off (the
+ * unmask, on its own clock from the start) and going straight into the suit's power move, which
+ * starts from where the unmask ends. With reduced motion they're simply unmasked and still.
+ */
+function RivalUnmasking({ look, seed, width, play }: { look: CharacterLook; seed: number; width: number; play: boolean }) {
+  const reduceMotion = useReducedMotion();
+  const scene = useSceneClock(play, 30);
+  const start = useSharedValue(0);
+  const [off, setOff] = useState(false);
+  const unmasked = off || reduceMotion;
+  useEffect(() => {
+    if (!play || reduceMotion) return;
+    // From the top each time the page plays; leaving it puts the mask back on for next time.
+    start.set(scene.get());
+    const id = setTimeout(() => setOff(true), UNMASK_MS);
+    return () => {
+      clearTimeout(id);
+      // Masked again while it waits off screen.
+      start.set(scene.get());
+      setOff(false);
+    };
+  }, [play, reduceMotion, scene, start]);
+  const clock = useDerivedValue(
+    () => Math.max(0, scene.get() - start.get() - (off ? UNMASK_SECONDS : 0)),
+    [off]
+  );
+  return (
+    <CharacterCanvas
+      look={look}
+      seed={seed}
+      width={width}
+      motion={unmasked ? powerFor('ironmask') : 'unmask'}
+      clock={clock}
+      fps={30}
+      costume="ironmask"
+    />
+  );
+}
 // ---------- Your medals ----------
 
 const MEDAL_KINDS = [
@@ -427,41 +480,88 @@ function MedalCount({ count, play, delay, place, label }: { count: number; play:
   );
 }
 
-// ---------- 8. Journeys together ----------
+// ---------- Your rival, coming ----------
 
-/** Routes your groups finished this year, each trail drawing in, with your share of the walking. */
-export function JourneysPage({ w, play, width }: PageProps) {
-  const { Frame } = useWrappedTheme();
-  const seen = useSeen(play);
-  const shown = w.journeys.slice(0, 2);
+/**
+ * The build-up to the rival: the page goes quiet, Doom rises out of the dark until its eyes catch,
+ * and the lines come one at a time, ending on "Face them" over the Next button. No name yet:
+ * that's the next page.
+ */
+export function DoomPage({ w, play, width, height }: PageProps) {
+  const together = w.rival!.together;
+  const figure = Math.round(Math.min(width - 24, height * 0.48));
+  const lines = [
+    "You weren't alone out there.",
+    `On ${together} ${together === 1 ? 'day' : 'days'}, someone finished right beside you.`,
+    'They know your pace. They know your days.',
+  ];
+  return (
+    <Page>
+      <Reveal play={play} style={styles.center}>
+        <WText kind="eyebrow" style={styles.centerText}>
+          Something has been watching
+        </WText>
+      </Reveal>
+      <View style={[styles.center, styles.doom]}>
+        <DoomFigure size={figure} play={play} delay={BEAT * 2} />
+      </View>
+      <View style={styles.doomLines}>
+        {lines.map((line, i) => (
+          <Reveal key={line} play={play} delay={DOOM_EYES_MS + BEAT * (4 + i * 5)} rise={8}>
+            <WText kind={i === lines.length - 1 ? 'strong' : 'body'} style={styles.centerText}>
+              {line}
+            </WText>
+          </Reveal>
+        ))}
+      </View>
+      <Reveal play={play} delay={DOOM_EYES_MS + BEAT * 20}>
+        <WText kind="headline" style={styles.centerText}>
+          Face them
+        </WText>
+      </Reveal>
+    </Page>
+  );
+}
+
+// ---------- A dot a day ----------
+
+/** Every day as a dot, a row a month: bigger and brighter the closer it came to the goal. */
+export function DaysPage({ w, play, width }: PageProps) {
+  const theme = useAppTheme();
+  const walked = useCountUp(play ? w.daysWalked : 0, 1000, BEAT);
+  const map = useMemo(() => dayMap(w), [w]);
+  const streak = map.streak;
   return (
     <Page>
       <Reveal play={play} style={styles.center}>
         <WText kind="title" style={styles.centerText}>
-          {w.journeys.length === 1 ? 'A journey together' : `${w.journeys.length} journeys together`}
+          A dot a day
         </WText>
       </Reveal>
-      {shown.map((j, i) => {
-        const share = j.everyone ? Math.round((j.mine / j.everyone) * 100) : 0;
-        const mapHeight = shown.length > 1 ? 130 : 180;
-        return (
-          <Reveal key={`${j.route.key}-${j.completedOn}`} play={play} delay={BEAT * (1 + i * 3)} style={styles.journey}>
-            {seen ? (
-              <Frame>
-                <RouteMap route={j.route} km={j.route.totalKm} height={mapHeight} delay={BEAT * (2 + i * 3)} />
-              </Frame>
-            ) : (
-              <View style={{ width: width - 48, height: mapHeight }} />
-            )}
-            <WText kind="strong">
-              {j.groupName} finished {j.route.name}
-            </WText>
-            <WText kind="muted">
-              You walked {formatKm(kmFromSteps(j.mine))} km of it, {share}% of the group&apos;s steps
-            </WText>
-          </Reveal>
-        );
-      })}
+      <Reveal play={play} delay={BEAT} style={styles.center}>
+        <WText kind="number">{walked}</WText>
+        <WText kind="muted" style={styles.centerText}>
+          days out of {w.days.length}
+          {w.joinedThisYear ? ' since you joined' : ''}
+        </WText>
+      </Reveal>
+      <Reveal play={play} delay={BEAT * 2}>
+        <DotMap
+          map={map}
+          width={width - 48}
+          goal={w.goal}
+          play={play}
+          delay={BEAT * 3}
+          colors={{ on: theme.colors.primary, off: theme.colors.outlineVariant, streak: theme.colors.accent }}
+        />
+      </Reveal>
+      <Reveal play={play} delay={BEAT * 3 + DOT_SWEEP_MS}>
+        <WText kind="body" style={styles.centerText}>
+          {streak && streak.length >= 2
+            ? `Your longest run: ${streak.length} days in a row at your goal, from ${monthDay(streak.from)}.`
+            : 'The bigger the dot, the closer you came to your goal.'}
+        </WText>
+      </Reveal>
     </Page>
   );
 }
@@ -485,6 +585,8 @@ const styles = StyleSheet.create({
   ringInside: { alignItems: 'center' },
   duo: { flexDirection: 'row', justifyContent: 'center' },
   duoName: { textAlign: 'center' },
+  // Your side draws over the rival's where the two overlap.
+  front: { zIndex: 1 },
   // Centred on its half of the row, spilling over the middle into the other half.
   duoStage: { alignItems: 'center', marginHorizontal: '-50%' },
   mirror: { transform: [{ scaleX: -1 }] },
@@ -494,5 +596,7 @@ const styles = StyleSheet.create({
   splitLabels: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
   splitMine: { flexShrink: 0 },
   splitTheirs: { flexShrink: 1, textAlign: 'right' },
-  journey: { gap: 6 },
+  // Doom's shoulders fade out low in its canvas: pull the lines up under it.
+  doom: { marginVertical: -12, marginBottom: -48 },
+  doomLines: { gap: 10 },
 });

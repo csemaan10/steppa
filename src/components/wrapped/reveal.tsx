@@ -47,6 +47,27 @@ export function Reveal({ play, delay = 0, rise = 16, style, children }: Props) {
   return <Animated.View style={[style, animated]}>{children}</Animated.View>;
 }
 
+/**
+ * A heavier arrival, for a reveal: it lands from a little too big, hard, with a flash of full
+ * brightness. With reduced motion it only fades.
+ */
+export function Stamp({ play, delay = 0, style, children }: Omit<Props, 'rise'>) {
+  const reduceMotion = useReducedMotion();
+  const fade = useSharedValue(0);
+  const scale = useSharedValue(1);
+
+  useEffect(() => {
+    if (!play) return;
+    fade.set(0);
+    fade.set(withDelay(delay, withTiming(1, { duration: 90 })));
+    scale.set(reduceMotion ? 1 : 1.6);
+    scale.set(withDelay(delay, withSpring(1, { damping: 14, stiffness: 420, mass: 0.7 })));
+  }, [play, delay, reduceMotion, fade, scale]);
+
+  const animated = useAnimatedStyle(() => ({ opacity: fade.value, transform: [{ scale: scale.value }] }));
+  return <Animated.View style={[style, animated]}>{children}</Animated.View>;
+}
+
 /** True once `play` has been true: for heavy parts (maps, scenes) that only mount when first needed. */
 export function useSeen(play: boolean): boolean {
   const [seen, setSeen] = useState(play);

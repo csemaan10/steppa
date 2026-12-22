@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { WrappedIntro } from '@/components/wrapped/intro';
+import { DoomsdayOmen } from '@/components/wrapped/omen';
 import { RivalGlint } from '@/components/wrapped/rival-glint';
 import { SharePage } from '@/components/wrapped/share-card';
 import { ThemePicker } from '@/components/wrapped/theme-picker';
@@ -22,14 +23,16 @@ import {
   saveWrappedTheme,
   themeOf,
   WRAPPED_FONTS,
+  WRAPPED_THEMES,
   type WrappedTheme,
   type WrappedThemeKey,
 } from '@/components/wrapped/themes';
 import { WrappedCostumeContext, WrappedThemeContext, WText } from '@/components/wrapped/themes/parts';
 import {
   BestDayPage,
+  DaysPage,
+  DoomPage,
   GoalPage,
-  JourneysPage,
   MedalsPage,
   PetPage,
   RivalPage,
@@ -55,9 +58,11 @@ function pagesFor(w: Wrapped): { key: string; Page: ComponentType<PageProps> }[]
     { key: 'best', Page: BestDayPage, show: !!w.best },
     { key: 'weekday', Page: WeekdayPage, show: w.topWeekday !== null },
     { key: 'goal', Page: GoalPage, show: true },
+    { key: 'days', Page: DaysPage, show: true },
+    // The group pages: Doom rising, then the rival unmasked, then medals.
+    { key: 'doom', Page: DoomPage, show: !!w.rival },
     { key: 'rival', Page: RivalPage, show: !!w.rival },
     { key: 'medals', Page: MedalsPage, show: !!w.medals },
-    { key: 'journeys', Page: JourneysPage, show: w.journeys.length > 0 },
     { key: 'pet', Page: PetPage, show: !!w.pet },
     { key: 'share', Page: SharePage, show: true },
   ].filter((p) => p.show);
@@ -87,6 +92,8 @@ export default function WrappedScreen() {
   const [choice, setChoice] = useState<WrappedThemeKey | null>(readWrappedTheme);
   const [costume, setCostume] = useState<CostumeKey>(() => readCostume() ?? 'armour');
   const [picking, setPicking] = useState(choice === null);
+  // The warning that opens Wrapped each time, before the costumes (or the pages, with one picked).
+  const [omen, setOmen] = useState(true);
   // The opening, played each time a suit is picked; it leads into the first page.
   const [intro, setIntro] = useState(false);
   // Where you were, so changing the look mid-way comes back to the same page.
@@ -98,6 +105,19 @@ export default function WrappedScreen() {
       <View style={[styles.flex, styles.center, screenBackground(app)]}>
         <ActivityIndicator />
       </View>
+    );
+  }
+
+  if (omen) {
+    return (
+      <WrappedThemeContext.Provider value={themeOf(choice ?? WRAPPED_THEMES[0]!.key)}>
+        <DoomsdayOmen
+          year={year}
+          action={picking || !choice ? 'Suit up' : 'Begin'}
+          onDone={() => setOmen(false)}
+          onClose={() => router.back()}
+        />
+      </WrappedThemeContext.Provider>
     );
   }
 
@@ -196,7 +216,7 @@ function ThemedWrapped({ theme, costume, w, me, year, page, onPage, onRestyle, i
             <View style={StyleSheet.absoluteFill} pointerEvents="none">
               <Backdrop width={width} height={height} progress={progress} pages={Math.max(1, pages.length)} />
               {/* The rival's eyes, still watching from the dark (only the Showdown look has them). */}
-              {w?.rival && costume ? <RivalGlint /> : null}
+              {w?.rival && costume ? <RivalGlint progress={progress} until={pages.findIndex((p) => p.key === 'doom')} /> : null}
             </View>
             <View style={[styles.flex, { paddingTop: insets.top, paddingBottom: insets.bottom + 12 }]}>
               <View style={styles.header}>

@@ -212,9 +212,47 @@ export function drawCostumeHands(canvas: SkCanvas, F: Frame, C: CostumeKit) {
       canvas.rotate(F.handRDeg as number, 0, 0);
     }
     drawLayers(canvas, C.layers.cuff, 0, false, false);
-    drawLayers(canvas, held, 0, false, false);
+    // While the unmask has it off the hand, drawCostumeMaskOff draws it instead.
+    if (!(side === 0 && typeof F.maskOn === 'number' && F.maskOn > 0)) drawLayers(canvas, held, 0, false, false);
     canvas.restore();
   }
+}
+
+/** Where the mask sits over the face, in the head's frame, and how big it is there. */
+const MASK_ON_FACE = { x: 0, y: 0.9, scale: 1.8 };
+
+/**
+ * The unmask (rig.ts): the left hand's mask, `F.maskOn` of the way from where it's carried to
+ * over the face (1 = on). Drawn over the head and its headgear, under the hand holding it.
+ */
+export function drawCostumeMaskOff(canvas: SkCanvas, F: Frame, C: CostumeKit) {
+  'worklet';
+  const k = F.maskOn;
+  const held = C.layers.handL;
+  if (typeof k !== 'number' || k <= 0 || !held.length) return;
+  // Carried: in the hand's frame, moved as the layers' own placement says.
+  const L0 = held[0]!;
+  const hd = F.handLDeg as number;
+  const hr = (hd * Math.PI) / 180;
+  const hx = (F.handLX as number) + L0.tx * Math.cos(hr) - L0.ty * Math.sin(hr);
+  const hy = (F.handLY as number) + L0.tx * Math.sin(hr) + L0.ty * Math.cos(hr);
+  const ha = hd + L0.deg;
+  // On: upright over the face, turned with the head.
+  const fd = F.headDeg as number;
+  const fr = (fd * Math.PI) / 180;
+  const ox = (F.faceDx as number) + MASK_ON_FACE.x;
+  const oy = MASK_ON_FACE.y;
+  const fx = (F.headX as number) + ox * Math.cos(fr) - oy * Math.sin(fr);
+  const fy = (F.headY as number) + ox * Math.sin(fr) + oy * Math.cos(fr);
+  // The short way round between the two angles.
+  const turn = ((((fd - ha) % 360) + 540) % 360) - 180;
+  const s = 1 + (MASK_ON_FACE.scale - 1) * k;
+  canvas.save();
+  canvas.translate(hx + (fx - hx) * k, hy + (fy - hy) * k);
+  canvas.rotate(ha + turn * k, 0, 0);
+  canvas.scale(s, s);
+  for (let i = 0; i < held.length; i++) canvas.drawPath(held[i]!.path, held[i]!.paint);
+  canvas.restore();
 }
 
 /** Helmets, cowls, masks, visors and circlets, over the face, hair and glasses. */

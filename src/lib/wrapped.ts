@@ -6,7 +6,6 @@
 
 import {
   getAdventures,
-  getMyGroups,
   getProfile,
   getVisits,
   getWorld,
@@ -15,7 +14,7 @@ import {
 } from '@/lib/api';
 import type { CharacterLook } from '@/lib/character';
 import { addDays, toDayKey } from '@/lib/dates';
-import { getRoute, kmFromSteps, type Route } from '@/lib/journeys';
+import { kmFromSteps } from '@/lib/journeys';
 import { supabase } from '@/lib/supabase';
 import { learnedTricks, levelOf } from '@/lib/world';
 
@@ -56,7 +55,6 @@ export type Wrapped = {
   /** Gold, silver and bronze won across their groups this year; null with none (or before migration 032). */
   medals: { gold: number; silver: number; bronze: number } | null;
   pet: PetYear | null;
-  journeys: JourneyYear[];
 };
 
 export type Rival = {
@@ -83,15 +81,6 @@ export type PetYear = {
   bought: number;
 };
 
-export type JourneyYear = {
-  groupName: string;
-  route: Route;
-  completedOn: string;
-  /** Your steps and everyone's, while the group was on the route. */
-  mine: number;
-  everyone: number;
-};
-
 const inYear = (iso: string, year: number) => iso.slice(0, 4) === String(year);
 
 /** Loads and works out a player's Wrapped for `year`. */
@@ -104,12 +93,11 @@ export async function loadWrapped(userId: string, year: number): Promise<Wrapped
   const from = joined > yearStart ? joined : yearStart;
   const to = today < yearEnd ? today : yearEnd;
 
-  const [steps, rival, medals, pet, journeys] = await Promise.all([
+  const [steps, rival, medals, pet] = await Promise.all([
     supabase.from('daily_steps').select('day, steps').eq('user_id', userId).gte('day', from).lte('day', to),
     loadRival(year),
     loadMedals(userId, year),
     loadPet(userId, year, from),
-    loadJourneys(userId, year),
   ]);
   const byDay = new Map(((steps.data ?? []) as WrappedDay[]).map((d) => [d.day, d.steps]));
 
@@ -158,7 +146,6 @@ export async function loadWrapped(userId: string, year: number): Promise<Wrapped
     rival,
     medals,
     pet,
-    journeys,
   };
 }
 
@@ -212,35 +199,3 @@ async function loadPet(userId: string, year: number, from: string): Promise<PetY
   };
 }
 
-/** Group journeys finished this year in groups you're in, with your share of the walking. */
-async function loadJourneys(userId: string, year: number): Promise<JourneyYear[]> {
-  const groups = await getMyGroups().catch(() => []);
-  if (!groups.length) return [];
-  const { data } = await supabase
-    .from('group_journeys')
-    .select('group_id, route, started_on, completed_on')
-    .in(
-      'group_id',
-      groups.map((g) => g.id)
-    )
-    .gte('completed_on', `${year}-01-01`)
-    .lte('completed_on', `${year}-12-31`)
-    .order('completed_on');
-  const done = (data ?? []) as { group_id: string; route: string; started_on: string; completed_on: string }[];
-  const out = await Promise.all(
-    done.map(async (j) => {
-      const route = getRoute(j.route);
-      if (!route) return null;
-      const res = await supabase.rpc('group_journey_steps', { gid: j.group_id, from_day: j.started_on, to_day: j.completed_on });
-      const rows = ((res.data ?? []) as { user_id: string; steps: number }[]).map((r) => ({ ...r, steps: Number(r.steps) }));
-      return {
-        groupName: groups.find((g) => g.id === j.group_id)?.name ?? 'Your group',
-        route,
-        completedOn: j.completed_on,
-        mine: rows.find((r) => r.user_id === userId)?.steps ?? 0,
-        everyone: rows.reduce((sum, r) => sum + r.steps, 0),
-      };
-    })
-  );
-  return out.filter((j): j is JourneyYear => !!j);
-}

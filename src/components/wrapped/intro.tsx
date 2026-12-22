@@ -3,7 +3,7 @@
 // shape with glowing eye slits watches from the dark for a moment, leaving a faint glint. No names:
 // the rival page is the reveal. A tap jumps to the end; it holds there until Next.
 
-import { BlurStyle, Canvas, PaintStyle, Picture, Skia, TileMode, type SkPaint } from '@shopify/react-native-skia';
+import { Canvas, Picture, Skia, TileMode } from '@shopify/react-native-skia';
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, {
@@ -23,6 +23,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { CharacterCanvas } from '@/components/character/character-canvas';
 import { useSceneClock } from '@/components/character/scene-common';
 import { powerFor } from '@/components/character/rig';
+import { doomHead, doomHeadPaints, doomPaint, doomPath, drawDoomHead, HOOD, HOOD_FILL } from '@/components/wrapped/doom';
 import { useWrappedTheme, WText } from '@/components/wrapped/themes/parts';
 import { C } from '@/components/wrapped/themes/showdown/palette';
 import type { CharacterLook } from '@/lib/character';
@@ -87,30 +88,6 @@ function eyesAlpha(v: number): number {
   return on * (1 - (1 - GLINT) * clamp01((v - GONE - 0.2) / 0.3));
 }
 
-// The shape, in units of its head (origin at the middle of the face): a peaked hood running down
-// into broad shoulders, the iron face inside, and two slanted eye slits.
-const HOOD =
-  'M0 -1.3C0.58 -1.22 0.98 -0.72 0.98 0.05C0.98 0.5 1.08 0.86 1.38 1.14L1.95 1.5L2.5 3.8L-2.5 3.8L-1.95 1.5' +
-  'L-1.38 1.14C-1.08 0.86 -0.98 0.5 -0.98 0.05C-0.98 -0.72 -0.58 -1.22 0 -1.3Z';
-const FACE = 'M0 -0.76C0.46 -0.7 0.63 -0.3 0.61 0.15C0.59 0.56 0.3 0.86 0 0.9C-0.3 0.86 -0.59 0.56 -0.61 0.15C-0.63 -0.3 -0.46 -0.7 0 -0.76Z';
-export const EYE_SLITS = 'M-0.46 -0.08L-0.1 0.01L-0.12 0.1L-0.47 0.03ZM0.46 -0.08L0.1 0.01L0.12 0.1L0.47 0.03Z';
-const GRILLE = 'M-0.2 0.42H0.2M-0.16 0.54H0.16M-0.12 0.66H0.12';
-
-function path(d: string) {
-  return Skia.Path.MakeFromSVGString(d) ?? Skia.Path.Make();
-}
-
-function paint(color: string, opts: { stroke?: number; blur?: number } = {}): SkPaint {
-  const p = Skia.Paint();
-  p.setAntiAlias(true);
-  p.setColor(Skia.Color(color));
-  if (opts.stroke) {
-    p.setStyle(PaintStyle.Stroke);
-    p.setStrokeWidth(opts.stroke);
-  }
-  if (opts.blur) p.setMaskFilter(Skia.MaskFilter.MakeBlur(BlurStyle.Normal, opts.blur, true));
-  return p;
-}
 
 type Props = {
   me: { look: CharacterLook; seed: number };
@@ -201,14 +178,11 @@ export function WrappedIntro({ me, costume, year, rival, onDone }: Props) {
   }, [width, edgeW]);
 
   const [paints] = useState(() => ({
-    hood: paint('#020403'),
-    rim: paint(C.green, { stroke: 0.035 }),
-    face: paint('#121A1C'),
-    grille: paint('#2A3639', { stroke: 0.035 }),
-    eyeGlow: paint(C.green, { blur: 0.09 }),
-    eye: paint(C.mint),
+    hood: doomPaint(HOOD_FILL),
+    rim: doomPaint(C.green, { stroke: 0.035 }),
+    head: doomHeadPaints(),
   }));
-  const [shapes] = useState(() => ({ hood: path(HOOD), face: path(FACE), eyes: path(EYE_SLITS), grille: path(GRILLE) }));
+  const [shapes] = useState(() => ({ hood: doomPath(HOOD), head: doomHead() }));
 
   // The edge flicker and the shape, behind the hero. Empty without a rival.
   const picture = useDerivedValue(() => {
@@ -233,17 +207,8 @@ export function WrappedIntro({ me, costume, year, rival, onDone }: Props) {
           canvas.drawPath(shapes.hood, paints.hood);
           paints.rim.setAlphaf(a * 0.4);
           canvas.drawPath(shapes.hood, paints.rim);
-          paints.face.setAlphaf(a);
-          canvas.drawPath(shapes.face, paints.face);
-          paints.grille.setAlphaf(a);
-          canvas.drawPath(shapes.grille, paints.grille);
         }
-        if (e > 0.01) {
-          paints.eyeGlow.setAlphaf(e);
-          canvas.drawPath(shapes.eyes, paints.eyeGlow);
-          paints.eye.setAlphaf(e);
-          canvas.drawPath(shapes.eyes, paints.eye);
-        }
+        drawDoomHead(canvas, shapes.head, paints.head, a, e);
         canvas.restore();
       }
     }

@@ -26,7 +26,23 @@ export type PowerMotion = `pw-${CostumeKey}`;
  * A podium idle, 'walk' (the Today screen's walker), a recap reaction ('cheer' on the podium,
  * 'sad' off it), an entrance, a postcard pose, or a hero costume's power move.
  */
-export type Motion = Idle | 'walk' | 'cheer' | 'sad' | EntrancePose | PostcardPose | PowerMotion;
+export type Motion = Idle | 'walk' | 'cheer' | 'sad' | EntrancePose | PostcardPose | PowerMotion | 'unmask';
+
+/**
+ * Mr Doom's reveal, played once from t = 0: the iron mask held over the face, then pulled away and
+ * down to the side, where the costume carries it. It ends in the iron mask power move's first pose.
+ */
+export const UNMASK_SECONDS = 1.6;
+/** The unmask's beats, in seconds: holding the mask on, then pulling it away. */
+const UNMASK_HOLD = 0.45;
+const UNMASK_PULL = 1.25;
+
+/** How far the mask is still on the face in the unmask (1 on, 0 in the hand), by its time. */
+function unmaskOn(t: number): number {
+  'worklet';
+  const k = clamp01((t - UNMASK_HOLD) / (UNMASK_PULL - UNMASK_HOLD));
+  return 1 - k * k * (3 - 2 * k);
+}
 
 /** Each hero costume's own power move: a loop with its effects, drawn in the scene. */
 export const POWER_MOTION: Record<CostumeKey, PowerMotion> = {
@@ -1072,6 +1088,18 @@ function pose(idle: Motion, t: number, seed: number): Pose {
       legL: 0.05, legR: 0.05, eyes: blink(t, seed), mouth: { w: 3.6, curve: 1.3 },
     };
   }
+  if (idle === 'unmask') {
+    // The left hand at the jaw, holding the mask over the face; a beat; then it pulls the mask away
+    // and down to the side, the head lifting a little as it comes off. It settles in the iron mask
+    // power move's first pose, so that can follow on without a jump.
+    const on = unmaskOn(t);
+    const lift = Math.sin(Math.PI * (1 - on)) * (t < UNMASK_PULL ? 1 : 0);
+    return {
+      angle: 0, bob: 0.15 * s(0.3), tilt: -0.05 * lift, armsFront: true,
+      armL: { a: mix(0.3, 1.9, on), f: mix(0.6, 3.78, on) }, armR: { a: 0.35, f: 0.4 },
+      legL: 0.22, legR: 0.22, eyes: blink(t, seed), mouth: { w: 3.4, curve: 0.8 },
+    };
+  }
   if (idle === 'p-crossed') {
     // Arms folded across the chest: elbows out, forearms level (the left a little higher), hands
     // tucked away under the arms; feet apart, a smirk.
@@ -1997,6 +2025,8 @@ export function sceneFrame(look: RigLook, t: number, seed: number): Frame {
   F.legs = legsD;
   F.air = P.air || 0;
   if (P.open !== undefined) F.open = P.open;
+  // The unmask: how far the mask in the left hand is still over the face.
+  if (look.idle === 'unmask') F.maskOn = unmaskOn(t);
   F.shoes = shoesD;
   F.thighs = look.bottom === 'shorts' && !baggyBottom ? thighsD : 'M0 0';
   F.baggyPants = baggyD || 'M0 0';
