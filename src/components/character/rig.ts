@@ -37,12 +37,6 @@ export const UNMASK_SECONDS = 1.6;
 const UNMASK_HOLD = 0.45;
 const UNMASK_PULL = 1.25;
 
-/** How far the mask is still on the face in the unmask (1 on, 0 in the hand), by its time. */
-function unmaskOn(t: number): number {
-  'worklet';
-  const k = clamp01((t - UNMASK_HOLD) / (UNMASK_PULL - UNMASK_HOLD));
-  return 1 - k * k * (3 - 2 * k);
-}
 
 /** Each hero costume's own power move: a loop with its effects, drawn in the scene. */
 export const POWER_MOTION: Record<CostumeKey, PowerMotion> = {
@@ -267,6 +261,14 @@ function sm01(v: number): number {
 function clamp01(v: number): number {
   'worklet';
   return Math.min(1, Math.max(0, v));
+}
+
+// After clamp01: a worklet captures what it calls where it's defined, so its helpers come first.
+/** How far the mask is still on the face in the unmask (1 on, 0 in the hand), by its time. */
+function unmaskOn(t: number): number {
+  'worklet';
+  const k = clamp01((t - UNMASK_HOLD) / (UNMASK_PULL - UNMASK_HOLD));
+  return 1 - k * k * (3 - 2 * k);
 }
 
 function mix(a: number, b: number, k: number): number {
