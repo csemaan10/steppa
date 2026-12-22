@@ -36,10 +36,10 @@ function Head({ title, note }: { title: string; note: string }) {
   const theme = useAppTheme();
   return (
     <View style={styles.head}>
-      <Text variant="titleMedium" style={styles.bold}>
+      <Text variant="titleMedium" style={[styles.bold, styles.shrink]}>
         {title}
       </Text>
-      <Text variant="labelMedium" style={{ color: theme.colors.onSurfaceVariant }}>
+      <Text variant="labelMedium" style={[styles.headNote, { color: theme.colors.onSurfaceVariant }]}>
         {note.toUpperCase()}
       </Text>
     </View>
@@ -231,7 +231,9 @@ function LookChip({ choice, label, onPress }: { choice: Choice; label: string; o
       ) : (
         <Text style={styles.chipEmoji}>{choice.emoji ?? '✨'}</Text>
       )}
-      <Text variant="labelMedium">{label}</Text>
+      <Text variant="labelMedium" style={styles.shrink}>
+        {label}
+      </Text>
     </PressableScale>
   );
 }
@@ -359,6 +361,8 @@ const styles = StyleSheet.create({
   body: { gap: 12, paddingTop: 14 },
   text: { gap: 2 },
   head: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 },
+  shrink: { flexShrink: 1 },
+  headNote: { flexShrink: 1, textAlign: 'right' },
   discs: { flexDirection: 'row', justifyContent: 'space-between' },
   disc: { width: DISC, height: DISC, borderRadius: DISC / 2, alignItems: 'center', justifyContent: 'center' },
   faint: { opacity: 0.45 },
@@ -377,7 +381,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 8 },
   group: { gap: 6 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 32, paddingHorizontal: 10, borderRadius: 16 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 32, maxWidth: '100%', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 16 },
   chipEmoji: { fontSize: 15, lineHeight: 20 },
   swatch: { width: 16, height: 16, borderRadius: 8, borderWidth: 2, borderColor: '#FFFFFF' },
 });

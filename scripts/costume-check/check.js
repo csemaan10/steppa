@@ -18,6 +18,8 @@
 // 4. With --baseline <dir> holding the renderer and rig as they were before costumes
 //    (character-canvas.tsx, rig.ts): with no costume, every draw call matches the old renderer
 //    exactly, and the rig's existing keys are unchanged.
+// 5. Power moves: each costume's power is drawn for real through its loop with and without its
+//    effects, and the eyes and mouth must stay in view (power-face.js).
 
 const path = require('path');
 const { app, pickFakeSkia, recordingCanvas, ROOT } = require('./load');
@@ -58,7 +60,7 @@ async function main() {
   let combos = 0;
   for (const costume of COSTUMES) {
     const spec = COSTUME_SPECS[costume];
-    const full = spec.head === 'full';
+    if (spec.head !== 'shell' && spec.head !== 'open') fail('costume hides the face', `${costume} head=${spec.head}`);
     for (const hair of character.HAIR_STYLES)
       for (const facialHair of character.FACIAL_HAIR)
         for (const glasses of character.GLASSES)
@@ -78,9 +80,9 @@ async function main() {
                         d.pantsColor !== s.legs || d.shoeColor !== s.shoes
                       ) fail('outfit not replaced', `${costume} ${top}/${topFit} ${bottom}/${bottomFit}`);
                       if (d.hair !== (spec.head === 'open' ? hair : 'bald')) fail('hair rule', `${costume} ${hair}`);
-                      if (d.glasses !== (spec.glasses && !full ? glasses : 'none')) fail('glasses rule', `${costume} ${glasses}`);
-                      if (d.facialHair !== (full ? 'none' : facialHair)) fail('facial hair rule', `${costume} ${facialHair}`);
-                      if (d.freckles !== (full ? false : freckles)) fail('freckles rule', `${costume}`);
+                      if (d.glasses !== (spec.glasses ? glasses : 'none')) fail('glasses rule', `${costume} ${glasses}`);
+                      if (d.facialHair !== facialHair) fail('facial hair taken off', `${costume} ${facialHair}`);
+                      if (d.freckles !== freckles) fail('freckles taken off', `${costume}`);
                       if (d.skin !== look.skin || d.expression !== expression) fail('face changed', costume);
                       const key = [d.hair, d.facialHair, d.glasses, d.expression, d.freckles].join('|');
                       if (!faces.get(costume).has(key)) faces.get(costume).set(key, d);
@@ -129,6 +131,7 @@ async function main() {
 
     const spec = COSTUME_SPECS[costume];
     const face = showsFace(costume);
+    if (!face) fail('costume hides the face', where);
     const draws = canvas.calls.filter((c) => c.paint);
     // Outfit geometry is the regular cut, and nothing of the old outfit's shape is there.
     for (const k of ['torsoFlow', 'folds', 'baggyPants', 'baggyKnees', 'skirt', 'thighs', 'stripe', 'zip']) {
@@ -156,13 +159,9 @@ async function main() {
       const ok = allowed[c.paint.color];
       if (ok && !ok.includes(c.shape)) fail('own colour drawn where the costume covers it', `${where}: ${c.paint.color} ${c.op} ${String(c.shape).slice(0, 50)}`);
     }
-    if (!face) {
-      for (const k of ['eyes', 'mouth', 'grin', 'cheeks', 'tear']) {
-        if (draws.some((c) => c.shape === F[k])) fail('face part under a full mask drawn', `${where} ${k}`);
-      }
-      if (draws.some((c) => c.shape === F.brows && F.brows !== 'M0 0')) fail('brows under a full mask drawn', where);
-      if (draws.some((c) => c.shape === staticD.oh)) fail('"o" mouth under a full mask drawn', where);
-    }
+    // The face is always there: skin and eyes drawn in every costume.
+    if (!draws.some((c) => c.shape === F.head && c.paint.color === S.skin)) fail('face skin not drawn', where);
+    if (!draws.some((c) => c.shape === F.eyes && c.paint.color === S.eyeColor)) fail('eyes not drawn', where);
     // Every costume shape for this move is drawn, and the headgear goes over the face and hair.
     const keys = new Set(draws.map(callKey));
     for (const slot of SLOTS) {
@@ -273,16 +272,29 @@ async function main() {
   const ellipse = (x, y, rx, ry) => `M${x - rx} ${y}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0Z`;
   const head = P(circlePath(0, 0, 8.5));
   const fills = (layers) => (layers ?? []).filter((l) => !l.stroke && (l.alpha ?? 1) === 1 && !l.when).map((l) => l.d);
-  // The eyes at their widest (surprised), and the face's features under a full mask.
+  // See-through fills (tinted visor and goggle lenses), which the eyes show behind.
+  const tints = (layers) => (layers ?? []).filter((l) => !l.stroke && (l.alpha ?? 1) < 1 && !l.when).map((l) => l.d);
+  // The eyes at their widest (surprised), and the mouth at its widest (a grin, y 3.9..7.5).
   const eyes = union([ellipse(-3, 0.6, 1.1, 1.63), ellipse(3, 0.6, 1.1, 1.63)]);
+  const face = union([ellipse(-3, 0.6, 1.1, 1.63), ellipse(3, 0.6, 1.1, 1.63), ellipse(0, 5.5, 2.6, 2)]);
+  // Stroked headgear outlines (rims, trims) as filled outlines, so they count when checking the face is
+  // clear; faint glints on a lens (alpha under 0.75) don't hide anything.
+  const strokes = (layers) =>
+    (layers ?? []).filter((l) => l.stroke && (l.alpha ?? 1) >= 0.75 && !l.when).map((l) => {
+      if (l.at) throw new Error('moved stroked head layers are not measured: ' + l.d);
+      return P(l.d).makeStroked({ width: l.stroke, cap: l.butt ? CK.StrokeCap.Butt : CK.StrokeCap.Round, join: CK.StrokeJoin.Round });
+    });
   for (const costume of COSTUMES) {
     const spec = COSTUME_SPECS[costume];
     const cover = fills(spec.layers.head).length ? union(fills(spec.layers.head)) : null;
-    if (spec.head === 'full') {
-      const rest = leftOver(head, cover);
-      if (rest) fail('full mask leaves head showing', `${costume} ${rest}`);
-      else console.log(`${costume}: full mask covers the whole head`);
-    } else if (spec.head === 'shell') {
+    // Nothing opaque over the eyes or mouth, in any costume.
+    const opaque = [...(cover ? [cover] : []), ...strokes(spec.layers.head)];
+    const hidden = opaque.length ? CK.Path.MakeFromOp(face, opaque.reduce((a, b) => CK.Path.MakeFromOp(a, b, CK.PathOp.Union)), CK.PathOp.Intersect) : null;
+    if (hidden && !hidden.isEmpty()) {
+      const b = hidden.computeTightBounds();
+      if (b[2] - b[0] > 0.05 && b[3] - b[1] > 0.05) fail('headgear over the eyes or mouth', `${costume} ${[...b].map((v) => +v.toFixed(2))}`);
+    }
+    if (spec.head === 'shell') {
       const w = spec.window;
       const must = CK.Path.MakeFromOp(
         head,
@@ -293,9 +305,10 @@ async function main() {
       if (rest) fail('helmet/cowl leaves scalp showing', `${costume} ${rest}`);
       else console.log(`${costume}: covers the head above y=${w.brow} and outside ±${w.inner} down to y=${w.jaw} (hair hidden)`);
     } else if (!spec.glasses) {
-      const rest = leftOver(eyes, cover);
-      if (rest) fail('eye cover misses the eyes', `${costume} ${rest}`);
-      else console.log(`${costume}: covers both eyes in every expression (glasses hidden, hair kept)`);
+      const lens = tints(spec.layers.head);
+      const rest = lens.length ? leftOver(eyes, union(lens)) : 'no lens';
+      if (rest) fail('tinted lens misses the eyes', `${costume} ${rest}`);
+      else console.log(`${costume}: see-through lens over both eyes in every expression (glasses hidden, hair kept)`);
     }
     if (costume === 'weather') {
       const circlet = P(spec.layers.head[0].d);
@@ -356,6 +369,12 @@ async function main() {
     }
     console.log(`${compared.toLocaleString()} scenes compared call by call with the old renderer`);
   }
+
+  // ---------- 5. Power moves keep the face in view ----------
+  section('5. power effects keep the face in view (real drawing, with and without the effects)');
+  const faceCheck = require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'power-face.js')], { encoding: 'utf8' });
+  process.stdout.write(faceCheck.stdout.split('\n').filter((l) => !l.includes('deprecated')).join('\n'));
+  if (faceCheck.status !== 0) fail('power effects over the face', (faceCheck.stderr || 'see above').split('\n').filter((l) => !l.includes('deprecated')).join(' ').slice(0, 300));
 
   section('result');
   if (failures) {

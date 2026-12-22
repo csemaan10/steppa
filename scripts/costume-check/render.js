@@ -1,7 +1,8 @@
 // Renders contact sheets of the real renderer (drawScene through CanvasKit) to PNG, to look at:
 //   node scripts/costume-check/render.js <out-dir> [sheet ...]
 // Sheets: overview (costume × pose), hair (costume × hair style), face (costume × face extras),
-// motions-<costume> (every move), plain (no costume, to compare with the app as it was).
+// motions-<costume> (every move), plain (no costume, to compare with the app as it was), powers
+// (each costume's power move through its loop, the whole scene), power-<costume> (one, bigger).
 
 /* global Buffer */
 const fs = require('fs');
@@ -10,7 +11,13 @@ const { app, pickCanvasKit } = require('./load');
 const { looksFor, MOTIONS } = require('./looks');
 
 // Rig units shown per cell (x from 2 to 58, y from -2 to 60), or just the heads for *-heads sheets.
-const VIEWS = { full: { x: 2, y: -2, w: 56, h: 62, scale: 3 }, head: { x: 12, y: 4, w: 36, h: 34, scale: 5 } };
+const VIEWS = {
+  full: { x: 2, y: -2, w: 56, h: 62, scale: 3 },
+  head: { x: 12, y: 4, w: 36, h: 34, scale: 5 },
+  // The whole scene, as CharacterCanvas shows it.
+  scene: { x: -30, y: 0, w: 120, h: 60, scale: 2.2 },
+  big: { x: -30, y: 0, w: 120, h: 60, scale: 4 },
+};
 let V = VIEWS.full;
 
 async function main() {
@@ -18,7 +25,7 @@ async function main() {
   if (!outDir) throw new Error('usage: render.js <out-dir> [sheet ...]');
   fs.mkdirSync(outDir, { recursive: true });
   const { CK, Skia } = await pickCanvasKit();
-  const { sceneFrame } = app('components/character/rig.ts');
+  const { sceneFrame, POWER_MOTION, POWER_SECONDS } = app('components/character/rig.ts');
   const canvasMod = app('components/character/character-canvas.tsx');
   const { COSTUMES } = app('lib/costumes.ts');
   const { HAIR_STYLES } = app('lib/character.ts');
@@ -66,7 +73,14 @@ async function main() {
     face: () => COSTUMES.map((costume) => L.faces.map((look) => ({ costume, look, motion: 'smile', t: 0.6 }))),
     plain: () => [HAIR_STYLES.map((hair) => ({ costume: null, look: { ...L.busy, hair }, motion: 'smile', t: 0.2 }))],
   };
+  // Each power at evenly spread moments of its loop.
+  const powerRow = (costume, n, look = L.busy) => {
+    const motion = POWER_MOTION[costume];
+    return Array.from({ length: n }, (_, i) => ({ costume, look, motion, t: (POWER_SECONDS[motion] * (i + 0.5)) / n, seed: 0.3 }));
+  };
+  sheets.powers = () => COSTUMES.map((costume) => powerRow(costume, 8));
   for (const costume of COSTUMES) {
+    sheets['power-' + costume] = () => [0, 1, 2].map((r) => powerRow(costume, 12).slice(r * 4, r * 4 + 4));
     sheets['motions-' + costume] = () => {
       const rows = [];
       for (let i = 0; i < MOTIONS.length; i += 12) {
@@ -78,7 +92,7 @@ async function main() {
 
   for (const name of names.length ? names : ['overview', 'hair', 'face']) {
     const rows = sheets[name]();
-    V = name.endsWith('-heads') ? VIEWS.head : VIEWS.full;
+    V = name.endsWith('-heads') ? VIEWS.head : name === 'powers' ? VIEWS.scene : name.startsWith('power-') ? VIEWS.big : VIEWS.full;
     const cols = Math.max(...rows.map((r) => r.length));
     const W = cols * V.w * V.scale;
     const H = rows.length * V.h * V.scale;

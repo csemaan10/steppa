@@ -105,7 +105,7 @@ export function PetIdentity({
           </View>
         )}
         {trying ? (
-          <Text variant="labelLarge" numberOfLines={1} style={[styles.bold, { color: TREAT.deep }]}>
+          <Text variant="labelLarge" numberOfLines={2} style={[styles.bold, { color: TREAT.deep }]}>
             Trying on: {trying}
           </Text>
         ) : slot ? (
@@ -180,7 +180,8 @@ const styles = StyleSheet.create({
   nameRow: { flexDirection: 'row', alignItems: 'center' },
   pencil: { margin: 0 },
   input: { backgroundColor: 'transparent', height: 36 },
-  speciesRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  // Wraps "Change species" under the name of the species when the two don't fit beside the treats.
+  speciesRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 6, rowGap: 2 },
   pressed: { opacity: 0.5 },
   sheetPlace: { justifyContent: 'flex-end' },
   sheet: { margin: 12, padding: 16, paddingTop: 8, borderRadius: 28, gap: 8, maxHeight: '70%' },

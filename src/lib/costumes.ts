@@ -8,23 +8,25 @@ import 'expo-sqlite/localStorage/install';
  */
 export const COSTUMES = [
   'armour', 'captain', 'thunder', 'claws', 'visor', 'ironmask',
-  'cards', 'panther', 'wings', 'horns', 'magnet', 'weather',
+  'cards', 'panther', 'wings', 'horns', 'magnet', 'weather', 'web', 'four',
 ] as const;
 export type CostumeKey = (typeof COSTUMES)[number];
 
 export const COSTUME_INFO: Record<CostumeKey, { name: string; blurb: string }> = {
-  armour: { name: 'Armour', blurb: 'Crimson and gold plates, a full helmet with a glowing visor slit' },
-  captain: { name: 'Captain', blurb: 'Navy suit, open helmet, a round ringed shield on the back' },
-  thunder: { name: 'Thunder', blurb: 'Dark scale armour, a red cape and a short hammer' },
-  claws: { name: 'Claws', blurb: 'Yellow and navy suit, a pointed cowl and three claws' },
-  visor: { name: 'Visor', blurb: 'Navy and gold team suit with a red band visor' },
-  ironmask: { name: 'Iron mask', blurb: 'A green hooded cloak over steel and a metal mask' },
-  cards: { name: 'Cards', blurb: 'A long trench coat, a magenta cowl, a staff and a glowing fan of cards' },
-  panther: { name: 'Panther', blurb: 'A sleek black suit traced in silver, a full mask with pointed ears' },
-  wings: { name: 'Wings', blurb: 'Red and white flight suit, goggles and folded metal wings' },
-  horns: { name: 'Horns', blurb: 'Green and gold armour, a horned gold helmet and a green cape' },
-  magnet: { name: 'Magnet', blurb: 'A crimson suit, a rounded helmet and a long purple cape' },
-  weather: { name: 'Weather', blurb: 'A black suit, a sweeping white cape and a silver circlet' },
+  armour: { name: 'Iron Guy', blurb: 'Red and gold plating, head to toe' },
+  captain: { name: 'Captain', blurb: 'Navy suit with a shield on your back' },
+  thunder: { name: 'Thunder', blurb: 'Red cape and a big hammer' },
+  claws: { name: 'Claws', blurb: 'Yellow suit with the claws out' },
+  visor: { name: 'Visor', blurb: 'Navy and gold with a red visor' },
+  ironmask: { name: 'Mr Doom', blurb: 'Green hood, iron mask in hand' },
+  cards: { name: 'Cards', blurb: 'Trench coat and a fan of glowing cards' },
+  panther: { name: 'Panther', blurb: 'Black suit with silver trim and cat ears' },
+  wings: { name: 'Wings', blurb: 'Flight suit and metal wings' },
+  horns: { name: 'Horns', blurb: 'Gold horns and a green cape' },
+  magnet: { name: 'Magnet', blurb: 'Red suit and a long purple cape' },
+  weather: { name: 'Weather', blurb: 'Black suit and a big white cape' },
+  web: { name: 'Web', blurb: 'Red and blue, mask in hand' },
+  four: { name: 'Four', blurb: 'Blue team suit, stretchy arms' },
 };
 
 const KEY = 'steppa:wrapped-costume';

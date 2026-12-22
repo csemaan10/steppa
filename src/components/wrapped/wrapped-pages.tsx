@@ -154,7 +154,7 @@ export function DaysPage({ w, play, width }: PageProps) {
       </View>
       <Reveal play={play} delay={BEAT * 8}>
         <WText kind="muted" style={styles.centerText}>
-          A dot a day, Monday at the top. The darker it is, the closer you came to your goal.
+          One dot a day, Mondays on top. Darker means closer to your goal.
         </WText>
       </Reveal>
     </Page>
@@ -205,8 +205,12 @@ export function PetPage({ w, play, width }: PageProps) {
       <View style={styles.rows}>
         {rows.map((r, i) => (
           <Reveal key={r.value} play={play} delay={BEAT * (4 + i)} style={styles.row}>
-            <WText kind="strong">{r.value}</WText>
-            <WText kind="muted">{r.label}</WText>
+            <WText kind="strong" style={styles.rowValue}>
+              {r.value}
+            </WText>
+            <WText kind="muted" style={styles.rowLabel}>
+              {r.label}
+            </WText>
           </Reveal>
         ))}
       </View>
@@ -339,7 +343,7 @@ export function GoalPage({ w, play }: PageProps) {
         <WText kind="body" style={styles.centerText}>
           {w.goalDays
             ? `That's ${Math.round(share * 100)}% of your days.`
-            : "Not this year. There's a whole new one coming."}
+            : "Not this year. Next year, maybe?"}
         </WText>
       </Reveal>
       {w.bestMargin && w.bestMargin.over > 0 ? (
@@ -401,7 +405,7 @@ export function RivalPage({ w, play }: PageProps) {
         </View>
         <View style={styles.center}>
           <CharacterCanvas look={theirLook} seed={theirSeed} width={150} motion={leader === 'them' ? 'cheer' : undefined} animate={play} />
-          <WText kind="label" numberOfLines={1}>
+          <WText kind="label" numberOfLines={1} style={styles.duoName}>
             {rival.name}
           </WText>
         </View>
@@ -409,7 +413,7 @@ export function RivalPage({ w, play }: PageProps) {
       <Reveal play={play} delay={BEAT * 3} style={styles.center}>
         <WText kind="number">{together}</WText>
         <WText kind="muted" style={styles.centerText}>
-          days you finished right next to each other
+          days you finished side by side
         </WText>
       </Reveal>
       <Reveal play={play} delay={BEAT * 5} style={styles.splitBlock}>
@@ -418,8 +422,10 @@ export function RivalPage({ w, play }: PageProps) {
           <Animated.View style={[styles.splitPart, { backgroundColor: theme.colors.outlineVariant }, theirBar]} />
         </View>
         <View style={styles.splitLabels}>
-          <WText kind="muted">You ahead {rival.ahead}</WText>
-          <WText kind="muted">
+          <WText kind="muted" style={styles.splitMine}>
+            You ahead {rival.ahead}
+          </WText>
+          <WText kind="muted" style={styles.splitTheirs}>
             {rival.name} ahead {theirs}
           </WText>
         </View>
@@ -475,15 +481,21 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', justifyContent: 'center' },
   rows: { gap: 10 },
   row: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 },
+  // Both sides shrink and wrap, so a long level or label never runs off the edge.
+  rowValue: { flexShrink: 1 },
+  rowLabel: { flexShrink: 1, textAlign: 'right' },
   bars: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', gap: 8 },
   barColumn: { flex: 1, alignItems: 'center', gap: 8 },
   barTrack: { height: BAR_HEIGHT, width: '100%', justifyContent: 'flex-end' },
   bar: { width: '100%', borderRadius: 10 },
   ringInside: { alignItems: 'center' },
   duo: { flexDirection: 'row', justifyContent: 'center', gap: 8 },
+  duoName: { maxWidth: 150 },
   splitBlock: { gap: 8 },
   split: { flexDirection: 'row', height: 14, borderRadius: 7, overflow: 'hidden', gap: 3 },
   splitPart: { borderRadius: 7 },
-  splitLabels: { flexDirection: 'row', justifyContent: 'space-between' },
+  splitLabels: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
+  splitMine: { flexShrink: 0 },
+  splitTheirs: { flexShrink: 1, textAlign: 'right' },
   journey: { gap: 6 },
 });

@@ -80,7 +80,7 @@ async function connectAndSync(userId: string): Promise<{ health: HealthState; sy
 
 export default function TodayScreen() {
   const theme = useAppTheme();
-  // The year Steppa Wrapped is open for (December and January), or null.
+  // The year Steppa Wrapped is open for (December 1 to January 1), or null.
   const wrapped = wrappedYear();
   const userId = useUserId();
   const tabBarSpace = useTabBarSpace();
@@ -232,6 +232,13 @@ export default function TodayScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={pullToRefresh} />}>
         {/* Everything below the ring arrives once the first load lands, in a quick top-to-bottom stagger,
             and slides along when a card above it comes or goes. */}
+        {/* Steppa Wrapped leads the screen while it's open. */}
+        {data && wrapped !== null ? (
+          <Appear>
+            <WrappedPreview year={wrapped} />
+          </Appear>
+        ) : null}
+
         {health === 'unavailable' || health === 'denied' ? (
           <Appear exits>
             <Card mode="contained" style={{ backgroundColor: theme.colors.errorContainer }}>
@@ -328,12 +335,6 @@ export default function TodayScreen() {
                 />
               </InsightTile>
             </View>
-          </Appear>
-        ) : null}
-
-        {data && wrapped !== null ? (
-          <Appear index={2}>
-            <WrappedPreview year={wrapped} />
           </Appear>
         ) : null}
 

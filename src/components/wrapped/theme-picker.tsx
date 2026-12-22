@@ -5,13 +5,13 @@ import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
-import { CharacterCanvas } from '@/components/character/character-canvas';
 import { GlassAction } from '@/components/glass-action';
 import { PressableScale } from '@/components/pressable-scale';
+import { CostumeCarousel } from '@/components/wrapped/costume-carousel';
 import { WRAPPED_THEMES, type WrappedThemeKey } from '@/components/wrapped/themes';
 import { WrappedThemeContext } from '@/components/wrapped/themes/parts';
 import type { CharacterLook } from '@/lib/character';
-import { COSTUME_INFO, COSTUMES, type CostumeKey } from '@/lib/costumes';
+import type { CostumeKey } from '@/lib/costumes';
 import { glassCard, screenBackground, useAppTheme } from '@/theme';
 import { enter, layoutMove } from '@/theme/motion';
 
@@ -25,25 +25,28 @@ type Props = {
   onClose: () => void;
 };
 
-const COLUMNS = 3;
-const GAP = 10;
 const SIDES = 20;
 
 /**
  * Before Wrapped starts (and again from its header): pick a hero costume for your character, tried
- * on live, and the look if there's more than one. Only the chosen costume moves; the rest stand
- * still, so a screen full of characters stays light.
+ * on live, and the look if there's more than one. The chosen one suits up from their own clothes
+ * and moves; the rest stand still, so a screen full of characters stays light.
  */
 export function ThemePicker({ initial, initialCostume, me, onPick, onClose }: Props) {
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width, height, fontScale } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
   const [picked, setPicked] = useState<WrappedThemeKey>(initial ?? WRAPPED_THEMES[0]!.key);
   const [costume, setCostume] = useState<CostumeKey>(initialCostume);
   const chosen = WRAPPED_THEMES.find((t) => t.key === picked)!;
   const choosingLook = WRAPPED_THEMES.length > 1;
-  const tile = Math.floor((width - SIDES * 2 - GAP * (COLUMNS - 1)) / COLUMNS);
+  // The costume carousel's stage, sized so the screen fits without scrolling on a normal phone:
+  // what's left after the header, footer, hint, name and blurb, dots and gaps (text grows with the
+  // font scale). Wider than the screen is fine (the character is as tall as half of it); power
+  // effects just run off the sides.
+  const chrome = insets.top + insets.bottom + 12 + 56 + 72 + 48 + 48 + fontScale * (20 + 32 + 48);
+  const stage = Math.round(Math.max(240, Math.min(width * 1.25, (height - chrome) * 2, 760)));
 
   return (
     <View style={[styles.flex, screenBackground(theme), { paddingTop: insets.top, paddingBottom: insets.bottom + 12 }]}>
@@ -87,54 +90,19 @@ export function ThemePicker({ initial, initialCostume, me, onPick, onClose }: Pr
           : null}
 
         {chosen.costumes ? (
-          <Animated.View entering={enter(0, reduceMotion)} layout={layoutMove} style={styles.suit}>
+          <Animated.View entering={enter(0, reduceMotion)} layout={layoutMove} style={[styles.suit, !choosingLook && styles.centred]}>
             {choosingLook ? (
-              <Text variant="titleMedium" style={styles.bold}>
+              <Text variant="titleMedium" style={[styles.bold, styles.inset]}>
                 Suit up
               </Text>
             ) : null}
-            <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-              Your character wears it through your year. {COSTUME_INFO[costume].name}:{' '}
-              {COSTUME_INFO[costume].blurb.toLowerCase()}.
+            <Text variant="bodyMedium" style={[styles.inset, !choosingLook && styles.center, { color: theme.colors.onSurfaceVariant }]}>
+              Your character wears it on every page
             </Text>
             {me ? (
-              <View style={styles.grid}>
-                {COSTUMES.map((c) => {
-                  const on = c === costume;
-                  return (
-                    <PressableScale
-                      key={c}
-                      onPress={() => setCostume(c)}
-                      accessibilityRole="radio"
-                      accessibilityState={{ selected: on }}
-                      accessibilityLabel={COSTUME_INFO[c].name}
-                      style={[
-                        glassCard(theme),
-                        styles.costume,
-                        { width: tile },
-                        on && { borderColor: theme.colors.primary, borderWidth: 2 },
-                      ]}>
-                      <CharacterCanvas
-                        look={me.look}
-                        seed={me.seed}
-                        width={tile - 12}
-                        costume={c}
-                        motion={on ? 'cheer' : undefined}
-                        animate={on}
-                        fps={30}
-                      />
-                      <Text
-                        variant="labelLarge"
-                        numberOfLines={1}
-                        style={[styles.bold, on && { color: theme.colors.primary }]}>
-                        {COSTUME_INFO[c].name}
-                      </Text>
-                    </PressableScale>
-                  );
-                })}
-              </View>
+              <CostumeCarousel look={me.look} seed={me.seed} costume={costume} onChange={setCostume} stage={stage} />
             ) : (
-              <ActivityIndicator style={styles.loading} />
+              <ActivityIndicator style={{ height: stage / 2 }} />
             )}
           </Animated.View>
         ) : null}
@@ -152,15 +120,15 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   bold: { fontWeight: '700' },
   header: { flexDirection: 'row', alignItems: 'center', paddingLeft: SIDES, paddingRight: 4, paddingVertical: 8 },
-  list: { paddingHorizontal: SIDES, paddingVertical: 8, gap: 12 },
-  card: { padding: 12, gap: 10, borderRadius: 24 },
+  list: { flexGrow: 1, paddingVertical: 8, gap: 12 },
+  inset: { paddingHorizontal: SIDES },
+  card: { marginHorizontal: SIDES, padding: 12, gap: 10, borderRadius: 24 },
   cardText: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 4 },
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   radioDot: { width: 10, height: 10, borderRadius: 5 },
   suit: { gap: 12 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP },
-  costume: { alignItems: 'center', paddingTop: 10, paddingBottom: 8, borderRadius: 20, gap: 2 },
-  loading: { padding: 24 },
+  centred: { flexGrow: 1, justifyContent: 'center' },
+  center: { textAlign: 'center' },
   footer: { paddingHorizontal: SIDES, paddingTop: 8 },
   buttonContent: { paddingVertical: 6 },
 });

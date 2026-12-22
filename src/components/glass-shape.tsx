@@ -28,7 +28,7 @@ const STEPS = 144;
 const outlines = new Map<string, string>();
 
 /** The shape's outline, `size` across, inset by `inset` all round (so a stroke stays inside the box). */
-function shapePath(shape: ExpressiveShape, size: number, inset = 0): string {
+export function shapePath(shape: ExpressiveShape, size: number, inset = 0): string {
   const key = `${shape}:${size}:${inset}`;
   const known = outlines.get(key);
   if (known) return known;

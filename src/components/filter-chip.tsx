@@ -110,6 +110,7 @@ export function YearFilter({
 const styles = StyleSheet.create({
   bold: { fontWeight: '700' },
   row: { gap: 6, alignItems: 'center' },
-  chip: { height: 34, paddingHorizontal: 14, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
-  smallChip: { height: 28, paddingHorizontal: 11, borderRadius: 14 },
+  // Least heights, not fixed ones, so a large text size grows the pill instead of clipping its label.
+  chip: { minHeight: 34, paddingHorizontal: 14, paddingVertical: 4, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  smallChip: { minHeight: 28, paddingHorizontal: 11, paddingVertical: 3, borderRadius: 14 },
 });

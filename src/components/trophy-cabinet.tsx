@@ -266,7 +266,13 @@ function CabinetFilter({
         <Animated.View entering={enter(0, reduceMotion)} exiting={leave(reduceMotion)}>
           <View style={[glass(theme, 'small'), styles.stepper]}>
             <StepArrow icon="chevron-left" enabled={canOlder} onPress={() => onStep(1)} label="Earlier" />
-            <SwapText variant="titleSmall" numberOfLines={1} style={styles.periodText} containerStyle={styles.period}>
+            <SwapText
+              variant="titleSmall"
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
+              style={styles.periodText}
+              containerStyle={styles.period}>
               {label}
             </SwapText>
             <StepArrow icon="chevron-right" enabled={canNewer} onPress={() => onStep(-1)} label="Later" />
@@ -376,7 +382,7 @@ const styles = StyleSheet.create({
   content: { padding: 16, paddingTop: 12, gap: 10 },
   filter: { gap: 10, marginBottom: 2 },
   scopes: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  stepper: { flexDirection: 'row', alignItems: 'center', height: 40, borderRadius: 20, paddingHorizontal: 6 },
+  stepper: { flexDirection: 'row', alignItems: 'center', minHeight: 40, borderRadius: 20, paddingHorizontal: 6 },
   // The growing goes on SwapText's box: on its text, inside that box, it collapsed it to nothing.
   period: { flex: 1 },
   periodText: { textAlign: 'center', fontWeight: '700' },

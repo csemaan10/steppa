@@ -148,8 +148,9 @@ export function drawCostumeBack(canvas: SkCanvas, F: Frame, C: CostumeKit) {
   'worklet';
   const back = C.layers.back;
   if (back.length) {
-    // Opens a little even at the bottom of a hop, and most at the top.
-    const open = C.cheer ? 0.3 + 0.7 * (F.air as number) : 0;
+    // Opens a little even at the bottom of a hop, and most at the top; a power move (flight, a
+    // billowing cape) sets its own.
+    const open = C.cheer ? 0.3 + 0.7 * (F.air as number) : typeof F.open === 'number' ? F.open : 0;
     inBody(canvas, F);
     drawLayers(canvas, back, open, typeof F.cape === 'string', F.crossLegged === 1);
     canvas.restore();

@@ -78,7 +78,7 @@ const text: Record<TextRole, TextStyle> = {
 export const showdown: WrappedTheme = {
   key: 'showdown',
   name: 'Showdown',
-  blurb: 'Steel, a green glow and a hero costume',
+  blurb: 'Dark and green, with you in a hero suit',
   dark: true,
   fonts: { BebasNeue_400Regular, Oswald_300Light, Oswald_400Regular, Oswald_500Medium },
   // Dark Paper colours under the app's own, so nothing light leaks through (the error text, the

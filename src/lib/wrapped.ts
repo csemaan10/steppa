@@ -19,10 +19,10 @@ import { GROUP_ROUTES, getRoute, kmFromSteps, ROUTES, type Route } from '@/lib/j
 import { supabase } from '@/lib/supabase';
 import { learnedTricks, levelOf } from '@/lib/world';
 
-/** The days Wrapped can be opened: from December 1 through January, for the year just gone. */
+/** The days Wrapped can be opened: December 1 through January 1, for the year just gone. */
 export function wrappedYear(now = new Date()): number | null {
   if (now.getMonth() === 11) return now.getFullYear();
-  if (now.getMonth() === 0) return now.getFullYear() - 1;
+  if (now.getMonth() === 0 && now.getDate() === 1) return now.getFullYear() - 1;
   return null;
 }
 

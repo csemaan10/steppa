@@ -35,7 +35,7 @@ export function SegmentedTabs<T extends string>({
               variant="titleSmall"
               numberOfLines={1}
               adjustsFontSizeToFit
-              minimumFontScale={0.8}
+              minimumFontScale={0.7}
               style={[styles.label, { color: selected ? theme.colors.primary : theme.colors.onSurfaceVariant }]}>
               {tab.label}
             </Text>
@@ -48,7 +48,7 @@ export function SegmentedTabs<T extends string>({
 
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', padding: 4, borderRadius: 22 },
-  segment: { flex: 1, height: 38, borderRadius: 18, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  segment: { flex: 1, minHeight: 38, borderRadius: 18, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   chosen: { boxShadow: '0 1px 3px rgba(0, 0, 0, 0.12)' },
   label: { fontWeight: '700' },
 });

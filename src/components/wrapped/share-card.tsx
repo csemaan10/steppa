@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Share, StyleSheet, View } from 'react-native';
 
 import { CharacterCanvas } from '@/components/character/character-canvas';
+import { powerFor } from '@/components/character/rig';
 import { BEAT, Reveal } from '@/components/wrapped/reveal';
 import { useWrappedCostume, useWrappedTheme, WText } from '@/components/wrapped/themes/parts';
 import { Page, useMyLook, type PageProps } from '@/components/wrapped/wrapped-pages';
@@ -61,17 +62,29 @@ export function SharePage({ w, play }: PageProps) {
           <WText kind="label" style={{ color: theme.colors.primary }}>
             Steppa Wrapped {w.year}
           </WText>
-          <WText kind="headline" numberOfLines={1} adjustsFontSizeToFit style={styles.centerText}>
+          <WText kind="headline" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} style={styles.centerText}>
             {w.profile.display_name}
           </WText>
-          <CharacterCanvas look={look} seed={seed} width={170} animate={play} costume={costume} />
+          <CharacterCanvas
+            look={look}
+            seed={seed}
+            width={170}
+            animate={play}
+            costume={costume}
+            motion={costume ? powerFor(costume) : undefined}
+          />
           <View style={styles.stats}>
             {stats.map((s) => (
               <View key={s.label} style={styles.stat}>
-                <WText kind="strong" numberOfLines={1} adjustsFontSizeToFit style={{ color: theme.colors.primary }}>
+                <WText
+                  kind="strong"
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.6}
+                  style={{ color: theme.colors.primary }}>
                   {s.value}
                 </WText>
-                <WText kind="muted" numberOfLines={1} style={styles.statLabel}>
+                <WText kind="muted" numberOfLines={2} style={styles.statLabel}>
                   {s.label}
                 </WText>
               </View>
@@ -102,6 +115,6 @@ const styles = StyleSheet.create({
   card: { alignItems: 'center', gap: 6, padding: 20 },
   stats: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 12, marginTop: 4 },
   stat: { width: '33.33%', alignItems: 'center', paddingHorizontal: 4 },
-  statLabel: { fontSize: 12, lineHeight: 16 },
+  statLabel: { fontSize: 12, lineHeight: 16, textAlign: 'center' },
   shareRow: { gap: 6 },
 });

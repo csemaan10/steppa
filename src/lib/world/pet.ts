@@ -3115,7 +3115,7 @@ export const PET: WorldDef = {
   kind: 'pet',
   title: 'Pet',
   emoji: '🐾',
-  blurb: 'A little friend who grows from a baby to a legend as you walk.',
+  blurb: 'A little friend who grows up as you walk.',
   stages: ['Baby', 'Little', 'Young', 'Grown', 'Big', 'Legendary'],
   slots: [
     {

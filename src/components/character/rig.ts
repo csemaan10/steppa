@@ -14,15 +14,82 @@ import {
   type EntrancePose,
 } from '@/components/character/entrance';
 import type { Bottom, Expression, Fit, HairStyle, Idle, Pet, Top } from '@/lib/character';
+import type { CostumeKey } from '@/lib/costumes';
 
 /** Poses struck for a journey postcard. */
 export type PostcardPose = 'p-peace' | 'p-salute' | 'p-crossed' | 'p-hips';
 
+/** A hero costume's power move (see POWER_MOTION). */
+export type PowerMotion = `pw-${CostumeKey}`;
+
 /**
  * A podium idle, 'walk' (the Today screen's walker), a recap reaction ('cheer' on the podium,
- * 'sad' off it), an entrance, or a postcard pose.
+ * 'sad' off it), an entrance, a postcard pose, or a hero costume's power move.
  */
-export type Motion = Idle | 'walk' | 'cheer' | 'sad' | EntrancePose | PostcardPose;
+export type Motion = Idle | 'walk' | 'cheer' | 'sad' | EntrancePose | PostcardPose | PowerMotion;
+
+/** Each hero costume's own power move: a loop with its effects, drawn in the scene. */
+export const POWER_MOTION: Record<CostumeKey, PowerMotion> = {
+  armour: 'pw-armour',
+  captain: 'pw-captain',
+  thunder: 'pw-thunder',
+  claws: 'pw-claws',
+  visor: 'pw-visor',
+  ironmask: 'pw-ironmask',
+  cards: 'pw-cards',
+  panther: 'pw-panther',
+  wings: 'pw-wings',
+  horns: 'pw-horns',
+  magnet: 'pw-magnet',
+  weather: 'pw-weather',
+  web: 'pw-web',
+  four: 'pw-four',
+};
+
+/** Seconds per loop of each power move. Each starts from a standing pose at t = 0. */
+export const POWER_SECONDS: Record<PowerMotion, number> = {
+  'pw-armour': 2.2,
+  'pw-captain': 2.4,
+  'pw-thunder': 2.6,
+  'pw-claws': 3,
+  'pw-visor': 2.2,
+  'pw-ironmask': 2.4,
+  'pw-cards': 2.4,
+  'pw-panther': 2.6,
+  'pw-wings': 3.2,
+  'pw-horns': 2.8,
+  'pw-magnet': 2.4,
+  'pw-weather': 2.4,
+  'pw-web': 4.2,
+  'pw-four': 2.4,
+};
+
+/**
+ * Power moves built on a hero idle: they play its pose and props (on the same loop, but always
+ * from its start) and add their own effects on top.
+ */
+const POWER_BASE: Partial<Record<PowerMotion, Idle>> = {
+  'pw-captain': 'shield',
+  'pw-claws': 'claws',
+  'pw-visor': 'eyebeam',
+  'pw-cards': 'cardthrow',
+};
+
+/** The power move for a costume. */
+export function powerFor(costume: CostumeKey): PowerMotion {
+  return POWER_MOTION[costume];
+}
+
+export function isPowerMotion(m: Motion): m is PowerMotion {
+  'worklet';
+  return m.startsWith('pw-');
+}
+
+/** The move whose pose and props a motion plays: a power move's hero idle, or itself. */
+export function baseMotion(m: Motion): Motion {
+  'worklet';
+  return (isPowerMotion(m) && POWER_BASE[m]) || m;
+}
 
 /** The entrances whose motion is a jump (crouch, spring, land), by their rig motion. */
 const JUMP_ENTRANCES: Partial<Record<Motion, EntranceKind>> = {
@@ -71,6 +138,10 @@ export const DOG_X = 66;
 export const HORSE_X = 64;
 /** Where the web swing hangs from: above the top of the scene. */
 const WEB_PIVOT = { x: 30, y: -20 };
+/** Where the web power's swing hangs from: above its raised hand. */
+const WEB_ANCHOR = { x: 43, y: -20 };
+/** Where the web power's shot splats: out to the right, in view. */
+const WEB_SPLAT = { x: 77, y: 25 };
 /** Walk cycles per second (two steps each). */
 export const WALK_HZ = 1;
 /** Seconds per hop of the podium cheer. */
@@ -147,6 +218,15 @@ type Pose = {
   tuckHands?: boolean;
   /** How high in the air a hop is (0 → 1), for costume capes and wings that open on a cheer. */
   air?: number;
+  /** Moves the whole figure sideways (a pounce, a swoop). */
+  shiftX?: number;
+  /** How far costume wings and split capes swing open (1 = as on a cheer's top). */
+  open?: number;
+  /**
+   * A rubbery right arm: how many times its own length it's stretched to, how far its middle bows
+   * out sideways (a wobble), and how much the fist squashes flat against what it hits (0 → 1).
+   */
+  stretchR?: { k: number; bow: number; squash: number };
 };
 
 function f(n: number): string {
@@ -1019,6 +1099,507 @@ function pose(idle: Motion, t: number, seed: number): Pose {
   };
 }
 
+// ---------- Power moves ----------
+
+/** Where a power move is in its loop, 0 → 1, counted from its start at t = 0. */
+export function powerPhase(m: PowerMotion, t: number): number {
+  'worklet';
+  const per = POWER_SECONDS[m];
+  return (((t % per) + per) % per) / per;
+}
+
+/** The leg angle, knee fold and drop of a crouch `c` deep (0 standing, 1 low): feet stay on the ground. */
+function crouch(c: number): { leg: number; knee: number; drop: number } {
+  'worklet';
+  const leg = mix(0.08, 0.8, c);
+  const knee = 1.6 * c;
+  return { leg, knee, drop: (LEG / 2) * (2 * Math.cos(0.08) - Math.cos(leg) - Math.cos(leg - knee)) };
+}
+
+/** How low the panther crouches and how high it is, through its loop: [crouch, height]. */
+function pantherArc(u: number): [number, number] {
+  'worklet';
+  const leap = clamp01((u - 0.2) / 0.26);
+  const back = clamp01((u - 0.62) / 0.18);
+  if (u < 0.2) return [sm01(u / 0.16), 0];
+  if (u < 0.46) return [1 - 0.55 * Math.sin(Math.PI * leap), 8 * Math.sin(Math.PI * leap)];
+  if (u < 0.62) return [1, 0];
+  if (u < 0.8) return [1 - 0.4 * Math.sin(Math.PI * back), 4 * Math.sin(Math.PI * back)];
+  return [1 - sm01((u - 0.8) / 0.15), 0];
+}
+
+/** How much of the way to the edge the captain's shield and the cards fly (their bursts stay in view). */
+const POWER_REACH = 0.8;
+
+/** How far right the panther pounces. */
+const PANTHER_LEAP = 20;
+
+/** The panther's sideways shift through its loop. */
+function pantherShift(u: number): number {
+  'worklet';
+  if (u < 0.2) return 0;
+  if (u < 0.46) return PANTHER_LEAP * sm01((u - 0.2) / 0.26);
+  if (u < 0.62) return PANTHER_LEAP;
+  return PANTHER_LEAP * (1 - sm01((u - 0.62) / 0.18));
+}
+
+/** The power moves with a pose of their own (the rest play a hero idle's, see POWER_BASE). */
+function powerPose(m: PowerMotion, t: number, seed: number): Pose {
+  'worklet';
+  const u = powerPhase(m, t);
+  const win = (a: number, b: number) => clamp01((u - a) / (b - a));
+  const eyes = blink(t, seed);
+  if (m === 'pw-armour') {
+    // Arm out to the right, palm open: the repulsor charges, fires a beam with a kick, cools.
+    const raise = sm01(win(0, 0.14)) * (1 - sm01(win(0.84, 0.98)));
+    const kick = u >= 0.4 && u < 0.52 ? Math.sin(Math.PI * win(0.4, 0.52)) : 0;
+    return {
+      angle: 0, bob: 0.5 * kick, tilt: -0.06 * kick,
+      armL: { a: mix(0.3, 0.55, raise), f: mix(0.4, 0.2, raise) },
+      armR: { a: mix(0.35, 1.55 - 0.06 * kick, raise), f: mix(0.4, 1.6 + 0.1 * kick, raise) },
+      legL: 0.2, legR: 0.26, eyes, mouth: { w: 3.8, curve: u > 0.36 && u < 0.7 ? 0.6 : 1.8 },
+    };
+  }
+  if (m === 'pw-thunder') {
+    // Hammer to the sky, lightning strikes it, swing it round to point right and loose the
+    // lightning, lower it.
+    const up = sm01(win(0, 0.16));
+    const aim = sm01(win(0.48, 0.56));
+    const down = sm01(win(0.84, 0.98));
+    const strike = u >= 0.2 && u < 0.46 && Math.floor(t * 18) % 3 !== 0;
+    const fire = u >= 0.56 && u < 0.8;
+    const kick = u >= 0.56 && u < 0.66 ? Math.sin(Math.PI * win(0.56, 0.66)) : 0;
+    const k = (rest: number, high: number, aimed: number) => mix(mix(mix(rest, high, up), aimed, aim), rest, down);
+    return {
+      // In front, so the raised hammer shows over the hair.
+      angle: 0, bob: strike ? 0.4 : 0.5 * kick, tilt: -0.05 * up * (1 - aim) - 0.05 * kick, armsFront: true,
+      armL: { a: k(0.35, 0.8, 0.6), f: k(0.4, 1, 0.7) },
+      armR: { a: k(0.35, 2.3, 1.55), f: k(0.4, 2.75, 1.6 + 0.3 * kick) },
+      legL: 0.24, legR: 0.24, eyes: strike ? 0.6 : eyes, mouth: { w: 4.4, curve: 2.4, open: fire ? 1 : 0 },
+    };
+  }
+  if (m === 'pw-ironmask') {
+    // The iron mask stays in the left hand; the right comes up, gathers green sorcery and looses it
+    // in a stream to the right, then lowers.
+    const raise = sm01(win(0, 0.16)) * (1 - sm01(win(0.84, 0.98)));
+    const kick = u >= 0.42 && u < 0.54 ? Math.sin(Math.PI * win(0.42, 0.54)) : 0;
+    return {
+      angle: 0, bob: 0.4 * kick, tilt: -0.05 * kick + 0.03 * raise,
+      armL: { a: 0.3, f: 0.6 },
+      armR: { a: mix(0.35, 1.45 - 0.1 * kick, raise), f: mix(0.4, 1.75 + 0.3 * kick, raise) },
+      legL: 0.22, legR: 0.22, eyes, mouth: { w: 3.4, curve: 0.8 },
+    };
+  }
+  if (m === 'pw-panther') {
+    // Crouch while the suit charges, pounce to the right, slam down in a burst of kinetic energy,
+    // hop back.
+    const [c, h] = pantherArc(u);
+    const air = u >= 0.2 && u < 0.46 ? Math.sin((Math.PI * (u - 0.2)) / 0.26) : 0;
+    const hop = u >= 0.62 && u < 0.8 ? Math.sin((Math.PI * (u - 0.62)) / 0.18) : 0;
+    const slam = u >= 0.44 && u < 0.62 ? Math.sin((Math.PI * (u - 0.44)) / 0.18) : 0;
+    const cr = crouch(c);
+    const arm = (rest: number, low: number, up: number, down: number) => mix(mix(mix(rest, low, c), up, air), down, slam);
+    return {
+      angle: 0.55 * air - 0.2 * hop, bob: cr.drop - h, tilt: 0.05 * c, shadow: 1 - 0.05 * h, shiftX: pantherShift(u),
+      armL: { a: arm(0.3, 0.75, 2.5, 0.4), f: arm(0.35, 1.9, 2.5, 0.25) },
+      armR: { a: arm(0.3, 0.75, 2.5, 0.4), f: arm(0.35, 1.9, 2.3, 0.25) },
+      legL: cr.leg, legR: cr.leg, kneeL: cr.knee, kneeR: -cr.knee,
+      eyes: c > 0.5 ? 0.7 : eyes, mouth: { w: 3.4, curve: c > 0.5 ? 0.4 : 1.6 },
+    };
+  }
+  if (m === 'pw-wings') {
+    // Crouch, spread the wings and launch on a few beats, swoop out right and over to the left,
+    // glide down, land and fold them.
+    const c = u < 0.12 ? Math.sin((Math.PI * u) / 0.12) : u >= 0.86 && u < 0.98 ? 0.8 * Math.sin((Math.PI * (u - 0.86)) / 0.12) : 0;
+    const k = win(0.26, 0.74);
+    const swoop = u >= 0.26 && u < 0.74;
+    const h = u < 0.26 ? 5 * sm01(win(0.1, 0.26)) : swoop ? 5 + Math.sin(TAU * 2 * k) : 5 * (1 - sm01(win(0.74, 0.88)));
+    // Spread up and out in a V (4 ≈ 30° above level), beating hard on take-off and landing.
+    const flap = (0.2 + 0.5 * (1 - Math.sin(Math.PI * k))) * Math.sin(TAU * 9 * u);
+    const open =
+      u < 0.1 ? 2.6 * sm01(u / 0.1) : u < 0.88 ? mix(2.6, 4 + flap, sm01(win(0.1, 0.14))) : (4 + flap) * (1 - sm01(win(0.88, 0.97)));
+    const fly = sm01(win(0.08, 0.2)) * (1 - sm01(win(0.8, 0.9)));
+    const lean = swoop ? 0.3 * Math.cos(TAU * k) * sm01(k / 0.12) * (1 - sm01((k - 0.88) / 0.12)) : 0;
+    const cr = crouch(0.6 * c);
+    return {
+      angle: lean, bob: cr.drop - h, tilt: 0.03 * Math.sin(TAU * 2 * u), shadow: 1 - 0.08 * h,
+      shiftX: swoop ? 14 * Math.sin(TAU * k) : 0, open,
+      armL: { a: mix(0.3, 1.0, fly), f: mix(0.35, 1.2, fly) },
+      armR: { a: mix(0.3, 1.0, fly), f: mix(0.35, 1.2, fly) },
+      legL: mix(cr.leg, 0.04, fly), legR: mix(cr.leg, 0.1, fly), kneeL: cr.knee, kneeR: mix(-cr.knee, 0.3, fly),
+      eyes, mouth: { w: 4.6, curve: 2.4 },
+    };
+  }
+  if (m === 'pw-horns') {
+    // A hand up, green magic gathering in it: two illusions of them slide out either side,
+    // flicker, and burst into sparkles.
+    const raise = sm01(win(0, 0.16)) * (1 - sm01(win(0.86, 0.98)));
+    const sway = Math.sin(TAU * u);
+    return {
+      angle: 0.02 * sway, pivot: { x: 30, y: 57 }, bob: 0.3 * sway, tilt: 0.05 * raise,
+      armL: { a: mix(0.3, 0.9, raise), f: mix(0.35, 1.3, raise) },
+      armR: { a: mix(0.35, 2.15, raise), f: mix(0.4, 2.6, raise) },
+      legL: 0.18, legR: 0.18, eyes, mouth: { w: 3.6, curve: 1.2 },
+    };
+  }
+  if (m === 'pw-magnet') {
+    // Floating, arms spread, cape stirring: field lines arc between the hands and metal bits circle.
+    const sw = Math.sin(TAU * u);
+    const sw2 = Math.sin(TAU * 2 * u);
+    return {
+      angle: 0, bob: -3 + 0.8 * sw, tilt: 0.03 * sw2, shadow: 0.7 - 0.05 * sw,
+      armL: { a: 1.7 + 0.08 * sw2, f: 2 + 0.08 * sw2 }, armR: { a: 1.7 - 0.08 * sw2, f: 2 - 0.08 * sw2 },
+      legL: 0.06, legR: 0.1, kneeR: 0.2, eyes, mouth: { w: 3.6, curve: 1 }, cape: u * 4.8,
+    };
+  }
+  if (m === 'pw-weather') {
+    // Rising off the ground, arms up: storm clouds gather, wind whips round, lightning strikes
+    // either side, the cape billows.
+    const sw = Math.sin(TAU * u);
+    const sw2 = Math.sin(TAU * 2 * u);
+    return {
+      angle: 0, bob: -4 + 0.8 * sw, tilt: -0.04 + 0.02 * sw2, shadow: 0.65 - 0.05 * sw, open: 0.85 + 0.35 * Math.sin(TAU * 4 * u),
+      armL: { a: 2.05 + 0.08 * sw2, f: 2.45 + 0.1 * sw2 }, armR: { a: 2.05 - 0.08 * sw2, f: 2.45 - 0.1 * sw2 },
+      legL: 0.06, legR: 0.1, kneeR: 0.25, eyes, mouth: { w: 3.8, curve: 1.4, open: 0.4 },
+    };
+  }
+  if (m === 'pw-web') {
+    // Point right and flick a web shot that splats out by the edge; then aim up, shoot a line to a
+    // point high above, swing back and forth on it, land and let go. The left hand keeps the mask.
+    const aim = sm01(win(0, 0.08));
+    const up = sm01(win(0.2, 0.3));
+    const down = sm01(win(0.9, 1));
+    const flick = u > 0.1 && u < 0.16 ? Math.sin(Math.PI * win(0.1, 0.16)) : 0;
+    const flick2 = u > 0.3 && u < 0.35 ? Math.sin(Math.PI * win(0.3, 0.35)) : 0;
+    // The swing, as the web swing idle's: the arc grows and dies away so it starts and lands at rest.
+    const k = win(0.36, 0.9);
+    const lift = sm01(k / 0.12) * (1 - sm01((k - 0.88) / 0.12));
+    const sw = Math.sin(TAU * 1.5 * k) * Math.sin(Math.PI * k);
+    return {
+      // The arm goes up and out, so the hand clears even big hair, under an anchor above it.
+      angle: 0.32 * sw, pivot: WEB_ANCHOR, bob: -6 * lift, tilt: -0.15 * sw - 0.04 * flick, shadow: 1 - 0.5 * lift,
+      armL: { a: mix(0.3, 1.2 + 0.2 * sw, lift), f: mix(0.6, 1.6, lift) },
+      armR: {
+        a: mix(mix(mix(0.35, 1.45, aim), 2.4, up), 0.35, down),
+        f: mix(mix(mix(0.4, 1.78 - 0.4 * flick, aim), 2.5 - 0.35 * flick2, up), 0.4, down),
+      },
+      legL: mix(0.12, 0.25, lift), legR: mix(0.12, 0.1, lift), kneeL: 1.2 * lift, kneeR: 0.6 * lift,
+      eyes, mouth: { w: 4.8, curve: 2.6, open: lift },
+    };
+  }
+  if (m === 'pw-four') {
+    // Wind up and punch: the right arm stretches out like rubber to over three times its length,
+    // the fist squashes flat on the hit and the arm wobbles, then it snaps back with a bounce.
+    const wind = sm01(win(0, 0.14));
+    const out = sm01(win(0.13, 0.19));
+    const back = sm01(win(0.8, 0.96));
+    // Out fast with a little overshoot (an ease-out-back), and back faster (an ease-in).
+    // Starts once the arm is straight, so it never stretches bent.
+    const x = win(0.19, 0.29) - 1;
+    const ext = u < 0.19 ? 0 : 1 + 2.70158 * x * x * x + 1.70158 * x * x;
+    const snap = win(0.5, 0.58);
+    // After snapping back the arm squishes short and bounces to its own length.
+    const r = win(0.58, 0.8);
+    const recoil = u >= 0.58 && u < 0.8 ? 0.18 * Math.sin(TAU * 1.5 * r) * (1 - r) : 0;
+    const k = 1 + 2.7 * ext * (1 - snap * snap) - recoil;
+    // A trailing bend on the way out, a wobble after the hit, a drag on the way back.
+    const q = win(0.28, 0.5);
+    const bow =
+      u < 0.28 ? 0.9 * Math.sin(Math.PI * win(0.19, 0.28)) : u < 0.5 ? 1.5 * Math.sin(TAU * 2.5 * q) * (1 - q) : -1.4 * Math.sin(Math.PI * snap);
+    const squash = u >= 0.26 && u < 0.42 ? Math.sin(Math.PI * win(0.26, 0.42)) : 0;
+    const guard = wind * (1 - back);
+    const jolt = u >= 0.56 && u < 0.7 ? Math.sin(Math.PI * win(0.56, 0.7)) : 0;
+    return {
+      angle: 0, bob: 0.5 * jolt, tilt: 0.07 * wind * (1 - out) - 0.05 * out * (1 - back) + 0.05 * jolt,
+      armL: { a: mix(0.3, 0.55, guard), f: mix(0.4, 2.3, guard) },
+      armR: { a: mix(mix(mix(0.35, 0.8, wind), 1.5, out), 0.35, back), f: mix(mix(mix(0.4, -0.5, wind), 1.5, out), 0.4, back) },
+      // Only while it's off its own length: bent at the elbow it's drawn as usual.
+      stretchR: Math.abs(k - 1) > 0.004 || squash > 0 ? { k, bow: k > 1.05 ? bow : 0, squash } : undefined,
+      legL: mix(0.12, 0.26, guard), legR: mix(0.12, 0.22, guard),
+      eyes: squash > 0.3 ? 0.7 : eyes, mouth: { w: 4.2, curve: 2.2, open: ext > 0.5 && snap < 1 ? 1 : 0 },
+    };
+  }
+  return pose('smile', t, seed);
+}
+
+/** How high the magnet's field lines bow between the hands (scene y of their control points). */
+export const FIELD_BOWS = [-8, -15, -22, 76];
+
+/** A jagged bolt from (x0, y0) to (x1, y1) in `n` steps, kicked up to `amp` either side. */
+function jagged(x0: number, y0: number, x1: number, y1: number, n: number, amp: number, sd: number): string {
+  'worklet';
+  const len = Math.hypot(x1 - x0, y1 - y0) || 1;
+  const nx = -(y1 - y0) / len;
+  const ny = (x1 - x0) / len;
+  let d = 'M' + f(x0) + ' ' + f(y0);
+  for (let i = 1; i < n; i++) {
+    const k = i / n;
+    const o = (hash01(sd * 13.7 + i) - 0.5) * 2 * amp * Math.sqrt(Math.sin(Math.PI * k));
+    d += 'L' + f(mix(x0, x1, k) + nx * o) + ' ' + f(mix(y0, y1, k) + ny * o);
+  }
+  return d + 'L' + f(x1) + ' ' + f(y1);
+}
+
+/**
+ * The effects of a power move for this moment, as frame keys (all named pw…), from the posed
+ * figure: `B` maps body coordinates to the scene.
+ */
+function powerFrame(F: Frame, m: PowerMotion, u: number, t: number, B: (x: number, y: number) => Pt) {
+  'worklet';
+  const win = (a: number, b: number) => clamp01((u - a) / (b - a));
+  const hx = F.handRX as number;
+  const hy = F.handRY as number;
+  const ra = ((F.handRDeg as number) * Math.PI) / 180;
+  const dx = Math.cos(ra);
+  const dy = Math.sin(ra);
+  F.pwT = t;
+  F.pwU = u;
+  const chest = B(30, 38);
+  F.pwCX = chest.x;
+  F.pwCY = chest.y;
+  if (m === 'pw-armour' || m === 'pw-ironmask') {
+    // A palm blast: charge, then a beam out along the forearm (armour: rings travel down it;
+    // ironmask: two strands of sorcery braid along it).
+    const armour = m === 'pw-armour';
+    const c0 = armour ? 0.14 : 0.16;
+    const fire = armour ? 0.4 : 0.42;
+    const mx = hx + dx * 2.2;
+    const my = hy + dy * 2.2;
+    F.pwX = mx;
+    F.pwY = my;
+    F.pwDeg = F.handRDeg as number;
+    F.pwCharge = u < c0 ? 0 : u < fire ? sm01((u - c0) / (fire - c0)) : u < fire + 0.26 ? 1 : 1 - clamp01((u - fire - 0.26) / 0.12);
+    const reach = sm01((u - fire) / 0.05);
+    const beam = u >= fire && u < fire + 0.3 ? (u < fire + 0.2 ? 1 : 1 - (u - fire - 0.2) / 0.1) : 0;
+    F.pwBeam = beam;
+    F.pwFlash = u >= fire && u < fire + 0.1 ? 1 - (u - fire) / 0.1 : 0;
+    const L = 64 * reach;
+    F.pwEndX = mx + dx * L;
+    F.pwEndY = my + dy * L;
+    if (armour) {
+      for (let i = 0; i < 3; i++) {
+        const k = (u - fire - 0.05 * i) / 0.22;
+        const on = k > 0 && k < 1 && beam > 0;
+        const along = 4 + 40 * Math.pow(Math.max(0, k), 0.8);
+        F['pwRingX' + i] = mx + dx * along;
+        F['pwRingY' + i] = my + dy * along;
+        F['pwRingR' + i] = 3 + 2.6 * Math.max(0, k);
+        F['pwRingO' + i] = on ? 1 - k : 0;
+      }
+    } else if (beam > 0) {
+      for (let s = 0; s < 2; s++) {
+        let d = '';
+        for (let j = 0; j <= 20; j++) {
+          const q = j / 20;
+          const w = 1.9 * Math.min(1, q * 5) * Math.sin(TAU * q * 3.4 - t * 16 + s * Math.PI);
+          d += (j ? 'L' : 'M') + f(mx + dx * L * q - dy * w) + ' ' + f(my + dy * L * q + dx * w);
+        }
+        F['pwStrand' + s] = d;
+      }
+    }
+  } else if (m === 'pw-captain') {
+    // The shield's trail as it flies, a ring off the far edge, and the catch.
+    const k = clamp01((u - 0.34) / 0.46);
+    const at = (q: number): Pt => ({
+      x: mix(47, 47 + 37 * POWER_REACH, Math.sin(Math.PI * q)),
+      y: 34 - 9 * Math.sin(Math.PI * q) - 4 * Math.sin(TAU * q),
+    });
+    if (u > 0.35 && u < 0.8) {
+      let d = '';
+      for (let j = 0; j <= 8; j++) {
+        const p = at(Math.max(0, k - (0.2 * j) / 8));
+        d += (j ? 'L' : 'M') + f(p.x) + ' ' + f(p.y);
+      }
+      F.pwTrail = d;
+    }
+    F.pwTing = k > 0.47 && k < 0.8 ? (k - 0.47) / 0.33 : -1;
+    F.pwTingX = 47 + 37 * POWER_REACH + 2.5;
+    F.pwTingY = 25;
+    F.pwCatch = u >= 0.8 && u < 0.92 ? (u - 0.8) / 0.12 : -1;
+  } else if (m === 'pw-thunder') {
+    // The hammer head, lightning striking it from the sky, crackling round it, then loosed from it.
+    const head = { x: hx + dx * 7.6, y: hy + dy * 7.6 };
+    F.pwX = head.x;
+    F.pwY = head.y;
+    const flash = Math.floor(t * 18);
+    const strike = u >= 0.2 && u < 0.46 && flash % 3 !== 0;
+    F.pwStrike = strike ? 1 : 0;
+    if (strike) {
+      const top = { x: head.x + dx * 2.6, y: head.y + dy * 2.6 };
+      F.pwBolt = jagged(top.x + 7, -3, top.x, top.y, 7, 3.4, flash) + jagged(mix(top.x + 7, top.x, 0.45), mix(-3, top.y, 0.45), top.x + 13, mix(-3, top.y, 0.75), 4, 2, flash + 50);
+    }
+    const glow = u < 0.2 ? 0 : u < 0.8 ? (strike ? 1 : 0.75) : 1 - clamp01((u - 0.8) / 0.06);
+    F.pwGlow = glow;
+    let crackle = '';
+    if (glow > 0) {
+      for (let i = 0; i < 3; i++) {
+        const a = TAU * hash01(flash * 3 + i);
+        const r0 = 3;
+        const r1 = 6 + 2 * hash01(flash * 5 + i);
+        crackle += jagged(head.x + Math.cos(a) * r0, head.y + Math.sin(a) * r0, head.x + Math.cos(a) * r1, head.y + Math.sin(a) * r1, 3, 1.2, flash * 7 + i);
+      }
+    }
+    F.pwCrackle = crackle || 'M0 0';
+    const fire = u >= 0.56 && u < 0.8;
+    F.pwBlastO = fire ? (u < 0.74 ? 1 : 1 - (u - 0.74) / 0.06) : 0;
+    if (fire) {
+      const reach = sm01((u - 0.56) / 0.04);
+      const sx = head.x + dx * 3;
+      const sy = head.y + dy * 3;
+      const L = 60 * reach;
+      F.pwBlast = jagged(sx, sy, sx + dx * L, sy + dy * L, 9, 3.2, flash) + jagged(sx, sy, sx + dx * L * 0.8, sy + dy * L * 0.8, 6, 3.6, flash + 99);
+      F.pwBlastX = sx;
+      F.pwBlastY = sy;
+    }
+  } else if (m === 'pw-cards') {
+    // The flying card trails sparks; its burst goes off big.
+    const fly = clamp01((u - 0.52) / 0.28);
+    if (u > 0.53 && u < 0.8) {
+      let d = '';
+      for (let j = 0; j <= 6; j++) {
+        const q = Math.max(0, fly - (0.3 * j) / 6);
+        d += (j ? 'L' : 'M') + f(mix(46.8, 46.8 + 37.2 * POWER_REACH, q)) + ' ' + f(mix(35, 30, q));
+      }
+      F.pwTrail = d;
+    }
+    F.pwCharge = u >= 0.3 && u < 0.52 ? sm01((u - 0.3) / 0.12) : 0;
+    F.pwBoom = u >= 0.8 && u < 0.98 ? (u - 0.8) / 0.18 : -1;
+    F.burstX = 46.8 + 37.2 * POWER_REACH;
+    F.pwBoomX = F.burstX;
+  } else if (m === 'pw-visor') {
+    // Nothing extra in the frame: the beam is the eye beam's, drawn wider and pulsing.
+    F.pwPulse = 0.85 + 0.15 * Math.sin(t * 40);
+  } else if (m === 'pw-panther') {
+    // The suit's charge, the trace of the pounce, and the burst where it lands.
+    F.pwGlow = u < 0.2 ? sm01(u / 0.18) : u < 0.5 ? 1 : 1 - sm01((u - 0.5) / 0.22);
+    const leap = clamp01((u - 0.2) / 0.26);
+    if (u > 0.21 && u < 0.58) {
+      const tail = mix(Math.max(0, leap - 0.45), leap, clamp01((u - 0.46) / 0.12));
+      let d = '';
+      for (let j = 0; j <= 10; j++) {
+        const q = mix(leap, tail, j / 10);
+        const uq = 0.2 + 0.26 * q;
+        const [c, h] = pantherArc(uq);
+        d += (j ? 'L' : 'M') + f(30 + pantherShift(uq)) + ' ' + f(36 + crouch(c).drop - h);
+      }
+      F.pwTrail = d;
+    }
+    // Two afterimages following along the pounce.
+    const at = (uq: number): Pt => {
+      const [c, h] = pantherArc(uq);
+      return { x: 30 + pantherShift(uq), y: 38 + crouch(c).drop - h };
+    };
+    const now = at(u);
+    const show = u >= 0.2 && u < 0.52 ? Math.min(1, (u - 0.2) / 0.04) * (1 - clamp01((u - 0.46) / 0.06)) : 0;
+    for (let i = 0; i < 2; i++) {
+      const was = at(Math.max(0.2, u - 0.035 * (i + 1)));
+      F['pwGhX' + i] = was.x - now.x;
+      F['pwGhY' + i] = was.y - now.y;
+      F['pwGhO' + i] = show * (i === 0 ? 0.7 : 0.4);
+    }
+    F.pwBoom = u >= 0.46 && u < 0.7 ? (u - 0.46) / 0.24 : -1;
+    F.pwBoomX = 30 + PANTHER_LEAP;
+  } else if (m === 'pw-wings') {
+    // Speed lines behind the swoop; dust where they take off and land.
+    const k = clamp01((u - 0.26) / 0.48);
+    const env = u >= 0.26 && u < 0.74 ? sm01(k / 0.1) * (1 - sm01((k - 0.9) / 0.1)) : 0;
+    F.pwVel = Math.cos(TAU * k) * env;
+    F.pwDust = u >= 0.08 && u < 0.32 ? (u - 0.08) / 0.24 : u >= 0.86 && u < 1 ? (u - 0.86) / 0.14 : -1;
+  } else if (m === 'pw-horns') {
+    // The magic in the raised hand, the two illusions and where they burst.
+    F.pwX = hx + dx * 1.6;
+    F.pwY = hy + dy * 1.6;
+    F.pwMagic = sm01(win(0.06, 0.2)) * (1 - sm01(win(0.84, 0.96)));
+    // They slide out, hold, and burst where they stand.
+    const split = sm01(win(0.22, 0.36)) * (1 - sm01(win(0.72, 0.8)));
+    const dxg = 21 * sm01(win(0.22, 0.36));
+    F.pwDx = dxg;
+    const flick = Math.floor(t * 12);
+    F.pwGhX0 = -dxg;
+    F.pwGhY0 = 0;
+    F.pwGhO0 = split * (hash01(flick) > 0.25 ? 1 : 0.45);
+    F.pwGhX1 = dxg;
+    F.pwGhY1 = 0;
+    F.pwGhO1 = split * (hash01(flick + 31) > 0.25 ? 1 : 0.45);
+    F.pwPoof = u >= 0.72 && u < 0.9 ? (u - 0.72) / 0.18 : -1;
+    F.pwSplitIn = u >= 0.22 && u < 0.38 ? (u - 0.22) / 0.16 : -1;
+  } else if (m === 'pw-magnet') {
+    // Field lines bowed from one hand to the other, over the head and under the feet.
+    const lx = F.handLX as number;
+    const ly = F.handLY as number;
+    let d = '';
+    for (let i = 0; i < FIELD_BOWS.length; i++) {
+      d += 'M' + f(lx) + ' ' + f(ly) + 'Q' + f((lx + hx) / 2) + ' ' + f(FIELD_BOWS[i]!) + ' ' + f(hx) + ' ' + f(hy);
+    }
+    F.pwField = d;
+  } else if (m === 'pw-weather') {
+    // Wind streaks whirling round the body: those behind it and those in front.
+    let back = '';
+    let front = '';
+    for (let i = 0; i < 4; i++) {
+      const a0 = TAU * 2 * u + (i * TAU) / 4;
+      const rx = 18 + 2 * (i % 2);
+      const ry = 5 + (i % 2);
+      let d = '';
+      for (let j = 0; j <= 6; j++) {
+        const a = a0 + (0.9 * j) / 6;
+        d += (j ? 'L' : 'M') + f(chest.x + rx * Math.cos(a)) + ' ' + f(chest.y + 7 + ry * Math.sin(a) - 9 * (i % 2));
+      }
+      if (Math.sin(a0 + 0.45) > 0) front += d;
+      else back += d;
+    }
+    F.pwWindB = back || 'M0 0';
+    F.pwWindF = front || 'M0 0';
+    // Lightning out of the clouds on the left, then the right, with crackles up from the hands.
+    const flash = Math.floor(t * 16);
+    const left = u >= 0.12 && u < 0.28;
+    const right = u >= 0.6 && u < 0.76;
+    const on = (left || right) && flash % 3 !== 0;
+    F.pwBoltO = on ? 1 : 0;
+    F.pwStorm = left || right ? 1 : 0;
+    const gx = left ? -6 : 66;
+    F.pwBoltX = gx;
+    if (on) {
+      F.pwBolt = jagged(left ? 2 : 58, 7, gx, 58.5, 8, 3.6, flash) + jagged(left ? 2 : 58, 7, left ? -2 : 62, 4, 3, 1.6, flash + 9);
+      const hl = { x: F.handLX as number, y: F.handLY as number };
+      F.pwArc = jagged(hx, hy - 1.5, hx + 3, 8, 4, 1.6, flash + 3) + jagged(hl.x, hl.y - 1.5, hl.x - 3, 8, 4, 1.6, flash + 5);
+    }
+  } else if (m === 'pw-web') {
+    // The web shot: a ball of web flying from the wrist on a strand, splatting out by the edge.
+    const fx = hx + dx * 2;
+    const fy = hy + dy * 2;
+    const fly = win(0.1, 0.24);
+    const ease = 1 - (1 - fly) * (1 - fly);
+    const bx = mix(fx, WEB_SPLAT.x, ease);
+    const by = mix(fy, WEB_SPLAT.y, ease) - 3 * Math.sin(Math.PI * fly);
+    F.pwShotO = u >= 0.1 && u < 0.24 ? 1 : 0;
+    F.pwShotX = bx;
+    F.pwShotY = by;
+    // The strand trails the ball, its far end catching up until it lets go.
+    const tail = mix(fx, bx, clamp01((fly - 0.45) / 0.55));
+    F.pwStrand = 'M' + f(tail) + ' ' + f(mix(fy, by, clamp01((fly - 0.45) / 0.55))) + 'L' + f(bx) + ' ' + f(by);
+    F.pwSplat = u >= 0.24 && u < 0.56 ? win(0.24, 0.56) : -1;
+    F.pwSplatX = WEB_SPLAT.x;
+    F.pwSplatY = WEB_SPLAT.y;
+    // A puff at the wrist each time it fires.
+    F.pwThwip = u >= 0.1 && u < 0.17 ? win(0.1, 0.17) : u >= 0.3 && u < 0.37 ? win(0.3, 0.37) : -1;
+    F.pwX = fx;
+    F.pwY = fy;
+    // The swing line: shot from the wrist up to its anchor, held through the swing, let go.
+    const reach = sm01(win(0.3, 0.35));
+    F.pwLineO = u >= 0.3 && u < 0.93 ? 1 - clamp01((u - 0.88) / 0.05) : 0;
+    F.pwLine = 'M' + f(fx) + ' ' + f(fy) + 'L' + f(mix(fx, WEB_ANCHOR.x, reach)) + ' ' + f(mix(fy, WEB_ANCHOR.y, reach));
+  } else if (m === 'pw-four') {
+    // Speed lines along the stretching arm (behind the fist going out, ahead of it coming back),
+    // and a burst where the punch lands.
+    F.pwX = hx;
+    F.pwY = hy;
+    F.pwDeg = F.handRDeg as number;
+    F.pwSpeed = u >= 0.19 && u < 0.31 ? Math.sin(Math.PI * win(0.19, 0.31)) : u >= 0.5 && u < 0.62 ? -Math.sin(Math.PI * win(0.5, 0.62)) : 0;
+    F.pwHit = u >= 0.26 && u < 0.46 ? win(0.26, 0.46) : -1;
+  }
+}
+
 // ---------- Shapes as point commands, drawn through a point transform ----------
 // ['M', x, y] ['L', x, y] ['Q', x1, y1, x, y] ['C', x1, y1, x2, y2, x, y]
 // ['A', rx, ry, x, y] (half an ellipse over the top, from the current point across its width)
@@ -1264,10 +1845,25 @@ export const HORSE_HEAD_SHAPES = (() => {
  */
 export function sceneFrame(look: RigLook, t: number, seed: number): Frame {
   'worklet';
-  const P = pose(look.idle, t, seed);
+  const power = isPowerMotion(look.idle) ? look.idle : null;
+  const base = baseMotion(look.idle);
+  let P: Pose;
+  if (power && base === power) P = powerPose(power, t, seed);
+  else if (power) {
+    // The hero idle's pose, on its loop but from its start (its own phase follows the seed).
+    const per = POWER_SECONDS[power];
+    P = pose(base, t + per * (Math.ceil(seed) - seed), seed);
+    // The captain's shield flies out high and comes back low, on a loop instead of a line; it and
+    // the cards turn short of the edge, so their bursts show whole.
+    if (power === 'pw-captain' && P.shield) {
+      P.shield.x = 47 + (P.shield.x - 47) * POWER_REACH;
+      P.shield.y -= 4 * Math.sin(TAU * clamp01((powerPhase(power, t) - 0.34) / 0.46));
+    }
+    if (power === 'pw-cards' && P.card) P.card.x = 46.8 + (P.card.x - 46.8) * POWER_REACH;
+  } else P = pose(look.idle, t, seed);
   const F: Frame = {};
   // The chosen resting face, except in moves that have their own (eyes closed, crying, cheering).
-  const idle = look.idle;
+  const idle = base;
   const ownFace = idle.startsWith('e-') || idle === 'sleep' || idle === 'sad' || idle === 'yoga' || idle === 'meditate' || idle === 'cheer';
   // The claws move is always angry.
   const expr = idle === 'claws' ? 'angry' : ownFace ? 'happy' : look.expression;
@@ -1283,8 +1879,9 @@ export function sceneFrame(look: RigLook, t: number, seed: number): Frame {
   // Arm joints first: lying poses need them to find the lowest point.
   const elbowL = limb(SHOULDER_L, -1, P.armL.a, UPPER);
   const handL = limb(elbowL, -1, P.armL.f, FORE);
-  const elbowR = limb(SHOULDER_R, 1, P.armR.a, UPPER);
-  const handR = limb(elbowR, 1, P.armR.f, FORE);
+  const stretch = P.stretchR ? P.stretchR.k : 1;
+  const elbowR = limb(SHOULDER_R, 1, P.armR.a, UPPER * stretch);
+  const handR = limb(elbowR, 1, P.armR.f, FORE * stretch);
 
   let rest = 0;
   let restX = 0;
@@ -1309,7 +1906,7 @@ export function sceneFrame(look: RigLook, t: number, seed: number): Frame {
   }
   const B = (x: number, y: number): Pt => {
     const q = bodyRaw(x, y);
-    return { x: q.x + restX, y: q.y + rest + P.bob };
+    return { x: q.x + restX + (P.shiftX || 0), y: q.y + rest + P.bob };
   };
   const H = (x: number, y: number): Pt => {
     const q = rot({ x, y }, NECK, P.tilt);
@@ -1399,6 +1996,7 @@ export function sceneFrame(look: RigLook, t: number, seed: number): Frame {
   }
   F.legs = legsD;
   F.air = P.air || 0;
+  if (P.open !== undefined) F.open = P.open;
   F.shoes = shoesD;
   F.thighs = look.bottom === 'shorts' && !baggyBottom ? thighsD : 'M0 0';
   F.baggyPants = baggyD || 'M0 0';
@@ -1460,6 +2058,8 @@ export function sceneFrame(look: RigLook, t: number, seed: number): Frame {
   let sleevesD = '';
   let handsD = '';
   let bicepsD = '';
+  // The rubbery arm's curve control point, which its fist points away from.
+  let stretchCtl: Pt | null = null;
   for (let i = 0; i < 2; i++) {
     const sh = arms[i]![1];
     const sg = arms[i]![2];
@@ -1467,11 +2067,25 @@ export function sceneFrame(look: RigLook, t: number, seed: number): Frame {
     const elbow = arms[i]![4];
     const hand = arms[i]![5];
     const sleeveEnd = limb(sh, sg, arm.a, UPPER * (baggyTop ? 0.8 : 0.55));
-    armsD += seg(B(sh.x, sh.y), B(elbow.x, elbow.y), B(hand.x, hand.y));
-    sleevesD += seg(B(sh.x, sh.y), B(sleeveEnd.x, sleeveEnd.y));
     const h = B(hand.x, hand.y);
+    const st = i === 1 ? P.stretchR : undefined;
+    if (st) {
+      // A rubbery arm: one smooth curve from the shoulder to the fist, its middle bowed out by
+      // `bow` (the control point goes twice as far, so the curve's middle moves by `bow`).
+      const s0 = B(sh.x, sh.y);
+      const e = B(elbow.x, elbow.y);
+      const len = Math.hypot(h.x - s0.x, h.y - s0.y) || 1;
+      const c = { x: e.x - ((h.y - s0.y) / len) * 2 * st.bow, y: e.y + ((h.x - s0.x) / len) * 2 * st.bow };
+      armsD += 'M' + f(s0.x) + ' ' + f(s0.y) + 'Q' + f(c.x) + ' ' + f(c.y) + ' ' + f(h.x) + ' ' + f(h.y);
+      stretchCtl = c;
+    } else armsD += seg(B(sh.x, sh.y), B(elbow.x, elbow.y), h);
+    sleevesD += seg(B(sh.x, sh.y), B(sleeveEnd.x, sleeveEnd.y));
     hands.push(h);
-    if (!P.tuckHands) handsD += circlePath(h, 1.95);
+    if (st && st.squash > 0.01 && stretchCtl && !P.tuckHands) {
+      // Squashed flat against what it hit: shorter along the arm, wider across it.
+      const deg = (Math.atan2(h.y - stretchCtl.y, h.x - stretchCtl.x) * 180) / Math.PI;
+      handsD += ellipsePath(h, 1.95 * (1 - 0.32 * st.squash), 1.95 * (1 + 0.3 * st.squash), deg);
+    } else if (!P.tuckHands) handsD += circlePath(h, 1.95);
     if (P.bicep !== undefined) {
       const mid = limb(sh, sg, arm.a, UPPER * 0.7);
       bicepsD += circlePath(B(mid.x, mid.y - 0.9 - 0.6 * P.bicep), 1.9 + 1.4 * P.bicep);
@@ -1506,7 +2120,7 @@ export function sceneFrame(look: RigLook, t: number, seed: number): Frame {
   F.handRX = hands[1]!.x;
   F.handRY = hands[1]!.y;
   // Right forearm direction, for things held in or worn on that hand (the ring, the hammer).
-  const elbowRB = B(elbowR.x, elbowR.y);
+  const elbowRB = stretchCtl || B(elbowR.x, elbowR.y);
   F.handRDeg = (Math.atan2(hands[1]!.y - elbowRB.y, hands[1]!.x - elbowRB.x) * 180) / Math.PI;
   const elbowLB2 = B(elbowL.x, elbowL.y);
   F.handLDeg = (Math.atan2(hands[0]!.y - elbowLB2.y, hands[0]!.x - elbowLB2.x) * 180) / Math.PI;
@@ -1879,6 +2493,8 @@ export function sceneFrame(look: RigLook, t: number, seed: number): Frame {
     }
     F.sparks = d;
   }
+
+  if (power) powerFrame(F, power, powerPhase(power, t), t, B);
 
   // ---------- Pets (only the ones this player has) ----------
   const S = (hz: number, sd: number) => Math.sin(TAU * (hz * t + sd));

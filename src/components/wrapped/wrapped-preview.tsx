@@ -1,33 +1,109 @@
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
-import { Text, useTheme } from 'react-native-paper';
+import { useEffect } from 'react';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Text } from 'react-native-paper';
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
 
 import { Button } from '@/components/button';
+import { shapePath } from '@/components/glass-shape';
 import { TapCard } from '@/components/tap-card';
-import { glassCard } from '@/theme';
+import { useAppTheme, withAlpha } from '@/theme';
 
-/** Today-screen card that opens Steppa Wrapped, through December and January. */
+/** The sticker with the year on it. */
+const BADGE = 112;
+/** Where the badge comes to rest: tipped a little, like it was stuck on by hand. */
+const TILT = -8;
+
+/** A four-point sparkle, `r` from its centre to each tip. */
+function sparkle(x: number, y: number, r: number): string {
+  const k = r * 0.28;
+  return `M${x} ${y - r}Q${x + k} ${y - k} ${x + r} ${y}Q${x + k} ${y + k} ${x} ${y + r}Q${x - k} ${y + k} ${x - r} ${y}Q${x - k} ${y - k} ${x} ${y - r}Z`;
+}
+
+/**
+ * Top of the Today screen while Steppa Wrapped is open (December 1 to January 1): a bold card in
+ * the theme's primary container with the year on a scalloped sticker. Tap anywhere to watch.
+ */
 export function WrappedPreview({ year }: { year: number }) {
-  const theme = useTheme();
+  const theme = useAppTheme();
+  const reduceMotion = useReducedMotion();
   const open = () => router.push('/wrapped');
+  const ink = theme.colors.onPrimaryContainer;
+  // With big text the words need the card's full width, so the sticker sits above them instead.
+  const { fontScale } = useWindowDimensions();
+  const stacked = fontScale >= 1.3;
+
+  // The sticker turns and settles into place as the card arrives; with reduced motion it's just there.
+  const settle = useSharedValue(reduceMotion ? 1 : 0);
+  useEffect(() => {
+    if (reduceMotion) return;
+    settle.value = withTiming(1, { duration: 360, easing: Easing.out(Easing.cubic) });
+  }, [reduceMotion, settle]);
+  const badgeMotion = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${TILT - 24 * (1 - settle.value)}deg` }, { scale: 0.82 + 0.18 * settle.value }],
+  }));
+
   return (
-    <TapCard mode="contained" style={glassCard(theme)} onPress={open} accessibilityHint="Opens your year on Steppa">
-      <View style={styles.row}>
-        <View style={styles.text}>
-          <Text variant="titleSmall">Steppa Wrapped {year}</Text>
-          <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-            Your year on Steppa, in a few screens
+    <TapCard
+      mode="contained"
+      style={[styles.card, { backgroundColor: theme.colors.primaryContainer }]}
+      onPress={open}
+      accessibilityLabel={`Steppa Wrapped ${year}`}
+      accessibilityHint="Opens your year on Steppa">
+      <View style={[styles.row, stacked && styles.stacked]}>
+        <View style={[styles.text, stacked && styles.textStacked]}>
+          <Text variant="labelLarge" style={[styles.bold, { color: withAlpha(ink, 0.75) }]}>
+            Steppa Wrapped
           </Text>
+          <Text variant="headlineSmall" style={[styles.heavy, { color: ink }]}>
+            Your year, wrapped
+          </Text>
+          <Text variant="bodyMedium" style={{ color: withAlpha(ink, 0.8) }}>
+            Steps, streaks and a few surprises.
+          </Text>
+          <Button mode="contained" icon="play" onPress={open} style={styles.button}>
+            Watch
+          </Button>
         </View>
-        <Button compact mode="contained-tonal" icon="play" onPress={open}>
-          Watch
-        </Button>
+
+        <View style={[styles.badgeBox, stacked && styles.badgeFirst]}>
+          <Svg width={BADGE + 24} height={BADGE + 24} style={StyleSheet.absoluteFill} pointerEvents="none">
+            <Path d={sparkle(14, 18, 8)} fill={ink} opacity={0.55} />
+            <Path d={sparkle(BADGE + 12, BADGE + 4, 6)} fill={ink} opacity={0.4} />
+          </Svg>
+          <Animated.View style={[styles.badge, badgeMotion]}>
+            <Svg width={BADGE} height={BADGE} style={StyleSheet.absoluteFill}>
+              {/* A tight shadow under the sticker, then the sticker. */}
+              <Path d={shapePath('cookie', BADGE)} fill="#000000" opacity={theme.dark ? 0.25 : 0.1} transform="translate(0 2)" />
+              <Path d={shapePath('cookie', BADGE)} fill={theme.colors.primary} />
+            </Svg>
+            <Text
+              variant="displaySmall"
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              style={[styles.year, styles.heavy, { color: theme.colors.onPrimary }]}>
+              {year}
+            </Text>
+          </Animated.View>
+        </View>
       </View>
     </TapCard>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
-  text: { flex: 1, gap: 2 },
+  // Material 3 Expressive's extra-large corners.
+  card: { borderRadius: 32, overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 20, paddingRight: 8, paddingVertical: 20 },
+  stacked: { flexDirection: 'column-reverse', alignItems: 'flex-start', paddingRight: 20 },
+  badgeFirst: { marginLeft: -12, marginTop: -12 },
+  textStacked: { flex: 0 },
+  text: { flex: 1, alignSelf: 'stretch', gap: 4, alignItems: 'flex-start' },
+  bold: { fontWeight: '700' },
+  heavy: { fontWeight: '800' },
+  button: { marginTop: 10 },
+  badgeBox: { width: BADGE + 24, height: BADGE + 24, alignItems: 'center', justifyContent: 'center' },
+  badge: { width: BADGE, height: BADGE, alignItems: 'center', justifyContent: 'center' },
+  year: { width: BADGE - 28, textAlign: 'center', fontVariant: ['tabular-nums'] },
 });

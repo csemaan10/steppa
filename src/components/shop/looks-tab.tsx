@@ -362,10 +362,10 @@ function LockedRow({ slot, open, onPress }: { slot: Slot; open: boolean; onPress
         { backgroundColor: withAlpha(theme.colors.onSurface, pressed ? 0.08 : 0.04) },
       ]}>
       <Icon source="lock" size={16} color={muted} />
-      <Text variant="bodyLarge" numberOfLines={1} style={[styles.flex, { color: muted }]}>
+      <Text variant="bodyLarge" numberOfLines={2} style={[styles.flex, { color: muted }]}>
         {slot.title}
       </Text>
-      <Text variant="bodySmall" style={{ color: muted }}>
+      <Text variant="bodySmall" style={[styles.lockedSteps, { color: muted }]}>
         Unlocks at {steps} steps
       </Text>
       <Icon source={open ? 'chevron-up' : 'chevron-down'} size={18} color={muted} />
@@ -465,6 +465,7 @@ const styles = StyleSheet.create({
   groupLabel: { textAlign: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP },
   lockedList: { gap: 8, marginTop: 8 },
+  lockedSteps: { flexShrink: 1, textAlign: 'right' },
   lockedRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 14, borderRadius: 14 },
   colours: { gap: 8, paddingHorizontal: 14, paddingTop: 6, paddingBottom: 14, borderRadius: 20 },
   coloursHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },

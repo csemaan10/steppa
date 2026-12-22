@@ -100,6 +100,7 @@ function fakeSkia() {
       __d: d,
       moveTo(x, y) { checkNum('moveTo', x, y); p.__d += `M${x} ${y}`; return p; },
       lineTo(x, y) { checkNum('lineTo', x, y); p.__d += `L${x} ${y}`; return p; },
+      quadTo(a, b, x, y) { checkNum('quadTo', a, b, x, y); p.__d += `Q${a} ${b} ${x} ${y}`; return p; },
       close() { p.__d += 'Z'; return p; },
       addArc(r, a, s) { checkNum('addArc', r.x, r.y, r.width, r.height, a, s); p.__d += 'arc'; return p; },
     };
@@ -156,6 +157,7 @@ function recordingCanvas(checkNum) {
     calls,
     get depth() { return depth; },
     save() { depth++; rec('save', []); },
+    saveLayer() { depth++; rec('save', []); },
     restore() { depth--; rec('restore', []); },
     translate(x, y) { rec('translate', [x, y]); },
     rotate(d, x, y) { rec('rotate', [d, x, y]); },

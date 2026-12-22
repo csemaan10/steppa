@@ -30,6 +30,8 @@ import {
   HORSE_X,
   YARN_BALL,
   ballRadius,
+  baseMotion,
+  isPowerMotion,
   sceneFrame,
   type Frame,
   type Motion,
@@ -46,6 +48,7 @@ import {
   type CostumeKit,
 } from '@/components/character/costumes/skia';
 import { COSTUME_SPECS, dressLook, showsFace } from '@/components/character/costumes/specs';
+import { drawPowerBack, drawPowerFront, powerKit, type PowerKit } from '@/components/character/powers';
 import { CATS, DOGS, isBird, isSmallPet, type CharacterLook, type Glasses, type Pet } from '@/lib/character';
 import type { CostumeKey } from '@/lib/costumes';
 
@@ -342,7 +345,9 @@ function glassesPaints(look: CharacterLook): Record<string, SkPaint> {
 }
 
 /** Everything that doesn't change per frame: which parts exist, their paints, fixed shapes. */
-function makeKit(look: CharacterLook, idle: Motion, medal?: number, costume?: CostumeKey | null): Kit {
+function makeKit(look: CharacterLook, motion: Motion, medal?: number, costume?: CostumeKey | null): Kit {
+  // A power move draws its hero idle's props, and its own effects on top.
+  const idle = baseMotion(motion);
   const suit = costume ? COSTUME_SPECS[costume] : null;
   const medalColors = medal === undefined ? null : MEDAL_COLORS[Math.min(Math.max(medal, 0), 2)]!;
   const { skin, topColor, pantsColor, hairColor } = look;
@@ -401,7 +406,7 @@ function makeKit(look: CharacterLook, idle: Motion, medal?: number, costume?: Co
     frontArms:
       idle === 'vbset' || idle === 'basket' || idle === 'yoga' || idle === 'boxing' ||
       idle === 'claws' || idle === 'spell' || idle === 'eyebeam' || idle === 'e-web' ||
-      idle === 'p-peace' || idle === 'p-salute' || idle === 'p-crossed',
+      idle === 'p-peace' || idle === 'p-salute' || idle === 'p-crossed' || idle === 'pw-thunder',
     ball: ballRadius(idle),
     horse: look.pets.includes('horse'),
     bird: (() => {
@@ -413,7 +418,8 @@ function makeKit(look: CharacterLook, idle: Motion, medal?: number, costume?: Co
     freckles: look.freckles,
     pattern: look.pattern,
     watch: look.watch,
-    costume: costume ? costumeKit(costume, idle, makePaint) : null,
+    costume: costume ? costumeKit(costume, motion, makePaint) : null,
+    power: isPowerMotion(motion) ? powerKit(motion.slice(3) as CostumeKey, makePaint) : null,
     face: costume ? showsFace(costume) : true,
     medal: medalColors
       ? {
@@ -619,6 +625,8 @@ type Kit = {
   medal: { strapL: SkPaint; strapR: SkPaint; rim: SkPaint; disc: SkPaint; shine: SkPaint } | null;
   /** The hero costume's shapes, or null in their own clothes. */
   costume: CostumeKit | null;
+  /** A power move's effects, or null. */
+  power: PowerKit | null;
   /** False under a full mask: no eyes, mouth, cheeks or brows. */
   face: boolean;
   paint: Record<string, SkPaint>;
@@ -958,6 +966,7 @@ function drawScene(canvas: SkCanvas, F: Frame, kit: Kit) {
   }
 
   oval(F.shadowX as number, 58.6, F.shadowRx as number, F.shadowRy as number, P.shadow!);
+  if (kit.power) drawPowerBack(canvas, F, kit.power, C);
   if (C) drawCostumeBack(canvas, F, C);
   if (kit.hoodie) canvas.drawCircle(F.hoodX as number, F.hoodY as number, 10.1, P.hood!);
   if (kit.longHair) fill('hairBack', P.hair!);
@@ -1285,7 +1294,9 @@ function drawScene(canvas: SkCanvas, F: Frame, kit: Kit) {
     if (kit.idle === 'shield') {
       canvas.save();
       canvas.translate(F.shieldX as number, F.shieldY as number);
-      canvas.scale(F.shieldScale as number, 1);
+      // The captain's own shield is bigger.
+      const big = kit.power?.key === 'captain' ? 1.45 : 1;
+      canvas.scale((F.shieldScale as number) * big, big);
       canvas.drawCircle(0, 0, 3.8, P.shieldRed!);
       canvas.drawCircle(0, 0, 2.9, P.shieldWhite!);
       canvas.drawCircle(0, 0, 2.05, P.shieldRed!);
@@ -1381,6 +1392,7 @@ function drawScene(canvas: SkCanvas, F: Frame, kit: Kit) {
     }
   }
   if (kit.idle === 'sleep') fill('zzz', P.zzz!, F.zzzO as number);
+  if (kit.power) drawPowerFront(canvas, F, kit.power);
 
   for (let i = 0; i < kit.smalls.length; i++) {
     const s = kit.smalls[i]!;

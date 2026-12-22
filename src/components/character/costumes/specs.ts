@@ -3,7 +3,8 @@
 //
 // A costume replaces the outfit by dressing the look in a plain regular-fit long-sleeved top and
 // trousers in the suit's colours (so no hood, skirt, baggy cut, sleeve, pattern or watch can show),
-// and hides hair, glasses, facial hair and freckles where its headgear covers them. Everything
+// and hides hair and glasses where its headgear covers them. The face always stays open (no full
+// masks), so the character is still recognisably the user's own. Everything
 // else is fixed shapes drawn in the rig's own frames (head, chest, hands, shins), so it moves with
 // every pose like the glasses and watches do.
 //
@@ -13,7 +14,7 @@
 //   half circle of radius 5.5 round (0, -2.3) over a box down to the hem at y = 7.8 (6.7 sitting).
 // - hand: origin at the fist (radius 1.95), +x straight on along the forearm.
 
-import type { Motion } from '@/components/character/rig';
+import { baseMotion, type Motion } from '@/components/character/rig';
 import type { CharacterLook } from '@/lib/character';
 import type { CostumeKey } from '@/lib/costumes';
 
@@ -35,7 +36,7 @@ export type Layer = {
   /** Hangs down the back (capes, wings, coat tails): drawn shorter when sitting cross-legged. */
   hangs?: boolean;
   /** Only while that hand is free (holding the move's own prop otherwise), or only while it isn't. */
-  when?: 'freeR' | 'busyR' | 'freeL';
+  when?: 'freeR' | 'busyR' | 'freeL' | 'busyL';
   /** Left out in these moves, which bring their own (the shield throw, the thunder hammer). */
   hideIn?: readonly Motion[];
 };
@@ -56,12 +57,12 @@ export type Slot = (typeof SLOTS)[number];
 
 export type CostumeSpec = {
   /**
-   * full: a helmet or mask over the whole head (no hair, face, glasses or facial hair).
+   * Every costume leaves the face open, so the character is still recognisably them.
    * shell: a helmet or cowl over the scalp with the face open (no hair; the face shows).
    * open: nothing over the scalp; their own hair stays.
    */
-  head: 'full' | 'shell' | 'open';
-  /** Whether their glasses stay on (never under a full mask). */
+  head: 'shell' | 'open';
+  /** Whether their glasses stay on (off where a visor or goggles cover the eyes). */
   glasses: boolean;
   suit: { torso: string; sleeves: string; gloves: string; legs: string; shoes: string; boots?: string };
   /** The colour of the fluttering cape in moves that have one, if the costume has a cape. */
@@ -120,14 +121,6 @@ function dome(rx: number, cy: number, top: number): string {
   return (
     `C${n(-rx)} ${n(cy - K * ry)} ${n(-K * rx)} ${n(top)} 0 ${n(top)}` +
     `C${n(K * rx)} ${n(top)} ${n(rx)} ${n(cy - K * ry)} ${n(rx)} ${n(cy)}`
-  );
-}
-
-/** A helmet or mask over the whole head, rounding in under the chin. */
-function fullShell(rx: number, top: number, jaw: number, chin: number): string {
-  return (
-    `M${n(-rx)} 1` + dome(rx, 1, top) +
-    `L${n(rx - 0.3)} ${n(jaw)}Q${n(rx - 1.6)} ${n(chin - 0.6)} 0 ${n(chin)}Q${n(-(rx - 1.6))} ${n(chin - 0.6)} ${n(-(rx - 0.3))} ${n(jaw)}Z`
   );
 }
 
@@ -202,12 +195,67 @@ const fan = (deg: number): Layer[] => [
   { d: poly(turned(CARD_IN, deg, 0.6, 0)), color: '#F48FB1', stroke: 0.18, alpha: 0.7, when: 'freeL' },
 ];
 
+// The iron mask, off and carried: a steel face plate (up is -y, centred on 0, 0) with eye slits, a
+// mouth grille and rivets, placed by `at` in a hand's frame (or on the belt).
+const IRON_MASK = 'M0 -4.4Q3.2 -4.4 3.3 -1.7L3 1.8Q2.5 3.8 0 4.4Q-2.5 3.8 -3 1.8L-3.3 -1.7Q-3.2 -4.4 0 -4.4Z';
+function ironMask(at: [number, number, number], when: 'freeL' | 'busyL'): Layer[] {
+  return [
+    { d: IRON_MASK, color: '#9AA7B0' },
+    { d: 'M-2.4 -2.3Q-1.9 -3.8 0 -3.95', color: '#DDE4E8', stroke: 0.5, alpha: 0.8 },
+    { d: sym((s) => poly([[s * 0.55, -1.15], [s * 2.45, -1.5], [s * 2.35, -0.55], [s * 0.6, -0.4]])), color: '#1E272C' },
+    { d: 'M0 -3.85V-0.7', color: '#7B8A94', stroke: 0.4 },
+    { d: rrect(-1.4, 1.2, 1.4, 3.25, 0.4), color: '#37474F' },
+    { d: 'M-0.7 1.4V3.05M0 1.4V3.05M0.7 1.4V3.05', color: '#9AA7B0', stroke: 0.28, butt: true },
+    { d: sym((s) => circ(s * 2.45, -2.5, 0.3) + circ(s * 2.2, 1.6, 0.3)), color: '#455A64' },
+    { d: IRON_MASK, color: '#455A64', stroke: 0.35 },
+  ].map((l) => ({ ...l, at, when }));
+}
+
+// The web mask, off and carried like the iron mask: red, with web lines and big white eye lenses.
+const WEB_MASK = 'M0 -4.6C2.7 -4.6 3.5 -2.6 3.4 -0.4C3.3 2.2 2 4.4 0 4.6C-2 4.4 -3.3 2.2 -3.4 -0.4C-3.5 -2.6 -2.7 -4.6 0 -4.6Z';
+const WEB_LENS = sym((s) => `M${n(s * 0.45)} 0.2C${n(s * 0.55)} -1.8 ${n(s * 1.9)} -2.6 ${n(s * 3)} -2.2C${n(s * 3.15)} -0.5 ${n(s * 2.2)} 0.9 ${n(s * 0.45)} 0.2Z`);
+/** Web lines round (cx, cy): `spokes` straight out to `len` (or to `edge`'s distance), and rings sagging between them. */
+function webLines(cx: number, cy: number, spokes: number, rings: number[], edge: (a: number) => number, turn = 0): string {
+  const at = (a: number, r: number) => `${n(cx + r * Math.cos(a))} ${n(cy + r * Math.sin(a))}`;
+  let d = '';
+  for (let i = 0; i < spokes; i++) {
+    const a = turn + (i / spokes) * Math.PI * 2;
+    d += `M${n(cx)} ${n(cy)}L${at(a, edge(a))}`;
+  }
+  for (const r of rings) {
+    for (let i = 0; i < spokes; i++) {
+      const a0 = turn + (i / spokes) * Math.PI * 2;
+      const a1 = turn + ((i + 1) / spokes) * Math.PI * 2;
+      const r0 = Math.min(r, edge(a0) - 0.15);
+      const r1 = Math.min(r, edge(a1) - 0.15);
+      d += `M${at(a0, r0)}Q${at((a0 + a1) / 2, ((r0 + r1) / 2) * 0.86)} ${at(a1, r1)}`;
+    }
+  }
+  return d;
+}
+/** The mask's edge, as an ellipse round its web centre, for the spokes' lengths. */
+const maskEdge = (a: number) => 0.97 / Math.hypot(Math.cos(a) / 3.3, Math.sin(a) / (Math.sin(a) < 0 ? 4.7 : 4.2));
+function webMask(at: [number, number, number], when: 'freeL' | 'busyL'): Layer[] {
+  return [
+    { d: WEB_MASK, color: '#D32F2F' },
+    { d: webLines(0, 0.1, 10, [1.5, 2.9], maskEdge, -Math.PI / 2), color: '#3A0A0A', stroke: 0.16, alpha: 0.75 },
+    { d: 'M-2.5 -2.6Q-1.8 -4 0 -4.1', color: '#FF8A80', stroke: 0.45, alpha: 0.7 },
+    { d: WEB_LENS, color: '#F7F9FA' },
+    { d: WEB_LENS, color: '#111111', stroke: 0.5 },
+    { d: WEB_MASK, color: '#7F1212', stroke: 0.35 },
+  ].map((l) => ({ ...l, at, when }));
+}
+
 // ---------- The costumes ----------
 
 const captainHelmet = openShell(9.4, -9.3, 5.6, 6.6, -2.8);
 const cardsCowl = openShell(9.5, -9.6, 6, 6.9, -3.6);
 const hornsHelmet = openShell(9.4, -9.4, 6, 6.6, -3);
 const magnetHelmet = openShell(9.6, -9.9, 7, 6.4, -2.6, 1.2);
+// Face-open versions of the three that used to be full masks, so the character is still them.
+const armourHelmet = openShell(9.3, -9.4, 6.2, 6.6, -3);
+const ironHood = openShell(9.8, -10.8, 7.4, 6.7, -3.1);
+const pantherCowl = openShell(9.1, -9.2, 6, 6.5, -2.9, 1.1);
 
 // The pointed cowl: fins sweeping up from the sides, a window dipping to a point between the eyes.
 const CLAWS_COWL =
@@ -217,8 +265,9 @@ const CLAWS_RIM = 'M7 5.6L6.7 -0.6Q6.6 -2.6 4.8 -2.8L1.4 -2.7L0 -1.5L-1.4 -2.7L-
 
 export const COSTUME_SPECS: Record<CostumeKey, CostumeSpec> = {
   armour: {
-    head: 'full',
-    glasses: false,
+    head: 'shell',
+    glasses: true,
+    window: armourHelmet.window,
     suit: { torso: '#B71C1C', sleeves: '#B71C1C', gloves: '#E8AE2E', legs: '#B71C1C', shoes: '#7F0000', boots: '#E8AE2E' },
     layers: {
       body: [
@@ -235,13 +284,13 @@ export const COSTUME_SPECS: Record<CostumeKey, CostumeSpec> = {
       ],
       cuff: [cuff('#E8AE2E', -3.8), { d: 'M-2.4 -2.15V2.15', color: '#A87A12', stroke: 0.4, butt: true }],
       head: [
-        { d: fullShell(9.3, -9.4, 5, 10), color: '#B71C1C' },
+        // The faceplate is up: a red helmet with gold cheek plates framing their face.
+        { d: armourHelmet.shell, color: '#B71C1C' },
         shine('#E57373'),
-        { d: 'M-6.4 -3.6Q0 -4.9 6.4 -3.6L6.9 2.4Q6.2 7.6 0 8.8Q-6.2 7.6 -6.9 2.4Z', color: '#E8AE2E' },
-        { d: 'M-6.4 -3.6Q0 -4.9 6.4 -3.6L6.9 2.4Q6.2 7.6 0 8.8Q-6.2 7.6 -6.9 2.4Z', color: '#A87A12', stroke: 0.45 },
-        { d: 'M-5.6 -0.3Q0 0.5 5.6 -0.3L5.3 1.1Q0 1.9 -5.3 1.1Z', color: '#7FF6FF', stroke: 1.5, alpha: 0.35 },
-        { d: 'M-5.6 -0.3Q0 0.5 5.6 -0.3L5.3 1.1Q0 1.9 -5.3 1.1Z', color: '#E0FDFF' },
-        { d: 'M-2.4 5.4H2.4M-6.9 2.4L-4.4 3.6M6.9 2.4L4.4 3.6', color: '#A87A12', stroke: 0.5 },
+        { d: sym((s) => `M${s * 9.3} 6.2L${s * 9.3} 0.4Q${s * 9.2} -3.6 ${s * 6.8} -4.8L${s * 5.6} -3.2Q${s * 6.6} -2.4 ${s * 6.6} 0.4L${s * 6.6} 6.2Q${s * 8} 7.1 ${s * 9.3} 6.2Z`), color: '#E8AE2E' },
+        { d: 'M-3.4 -3.2L3.4 -3.2L2.6 -6.6Q0 -7.4 -2.6 -6.6Z', color: '#E8AE2E' },
+        { d: armourHelmet.rim, color: '#A87A12', stroke: 0.45 },
+        { d: 'M-3.4 -3.2L3.4 -3.2L2.6 -6.6Q0 -7.4 -2.6 -6.6Z', color: '#A87A12', stroke: 0.4 },
       ],
     },
   },
@@ -349,15 +398,17 @@ export const COSTUME_SPECS: Record<CostumeKey, CostumeSpec> = {
       head: [
         { d: sym((s) => rrect(s > 0 ? 7 : -9.1, -1.7, s > 0 ? 9.1 : -7, 2.9, 0.6)), color: '#F2B632' },
         { d: 'M-7.6 -1.1Q0 -1.9 7.6 -1.1L7.4 2.2Q0 3 -7.4 2.2Z', color: '#FF5252', stroke: 1.4, alpha: 0.35 },
-        { d: 'M-7.6 -1.1Q0 -1.9 7.6 -1.1L7.4 2.2Q0 3 -7.4 2.2Z', color: '#E53935' },
+        // Ruby quartz, see-through: their eyes show behind it.
+        { d: 'M-7.6 -1.1Q0 -1.9 7.6 -1.1L7.4 2.2Q0 3 -7.4 2.2Z', color: '#E53935', alpha: 0.5 },
         { d: 'M-7.6 -1.1Q0 -1.9 7.6 -1.1L7.4 2.2Q0 3 -7.4 2.2Z', color: '#B8860B', stroke: 0.45 },
         { d: 'M-5.6 -0.2Q0 -0.9 5.6 -0.2', color: '#FFFFFF', stroke: 0.4, alpha: 0.6 },
       ],
     },
   },
   ironmask: {
-    head: 'full',
-    glasses: false,
+    head: 'shell',
+    glasses: true,
+    window: ironHood.window,
     suit: { torso: '#8D9DA6', sleeves: '#8D9DA6', gloves: '#5F7280', legs: '#566A76', shoes: '#37474F', boots: '#7B8D98' },
     cape: '#2E7D32',
     layers: {
@@ -371,20 +422,18 @@ export const COSTUME_SPECS: Record<CostumeKey, CostumeSpec> = {
         belt('#4E342E'),
         { d: sym((s) => circ(s * 3.2, -3.4, 0.85)), color: '#C9A227' },
       ],
+      // The iron mask, taken off: carried in the left hand, or hooked on the belt while it's busy.
+      hip: ironMask([-4.6, 8, 8], 'busyL'),
       cuff: [cuff('#5F7280')],
+      handL: ironMask([2.2, 3.7, -90], 'freeL'),
       head: [
-        {
-          d: 'M-9.7 3Q-10.6 -8.2 0 -11.4Q10.6 -8.2 9.7 3L8.8 9.4Q0 11.6 -8.8 9.4Z',
-          color: '#2E7D32',
-        },
+        // The green hood over a steel frame round the face: their face shows inside the iron.
+        { d: ironHood.shell, color: '#2E7D32' },
         { d: 'M-7.8 -4.4Q-5.4 -9 0 -10.2', color: '#4CAF50', stroke: 0.8, alpha: 0.5 },
-        { d: 'M-6.8 -4.6Q0 -6.4 6.8 -4.6L7.1 2Q6.5 8.1 0 9.5Q-6.5 8.1 -7.1 2Z', color: '#AEBBC3' },
-        { d: 'M1.6 -5.4Q6.8 -4.6 6.8 -4.6L7.1 2Q6.5 8.1 1.6 9.3Z', color: '#000000', alpha: 0.12 },
-        { d: 'M0 -5.4V3.2', color: '#E3E9ED', stroke: 0.5, alpha: 0.8 },
-        { d: sym((s) => poly([[s * 1.3, 0], [s * 5.3, -0.5], [s * 5.1, 1], [s * 1.3, 1.2]])), color: '#1B1B1B' },
-        { d: 'M-2 4.8V6.8M-1 4.9V7M0 5V7.1M1 4.9V7M2 4.8V6.8', color: '#455A64', stroke: 0.35 },
-        { d: sym((s) => circ(s * 5.6, 4.6, 0.35) + circ(s * 5.3, -3.4, 0.35)), color: '#607D8B' },
-        { d: 'M-6.8 -4.6Q0 -6.4 6.8 -4.6L7.1 2Q6.5 8.1 0 9.5Q-6.5 8.1 -7.1 2Z', color: '#607D8B', stroke: 0.4 },
+        { d: ironHood.rim, color: '#AEBBC3', stroke: 1.5 },
+        { d: ironHood.rim, color: '#607D8B', stroke: 0.35 },
+        { d: 'M-4.6 -3.4H4.6', color: '#AEBBC3', stroke: 1.2 },
+        { d: sym((s) => circ(s * 6.7, 4.4, 0.35) + circ(s * 6.7, 0.6, 0.35) + circ(s * 4, -3.4, 0.35)), color: '#455A64' },
       ],
     },
   },
@@ -423,8 +472,9 @@ export const COSTUME_SPECS: Record<CostumeKey, CostumeSpec> = {
     },
   },
   panther: {
-    head: 'full',
-    glasses: false,
+    head: 'shell',
+    glasses: true,
+    window: pantherCowl.window,
     suit: { torso: '#17171C', sleeves: '#17171C', gloves: '#101014', legs: '#17171C', shoes: '#0B0B0E', boots: '#1D1D24' },
     layers: {
       body: [
@@ -434,10 +484,11 @@ export const COSTUME_SPECS: Record<CostumeKey, CostumeSpec> = {
       cuff: [{ d: 'M-3 -2V2M-1.9 -2V2', color: '#C5CAD3', stroke: 0.3, alpha: 0.9, butt: true }],
       head: [
         { d: sym((s) => poly([[s * 7.4, -5], [s * 7.2, -11], [s * 3.6, -8.4]])), color: '#17171C' },
-        { d: fullShell(9.1, -9.2, 5, 9.8), color: '#17171C' },
+        // A cat-eared cowl dipping to a point between the eyes, the face open below.
+        { d: pantherCowl.shell, color: '#17171C' },
         shine('#4A4A58', 0.9),
-        { d: sym((s) => `M${s * 5.6} -0.9L${s * 1.3} 0.3L${s * 1.7} 1.6Q${s * 4.4} 1.7 ${s * 5.6} -0.9Z`), color: '#E8EEF5' },
-        { d: 'M-6.2 -2.6Q0 -4.6 6.2 -2.6M0 -4.1V-9.1M-4.8 4.2Q0 8.6 4.8 4.2', color: '#C5CAD3', stroke: 0.3, alpha: 0.9 },
+        { d: pantherCowl.rim, color: '#C5CAD3', stroke: 0.35, alpha: 0.9 },
+        { d: 'M0 -4.3V-9.1M-7.6 -1.6L-9 -0.4M7.6 -1.6L9 -0.4', color: '#C5CAD3', stroke: 0.3, alpha: 0.9 },
       ],
     },
   },
@@ -470,9 +521,10 @@ export const COSTUME_SPECS: Record<CostumeKey, CostumeSpec> = {
       ],
       cuff: [cuff('#F2F2F2')],
       head: [
-        { d: rrect(-8.9, -0.4, 8.9, 1.6, 0.5), color: '#2B2B2B' },
-        { d: sym((s) => circ(s * 3.1, 0.6, 2.45)), color: '#9EA7B0' },
-        { d: sym((s) => circ(s * 3.1, 0.6, 1.8)), color: '#E53935', alpha: 0.92 },
+        // The strap stops at the rims, so it never shows through the tinted lenses.
+        { d: rrect(-8.9, -0.4, -5, 1.6, 0.5) + rect(-1.2, -0.1, 1.2, 1.1) + rrect(5, -0.4, 8.9, 1.6, 0.5), color: '#2B2B2B' },
+        { d: sym((s) => circ(s * 3.1, 0.6, 2.1)), color: '#E53935', alpha: 0.4 },
+        { d: sym((s) => circ(s * 3.1, 0.6, 2.1)), color: '#9EA7B0', stroke: 0.7 },
         { d: 'M-0.8 0.3Q0 -0.2 0.8 0.3', color: '#9EA7B0', stroke: 0.7 },
         { d: sym((s) => `M${s * 3.1 - 1.2} 0.1Q${s * 3.1 - 0.6} -0.8 ${s * 3.1 + 0.3} -0.9`), color: '#FFFFFF', stroke: 0.4, alpha: 0.7 },
       ],
@@ -575,6 +627,51 @@ export const COSTUME_SPECS: Record<CostumeKey, CostumeSpec> = {
       ],
     },
   },
+  web: {
+    head: 'open',
+    glasses: true,
+    suit: { torso: '#D32F2F', sleeves: '#D32F2F', gloves: '#D32F2F', legs: '#1F4FA8', shoes: '#8E1B1B', boots: '#D32F2F' },
+    layers: {
+      body: [
+        // Web lines over the red, out from the middle of the chest; blue down the sides.
+        { d: webLines(0, -2.2, 12, [2.4, 4.8, 7.2, 9.6, 12], () => 14), color: '#2A0707', stroke: 0.2, alpha: 0.6 },
+        { d: sym((s) => `M${s * 6} -4.8L${s * 5} -4.8Q${s * 2.5} 0.6 ${s * 2.3} 8.2L${s * 6} 8.2Z`), color: '#1F4FA8' },
+        { d: sym((s) => `M${s * 5} -4.8Q${s * 2.5} 0.6 ${s * 2.3} 8.2`), color: '#2A0707', stroke: 0.3, alpha: 0.6 },
+        TORSO_SHADE,
+        // A round little spider of our own: body, head and three short legs a side.
+        { d: circ(0, -1.3, 1.1) + circ(0, -2.95, 0.72), color: '#141414' },
+        {
+          d: sym((s) => `M${s * 0.5} -2.5Q${s * 1.7} -3.5 ${s * 2.1} -4.5M${s * 0.9} -1.7Q${s * 2.2} -2 ${s * 2.8} -2.8M${s * 0.8} -0.8Q${s * 1.9} -0.1 ${s * 2.2} 0.9`),
+          color: '#141414',
+          stroke: 0.42,
+        },
+      ],
+      // The mask, taken off: carried in the left hand, or hooked on the belt while it's busy.
+      hip: webMask([-4.6, 8, 8], 'busyL'),
+      cuff: [cuff('#D32F2F', -3.8), { d: 'M-3.8 -1.2L-0.9 0L-3.8 1.2M-2.4 -2.15V2.15', color: '#2A0707', stroke: 0.2, alpha: 0.7 }],
+      handL: webMask([2.2, 3.7, -90], 'freeL'),
+    },
+  },
+  four: {
+    head: 'open',
+    glasses: true,
+    suit: { torso: '#1F63C9', sleeves: '#1F63C9', gloves: '#1B1E24', legs: '#1F63C9', shoes: '#121418', boots: '#1B1E24' },
+    layers: {
+      body: [
+        TORSO_SHADE,
+        // A black collar with white piping, a white disc with our own "4" on it, a black belt.
+        { d: 'M-6 -8.4Q0 -5 6 -8.4L6 -5.8Q0 -2.6 -6 -5.8Z', color: '#1B1E24' },
+        { d: 'M-6 -5.8Q0 -2.6 6 -5.8', color: '#FFFFFF', stroke: 0.4 },
+        { d: 'M-4.6 -3.6V5.2M4.6 -3.6V5.2', color: '#FFFFFF', stroke: 0.3, alpha: 0.8 },
+        { d: circ(0, -0.9, 2.3), color: '#FFFFFF' },
+        { d: circ(0, -0.9, 2.3), color: '#1B1E24', stroke: 0.4 },
+        { d: 'M0.45 -2.5L-1.05 -0.4H1.25M0.45 -2.5V0.75', color: '#1B1E24', stroke: 0.6 },
+        belt('#1B1E24'),
+        { d: 'M-5.6 5.4H5.6M-5.6 6.4H5.6', color: '#FFFFFF', stroke: 0.25, alpha: 0.85 },
+      ],
+      cuff: [cuff('#1B1E24', -3.8)],
+    },
+  },
 };
 
 // ---------- Rules ----------
@@ -595,38 +692,38 @@ const BUSY_LEFT: readonly Motion[] = [
 
 /** Whether a hand is free to hold a costume's own prop in this move. */
 export function handFree(motion: Motion, side: 'L' | 'R'): boolean {
-  return !(side === 'R' ? BUSY_RIGHT : BUSY_LEFT).includes(motion);
+  // A power move built on a hero idle holds what that idle holds.
+  return !(side === 'R' ? BUSY_RIGHT : BUSY_LEFT).includes(baseMotion(motion));
 }
 
 /** Whether a layer is drawn in this move. */
 export function layerShown(layer: Layer, motion: Motion): boolean {
-  if (layer.hideIn && layer.hideIn.includes(motion)) return false;
+  if (layer.hideIn && (layer.hideIn.includes(motion) || layer.hideIn.includes(baseMotion(motion)))) return false;
   if (layer.when === 'freeR') return handFree(motion, 'R');
   if (layer.when === 'busyR') return !handFree(motion, 'R');
   if (layer.when === 'freeL') return handFree(motion, 'L');
+  if (layer.when === 'busyL') return !handFree(motion, 'L');
   return true;
 }
 
-/** Whether the costume keeps the face (eyes, mouth, cheeks, brows) showing. */
+/** Whether the costume keeps the face (eyes, mouth, cheeks, brows) showing: every one does. */
 export function showsFace(key: CostumeKey): boolean {
-  return COSTUME_SPECS[key].head !== 'full';
+  return key in COSTUME_SPECS;
 }
 
 /**
  * The look as the renderer draws it in a costume: the outfit swapped for the suit (a regular-fit
  * long-sleeved top and trousers in its colours, no pattern or watch), and hair, glasses, facial
- * hair and freckles taken off where the headgear covers them.
+ * hair, and glasses taken off where the headgear covers them. The face (skin, eyes, mouth, facial
+ * hair, freckles) always stays.
  */
 export function dressLook(look: CharacterLook, key: CostumeKey): CharacterLook {
   const spec = COSTUME_SPECS[key];
-  const full = spec.head === 'full';
   return {
     ...look,
     hair: spec.head === 'open' ? look.hair : 'bald',
-    glasses: spec.glasses && !full ? look.glasses : 'none',
-    glassesColor: spec.glasses && !full ? look.glassesColor : null,
-    facialHair: full ? 'none' : look.facialHair,
-    freckles: full ? false : look.freckles,
+    glasses: spec.glasses ? look.glasses : 'none',
+    glassesColor: spec.glasses ? look.glassesColor : null,
     top: 'longsleeve',
     topFit: 'regular',
     topColor: spec.suit.torso,

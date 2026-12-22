@@ -172,6 +172,8 @@ export function ItemTile({
         <Text
           variant="labelMedium"
           numberOfLines={2}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
           style={[
             styles.tileLabel,
             { color: worn ? theme.colors.onPrimaryContainer : theme.colors.onSurface },
@@ -183,7 +185,9 @@ export function ItemTile({
           lock.note ? (
             <Text
               variant="labelSmall"
-              numberOfLines={1}
+              numberOfLines={2}
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
               style={[styles.note, { color: theme.colors.onSurfaceVariant }]}>
               {lock.note}
             </Text>
@@ -228,7 +232,7 @@ const styles = StyleSheet.create({
   swatch: { borderWidth: 3, borderColor: '#FFFFFF', boxShadow: '0 1px 4px rgba(0, 0, 0, 0.25)' },
   tileLabel: { textAlign: 'center' },
   dim: { opacity: 0.4 },
-  note: { maxWidth: '100%' },
+  note: { maxWidth: '100%', textAlign: 'center' },
   noteRow: { flexDirection: 'row', alignItems: 'center', gap: 3, maxWidth: '100%' },
   // One badge in the bottom-right corner, like the passport's stamps: worn, or why it's locked.
   badge: {

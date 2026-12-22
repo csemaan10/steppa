@@ -7,8 +7,13 @@ const IDLES = [
   'walk', 'archery', 'guitar', 'jumprope', 'yoga', 'run', 'skate', 'boxing', 'tennis', 'meditate', 'webswing', 'cardthrow',
   'hero', 'construct', 'flight', 'shield', 'thunder', 'speedster', 'weights', 'claws', 'eyebeam', 'spell',
 ];
+/** Each hero costume's power move. */
+const POWERS = [
+  'pw-armour', 'pw-captain', 'pw-thunder', 'pw-claws', 'pw-visor', 'pw-ironmask',
+  'pw-cards', 'pw-panther', 'pw-wings', 'pw-horns', 'pw-magnet', 'pw-weather', 'pw-web', 'pw-four',
+];
 /** Every move the rig can play. */
-const MOTIONS = [...IDLES, 'cheer', 'sad', ...ENTRANCE_POSES, ...POSTCARD_POSES];
+const MOTIONS = [...IDLES, 'cheer', 'sad', ...ENTRANCE_POSES, ...POSTCARD_POSES, ...POWERS];
 
 /**
  * Sentinel colours for the look's own outfit, hair, skin and so on: no costume draw may use the
@@ -69,4 +74,4 @@ function looksFor(character) {
   return { busy: base, faces };
 }
 
-module.exports = { MOTIONS, ENTRANCE_POSES, POSTCARD_POSES, IDLES, SENTINEL, looksFor };
+module.exports = { MOTIONS, ENTRANCE_POSES, POSTCARD_POSES, IDLES, POWERS, SENTINEL, looksFor };
