@@ -15,7 +15,7 @@ import {
 } from '@/lib/api';
 import type { CharacterLook } from '@/lib/character';
 import { addDays, toDayKey } from '@/lib/dates';
-import { GROUP_ROUTES, getRoute, kmFromSteps, ROUTES, type Route } from '@/lib/journeys';
+import { getRoute, kmFromSteps, type Route } from '@/lib/journeys';
 import { supabase } from '@/lib/supabase';
 import { learnedTricks, levelOf } from '@/lib/world';
 
@@ -42,8 +42,6 @@ export type Wrapped = {
   days: WrappedDay[];
   total: number;
   km: number;
-  /** A journey route to measure the distance by: the longest one it covers, else the shortest. */
-  compare: { route: Route; whole: boolean };
   daysWalked: number;
   best: WrappedDay | null;
   /** Average steps on each weekday walked, Monday first. */
@@ -55,6 +53,8 @@ export type Wrapped = {
   /** The day the goal was beaten by the most, and by how much. */
   bestMargin: { day: string; over: number } | null;
   rival: Rival | null;
+  /** Gold, silver and bronze won across their groups this year; null with none (or before migration 032). */
+  medals: { gold: number; silver: number; bronze: number } | null;
   pet: PetYear | null;
   journeys: JourneyYear[];
 };
@@ -104,9 +104,10 @@ export async function loadWrapped(userId: string, year: number): Promise<Wrapped
   const from = joined > yearStart ? joined : yearStart;
   const to = today < yearEnd ? today : yearEnd;
 
-  const [steps, rival, pet, journeys] = await Promise.all([
+  const [steps, rival, medals, pet, journeys] = await Promise.all([
     supabase.from('daily_steps').select('day, steps').eq('user_id', userId).gte('day', from).lte('day', to),
     loadRival(year),
+    loadMedals(userId, year),
     loadPet(userId, year, from),
     loadJourneys(userId, year),
   ]);
@@ -147,7 +148,6 @@ export async function loadWrapped(userId: string, year: number): Promise<Wrapped
     days,
     total,
     km,
-    compare: compareRoute(km),
     daysWalked: walked.length,
     best,
     weekdays,
@@ -156,16 +156,18 @@ export async function loadWrapped(userId: string, year: number): Promise<Wrapped
     goalDays: hits.length,
     bestMargin: top ? { day: top.day, over: top.steps - goal } : null,
     rival,
+    medals,
     pet,
     journeys,
   };
 }
 
-/** The longest route the distance covers end to end, or the shortest one if it covers none. */
-function compareRoute(km: number): { route: Route; whole: boolean } {
-  const routes = [...ROUTES, ...GROUP_ROUTES].sort((a, b) => a.totalKm - b.totalKm);
-  const covered = routes.filter((r) => r.totalKm <= km);
-  return covered.length ? { route: covered[covered.length - 1]!, whole: true } : { route: routes[0]!, whole: false };
+/** This year's medals across their groups, from migration 032; null with none or before it. */
+async function loadMedals(userId: string, year: number): Promise<Wrapped['medals']> {
+  const { data, error } = await supabase.rpc('profile_medals', { uid: userId });
+  const row = (data as { year: number; gold: number; silver: number; bronze: number }[] | null)?.find((m) => m.year === year);
+  if (error || !row || !(row.gold + row.silver + row.bronze)) return null;
+  return { gold: row.gold, silver: row.silver, bronze: row.bronze };
 }
 
 /** The rival, from migration 033; null before it, or with nobody placed next to you. */

@@ -2,12 +2,14 @@ import { useEffect, useMemo, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
 
+import { MedalIcon } from '@/components/award-icons';
 import { CharacterCanvas } from '@/components/character/character-canvas';
 import { ProgressRing } from '@/components/progress-ring';
 import { Confetti } from '@/components/recap/celebration';
 import { RouteMap } from '@/components/route-map';
 import { BEAT, Reveal, useSeen } from '@/components/wrapped/reveal';
 import { useWrappedCostume, useWrappedTheme, WText } from '@/components/wrapped/themes/parts';
+import { EARTH_KM, WorldGlobe } from '@/components/wrapped/world-globe';
 import { StageBadge } from '@/components/world-parts';
 import { WorldScene } from '@/components/world-scene';
 import { useCountUp } from '@/hooks/use-count-up';
@@ -52,13 +54,12 @@ export function useMyLook(w: Wrapped): { look: CharacterLook; seed: number } {
 
 /** Every step of the year, counting up, then how far that is along one of the journey routes. */
 export function TotalPage({ w, play, width }: PageProps) {
-  const { Frame } = useWrappedTheme();
   const costume = useWrappedCostume();
-  const seen = useSeen(play);
   const { look, seed } = useMyLook(w);
   const steps = useCountUp(play ? w.total : 0, 1400, BEAT * 2);
-  const { route, whole } = w.compare;
-  const share = Math.max(1, Math.round((w.km / route.totalKm) * 100));
+  const laps = w.km / EARTH_KM;
+  const pct = laps * 100;
+  const shown = pct < 10 ? pct.toFixed(1) : String(Math.round(pct));
   return (
     <Page>
       <Reveal play={play} style={styles.center}>
@@ -73,89 +74,13 @@ export function TotalPage({ w, play, width }: PageProps) {
       </Reveal>
       <Reveal play={play} delay={BEAT * 5}>
         <WText kind="body" style={styles.centerText}>
-          That&apos;s {formatKm(w.km)} km,{' '}
-          {whole ? `farther than the whole ${route.name}.` : `${share}% of the way along the ${route.name}.`}
+          {laps >= 1
+            ? `That's ${formatKm(w.km)} km. You walked all the way around the world${laps >= 2 ? `, ${Math.floor(laps)} times` : ''}!`
+            : `That's ${formatKm(w.km)} km, ${shown}% of the way around the world.`}
         </WText>
       </Reveal>
-      <Reveal play={play} delay={BEAT * 6}>
-        {/* Mounted when first shown, so its trail draws in then. */}
-        {seen ? (
-          <Frame>
-            <RouteMap
-              route={route}
-              km={whole ? route.totalKm : w.km}
-              height={170}
-              delay={BEAT * 7}
-              traveller={{ name: w.profile.display_name, color: w.profile.avatar_color, icon: w.profile.avatar_icon }}
-            />
-          </Frame>
-        ) : (
-          <View style={{ height: 170, width: width - 48 }} />
-        )}
-      </Reveal>
-    </Page>
-  );
-}
-
-// ---------- 2. The days you showed up ----------
-
-/** Every day since joining as a dot, a column a week, darker the more was walked. */
-export function DaysPage({ w, play, width }: PageProps) {
-  const theme = useAppTheme();
-  const walked = useCountUp(play ? w.daysWalked : 0, 1000, BEAT);
-  // Columns of weeks, Monday at the top; the first and last weeks have gaps outside the year.
-  const weeks = useMemo(() => {
-    const cols: (number | null)[][] = [];
-    const offset = (dateOf(w.from).getDay() + 6) % 7;
-    const cells: (number | null)[] = [...Array<null>(offset).fill(null), ...w.days.map((d) => d.steps)];
-    for (let i = 0; i < cells.length; i += 7) cols.push(cells.slice(i, i + 7));
-    const last = cols[cols.length - 1]!;
-    while (last.length < 7) last.push(null);
-    return cols;
-  }, [w.from, w.days]);
-  const cell = Math.max(5, Math.min(20, Math.floor((width - 48) / weeks.length)));
-  const dot = cell - (cell > 10 ? 4 : 2);
-
-  return (
-    <Page>
-      <Reveal play={play} style={styles.center}>
-        <WText kind="title" style={styles.centerText}>
-          You showed up
-        </WText>
-      </Reveal>
-      <Reveal play={play} delay={BEAT} style={styles.center}>
-        <WText kind="number">{walked}</WText>
-        <WText kind="muted" style={styles.centerText}>
-          of {w.days.length} days{w.joinedThisYear ? ' since you joined' : ''}
-        </WText>
-      </Reveal>
-      <View style={[styles.grid, { gap: 0 }]} accessible accessibilityLabel={`${w.daysWalked} days walked out of ${w.days.length}`}>
-        {weeks.map((week, i) => (
-          // Left to right, a week at a time; the stagger is capped so the year lands in about a second.
-          <Reveal key={i} play={play} delay={BEAT * 3 + Math.min(i, 30) * 25} rise={8}>
-            {week.map((steps, d) => (
-              <View key={d} style={{ width: cell, height: cell, alignItems: 'center', justifyContent: 'center' }}>
-                {steps === null ? null : (
-                  <View
-                    style={{
-                      width: dot,
-                      height: dot,
-                      borderRadius: dot / 2,
-                      ...(steps > 0
-                        ? { backgroundColor: withAlpha(theme.colors.primary, 0.3 + 0.7 * Math.min(1, steps / w.goal)) }
-                        : { borderWidth: 1, borderColor: theme.colors.outlineVariant }),
-                    }}
-                  />
-                )}
-              </View>
-            ))}
-          </Reveal>
-        ))}
-      </View>
-      <Reveal play={play} delay={BEAT * 8}>
-        <WText kind="muted" style={styles.centerText}>
-          One dot a day, Mondays on top. Darker means closer to your goal.
-        </WText>
+      <Reveal play={play} delay={BEAT * 6} style={styles.center}>
+        <WorldGlobe km={w.km} size={Math.min(200, width - 96)} play={play} delay={BEAT * 7} />
       </Reveal>
     </Page>
   );
@@ -434,6 +359,60 @@ export function RivalPage({ w, play }: PageProps) {
   );
 }
 
+// ---------- Your medals ----------
+
+const MEDAL_KINDS = [
+  { key: 'gold', label: 'gold' },
+  { key: 'silver', label: 'silver' },
+  { key: 'bronze', label: 'bronze' },
+] as const;
+
+/** Gold, silver and bronze from their groups' boards, each count rolling up in turn. */
+export function MedalsPage({ w, play }: PageProps) {
+  const costume = useWrappedCostume();
+  const { look, seed } = useMyLook(w);
+  const m = w.medals!;
+  const total = m.gold + m.silver + m.bronze;
+  return (
+    <Page>
+      <Reveal play={play} style={styles.center}>
+        <CharacterCanvas look={look} seed={seed} width={150} motion="cheer" animate={play} costume={costume} />
+        <WText kind="title" style={styles.centerText}>
+          Your medals
+        </WText>
+        <WText kind="muted" style={styles.centerText}>
+          from your groups this year
+        </WText>
+      </Reveal>
+      <View style={styles.medals}>
+        {MEDAL_KINDS.map((k, place) => (
+          <Reveal key={k.key} play={play} delay={BEAT * (2 + place)} style={[styles.center, styles.medal]}>
+            <MedalCount count={m[k.key]} play={play} delay={BEAT * (2 + place)} place={place} label={k.label} />
+          </Reveal>
+        ))}
+      </View>
+      <Reveal play={play} delay={BEAT * 6}>
+        <WText kind="body" style={styles.centerText}>
+          {m.gold
+            ? `${total} in all, and you came first ${m.gold === 1 ? 'once' : `${m.gold} times`}.`
+            : `${total} in all. Gold next year?`}
+        </WText>
+      </Reveal>
+    </Page>
+  );
+}
+
+function MedalCount({ count, play, delay, place, label }: { count: number; play: boolean; delay: number; place: number; label: string }) {
+  const shown = useCountUp(play ? count : 0, 900, delay);
+  return (
+    <View style={[styles.center, { opacity: count ? 1 : 0.45 }]} accessible accessibilityLabel={`${count} ${label}`}>
+      <MedalIcon place={place} size={52} />
+      <WText kind="number">{shown}</WText>
+      <WText kind="unit">{label}</WText>
+    </View>
+  );
+}
+
 // ---------- 8. Journeys together ----------
 
 /** Routes your groups finished this year, each trail drawing in, with your share of the walking. */
@@ -478,7 +457,8 @@ const styles = StyleSheet.create({
   page: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 16, gap: 20 },
   center: { alignItems: 'center', gap: 2 },
   centerText: { textAlign: 'center' },
-  grid: { flexDirection: 'row', justifyContent: 'center' },
+  medals: { flexDirection: 'row', justifyContent: 'center', gap: 12 },
+  medal: { flex: 1, maxWidth: 110 },
   rows: { gap: 10 },
   row: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 },
   // Both sides shrink and wrap, so a long level or label never runs off the edge.

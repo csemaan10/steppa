@@ -51,6 +51,20 @@ function clamp01(v: number): number {
   return v < 0 ? 0 : v > 1 ? 1 : v;
 }
 
+/**
+ * Runs `fn` with `paint` faded by `alpha`, then puts it back. A worklet of its own at the top level:
+ * written inline, the React Compiler hoists it out of the picture worklet as a plain function, and
+ * calling that on the UI thread crashes the app.
+ */
+function faded(paint: SkPaint, alpha: number, fn: () => void) {
+  'worklet';
+  if (alpha <= 0.01) return;
+  const base = paint.getAlphaf();
+  paint.setAlphaf(base * alpha);
+  fn();
+  paint.setAlphaf(base);
+}
+
 function makePaint(color: string, alpha: number, stroke?: number): SkPaint {
   const p = Skia.Paint();
   p.setAntiAlias(true);
@@ -127,26 +141,19 @@ export function SuitUp({ look, seed, costume, width, motion, power, fps = 30 }: 
     if (v > 0.12 && v < 1) {
       const cx = width / 2;
       const cy = H * 0.52;
-      const draw = (paint: SkPaint, alpha: number, fn: () => void) => {
-        if (alpha <= 0.01) return;
-        const base = paint.getAlphaf();
-        paint.setAlphaf(base * alpha);
-        fn();
-        paint.setAlphaf(base);
-      };
       // Glow swells up to the swap, then fades as the costume opens out.
       const rise = clamp01((v - 0.12) / (SWAP - 0.12));
       const fall = clamp01((v - SWAP) / 0.4);
       const glow = v < SWAP ? rise * rise : 1 - fall;
       const r = H * (0.18 + 0.32 * rise + 0.1 * fall);
-      draw(paints.glow, glow * 0.75, () => canvas.drawCircle(cx, cy, r, paints.glow));
-      draw(paints.core, glow, () => canvas.drawCircle(cx, cy, r * 0.5, paints.core));
+      faded(paints.glow, glow * 0.75, () => canvas.drawCircle(cx, cy, r, paints.glow));
+      faded(paints.core, glow, () => canvas.drawCircle(cx, cy, r * 0.5, paints.core));
       // A ring and rays fire out from the swap.
       if (v >= SWAP) {
         const k = clamp01((v - SWAP) / (1 - SWAP));
         const out = 1 - (1 - k) * (1 - k);
-        draw(paints.ring, 1 - k, () => canvas.drawCircle(cx, cy, H * (0.2 + 0.42 * out), paints.ring));
-        draw(paints.ray, 1 - k, () => {
+        faded(paints.ring, 1 - k, () => canvas.drawCircle(cx, cy, H * (0.2 + 0.42 * out), paints.ring));
+        faded(paints.ray, 1 - k, () => {
           for (let i = 0; i < 8; i++) {
             const a = -Math.PI / 2 + (i * Math.PI) / 4 + Math.PI / 8;
             const r0 = H * (0.22 + 0.3 * out);

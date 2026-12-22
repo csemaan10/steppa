@@ -26,9 +26,9 @@ import {
 import { WrappedCostumeContext, WrappedThemeContext, WText } from '@/components/wrapped/themes/parts';
 import {
   BestDayPage,
-  DaysPage,
   GoalPage,
   JourneysPage,
+  MedalsPage,
   PetPage,
   RivalPage,
   TotalPage,
@@ -50,13 +50,13 @@ const cache = new Map<string, Wrapped>();
 function pagesFor(w: Wrapped): { key: string; Page: ComponentType<PageProps> }[] {
   return [
     { key: 'total', Page: TotalPage, show: true },
-    { key: 'days', Page: DaysPage, show: true },
-    { key: 'pet', Page: PetPage, show: !!w.pet },
     { key: 'best', Page: BestDayPage, show: !!w.best },
     { key: 'weekday', Page: WeekdayPage, show: w.topWeekday !== null },
     { key: 'goal', Page: GoalPage, show: true },
     { key: 'rival', Page: RivalPage, show: !!w.rival },
+    { key: 'medals', Page: MedalsPage, show: !!w.medals },
     { key: 'journeys', Page: JourneysPage, show: w.journeys.length > 0 },
+    { key: 'pet', Page: PetPage, show: !!w.pet },
     { key: 'share', Page: SharePage, show: true },
   ].filter((p) => p.show);
 }
