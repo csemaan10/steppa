@@ -40,8 +40,7 @@ export function AppLockProvider({ children }: PropsWithChildren) {
 
   async function setEnabled(on: boolean): Promise<string | null> {
     if (on) {
-      const ready =
-        (await LocalAuthentication.hasHardwareAsync()) && (await LocalAuthentication.isEnrolledAsync());
+      const ready = (await LocalAuthentication.hasHardwareAsync()) && (await LocalAuthentication.isEnrolledAsync());
       if (!ready) return 'Set up a fingerprint or face unlock on this phone first.';
       const result = await LocalAuthentication.authenticateAsync({ promptMessage: 'Turn on biometric sign-in' });
       if (!result.success) return null;
@@ -73,8 +72,7 @@ export function AppLockProvider({ children }: PropsWithChildren) {
   }
 
   return (
-    <AppLockContext
-      value={{ enabled, setEnabled, locked, signOut, signInWithBiometrics, forget, clearLock: () => setLock(false) }}>
+    <AppLockContext value={{ enabled, setEnabled, locked, signOut, signInWithBiometrics, forget, clearLock: () => setLock(false) }}>
       {children}
     </AppLockContext>
   );

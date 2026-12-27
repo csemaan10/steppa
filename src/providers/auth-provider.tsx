@@ -27,11 +27,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  return (
-    <AuthContext value={{ session, userId: session?.user.id ?? null }}>
-      {children}
-    </AuthContext>
-  );
+  return <AuthContext value={{ session, userId: session?.user.id ?? null }}>{children}</AuthContext>;
 }
 
 export function useAuth() {

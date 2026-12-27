@@ -127,10 +127,7 @@ export default function CharacterScreen() {
 
   return (
     <View style={styles.flex} pointerEvents={pointerEvents}>
-      <Animated.View
-        pointerEvents="none"
-        style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.scrim }, backdropStyle]}
-      />
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.scrim }, backdropStyle]} />
       <Animated.View style={[screenBackground(theme), containerStyle]}>
         <Animated.View style={contentStyle}>
           <Appbar.Header mode="small" style={transparentHeader}>
@@ -143,10 +140,7 @@ export default function CharacterScreen() {
               ref={scroller}
               onScroll={onScroll}
               scrollEventThrottle={16}
-              contentContainerStyle={[
-                styles.content,
-                { paddingTop: contentTop, paddingBottom: insets.bottom + 24 },
-              ]}>
+              contentContainerStyle={[styles.content, { paddingTop: contentTop, paddingBottom: insets.bottom + 24 }]}>
               <View>
                 <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
                   How you appear on podiums and in trophy cabinets. Changes save as you go.
@@ -174,12 +168,7 @@ export default function CharacterScreen() {
             </Animated.ScrollView>
 
             <Animated.View
-              style={[
-                styles.stage,
-                glass(theme, 'strong'),
-                { top: STAGE_TOP, width: panelWidth, height: panelHeight },
-                stageStyle,
-              ]}>
+              style={[styles.stage, glass(theme, 'strong'), { top: STAGE_TOP, width: panelWidth, height: panelHeight }, stageStyle]}>
               <Animated.View style={popStyle}>
                 {look ? <CharacterCanvas look={look} seed={seed} width={canvasWidth} /> : null}
               </Animated.View>

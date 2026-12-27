@@ -188,13 +188,7 @@ export default function SignInScreen() {
                       3–20 characters: lowercase letters, numbers, underscores.
                     </HelperText>
                   </View>
-                  <TextInput
-                    mode="outlined"
-                    label="Display name"
-                    value={displayName}
-                    onChangeText={setDisplayName}
-                    maxLength={40}
-                  />
+                  <TextInput mode="outlined" label="Display name" value={displayName} onChangeText={setDisplayName} maxLength={40} />
                 </Collapsible>
 
                 <Collapsible expanded={!!message} style={styles.foldBelow}>
@@ -211,8 +205,8 @@ export default function SignInScreen() {
                 <Collapsible expanded={mode === 'sign-up'} style={styles.foldBelow}>
                   {/* App Store guideline 1.2: users agree to content rules before they can post in chat. */}
                   <Text variant="bodySmall" style={[styles.center, { color: theme.colors.onSurfaceVariant }]}>
-                    By creating an account you agree not to post abusive, hateful, or explicit content. Such
-                    content is removed and accounts that post it may be banned.
+                    By creating an account you agree not to post abusive, hateful, or explicit content. Such content is removed and
+                    accounts that post it may be banned.
                   </Text>
                 </Collapsible>
               </View>

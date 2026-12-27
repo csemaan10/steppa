@@ -39,9 +39,7 @@ export default function SettingsScreen() {
           <GlassBackAction onPress={() => router.back()} />
           <Appbar.Content title="Settings" />
         </Appbar.Header>
-        <View style={styles.center}>
-          {error ? <Text style={{ color: theme.colors.error }}>{error}</Text> : <ActivityIndicator />}
-        </View>
+        <View style={styles.center}>{error ? <Text style={{ color: theme.colors.error }}>{error}</Text> : <ActivityIndicator />}</View>
       </View>
     );
   }

@@ -56,9 +56,7 @@ export default function PassportScreen() {
       </Appbar.Header>
 
       {!data ? (
-        <View style={styles.center}>
-          {error ? <Text style={{ color: theme.colors.error }}>{error}</Text> : <ActivityIndicator />}
-        </View>
+        <View style={styles.center}>{error ? <Text style={{ color: theme.colors.error }}>{error}</Text> : <ActivityIndicator />}</View>
       ) : (
         <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}>
           {/* The intro and pages rise in once, in a short stagger, when the passport loads; the pages
@@ -68,8 +66,8 @@ export default function PassportScreen() {
               {stamped} of {places} places · {full} {full === 1 ? 'keepsake' : 'keepsakes'}
             </Text>
             <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-              Every place {name} goes on a trip gets a stamp. Fill a country&apos;s page and {name} brings
-              home a keepsake for the yard.
+              Every place {name} goes on a trip gets a stamp. Fill a country&apos;s page and {name} brings home a keepsake for the
+              yard.
             </Text>
           </Appear>
           {pages.map((page, i) => (

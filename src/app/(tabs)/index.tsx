@@ -1,12 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState, Platform, RefreshControl, ScrollView, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
-import {
-  Appbar,
-  Card,
-  Snackbar,
-  Text,
-} from 'react-native-paper';
+import { Appbar, Card, Snackbar, Text } from 'react-native-paper';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 
 import { Appear } from '@/components/appear';
@@ -44,12 +39,7 @@ import {
   syncTimezone,
 } from '@/lib/api';
 import { formatSteps, shortWeekday } from '@/lib/dates';
-import {
-  healthSourceName,
-  isHealthAvailable,
-  openHealthSettings,
-  requestHealthPermission,
-} from '@/lib/health';
+import { healthSourceName, isHealthAvailable, openHealthSettings, requestHealthPermission } from '@/lib/health';
 import { syncPushToken } from '@/lib/notifications';
 import { notifyPetMilestone, syncPetPushSetting } from '@/lib/pet-milestones';
 import { firstUnseenGroup, isRecapShowing, loadRecap, markRecapSeen } from '@/lib/recap';
@@ -134,10 +124,7 @@ export default function TodayScreen() {
     const [previews, recap] = await Promise.all([
       Promise.all(
         groups.slice(0, 3).map(async (group) => {
-          const [rows, latestMessageId] = await Promise.all([
-            getLeaderboard(group.id, 'today'),
-            getLatestMessageId(group.id, userId),
-          ]);
+          const [rows, latestMessageId] = await Promise.all([getLeaderboard(group.id, 'today'), getLatestMessageId(group.id, userId)]);
           return { group, rows, latestMessageId };
         })
       ),
@@ -195,8 +182,7 @@ export default function TodayScreen() {
     null
   );
   const goalHits = week.map((d) => d.steps >= goal);
-  const shortDate = (day: string) =>
-    new Date(`${day}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  const shortDate = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
   const weekRange = week.length ? `${shortDate(week[0].day)} – ${shortDate(week[week.length - 1].day)}` : undefined;
 
   // Each tile opens its own detail card, grown out of that tile.
@@ -279,16 +265,16 @@ export default function TodayScreen() {
         ) : null}
 
         <Animated.View layout={layoutMove} style={styles.hero}>
-            {/* Sized so the streak card still fits on screen below the insight tiles. */}
-            <ProgressRing
-              progress={ratio}
-              size={176}
-              stroke={14}
-              color={theme.colors.primary}
-              overflowColor={theme.colors.accent}
-              trackColor={ringTrack(theme)}>
-              <RingCount steps={stats?.today ?? 0} goal={goal} />
-            </ProgressRing>
+          {/* Sized so the streak card still fits on screen below the insight tiles. */}
+          <ProgressRing
+            progress={ratio}
+            size={176}
+            stroke={14}
+            color={theme.colors.primary}
+            overflowColor={theme.colors.accent}
+            trackColor={ringTrack(theme)}>
+            <RingCount steps={stats?.today ?? 0} goal={goal} />
+          </ProgressRing>
         </Animated.View>
 
         {data && stats ? (
@@ -320,9 +306,7 @@ export default function TodayScreen() {
                 value={formatSteps(stats.best)}
                 progress={stats.best / goal}
                 supporting={
-                  bestDay
-                    ? new Date(`${bestDay.day}T12:00:00`).toLocaleDateString(undefined, { weekday: 'long' })
-                    : 'No steps yet'
+                  bestDay ? new Date(`${bestDay.day}T12:00:00`).toLocaleDateString(undefined, { weekday: 'long' }) : 'No steps yet'
                 }
                 onPress={open('best')}
               />
@@ -332,10 +316,7 @@ export default function TodayScreen() {
                 value={`${goalHits.filter(Boolean).length} of 7 days`}
                 supporting={`Goal: ${formatSteps(goal)} steps`}
                 onPress={open('goal')}>
-                <GoalSegments
-                  hits={goalHits}
-                  labels={week.map((d) => shortWeekday(new Date(`${d.day}T12:00:00`)))}
-                />
+                <GoalSegments hits={goalHits} labels={week.map((d) => shortWeekday(new Date(`${d.day}T12:00:00`)))} />
               </InsightTile>
             </View>
           </Appear>
@@ -358,13 +339,7 @@ export default function TodayScreen() {
             {recap?.groups.length ? <RecapPreview recap={recap} /> : null}
             {data.previews.length ? (
               data.previews.map(({ group, rows, latestMessageId }) => (
-                <GroupPreview
-                  key={group.id}
-                  group={group}
-                  rows={rows}
-                  userId={userId}
-                  latestMessageId={latestMessageId}
-                />
+                <GroupPreview key={group.id} group={group} rows={rows} userId={userId} latestMessageId={latestMessageId} />
               ))
             ) : (
               <Card mode="contained" style={glassCard(theme)}>
@@ -400,11 +375,7 @@ export default function TodayScreen() {
         />
       ) : null}
 
-      <Snackbar
-        visible={!!snack}
-        onDismiss={() => setDismissedError(snack)}
-        duration={4000}
-        wrapperStyle={{ bottom: TAB_BAR_OFFSET }}>
+      <Snackbar visible={!!snack} onDismiss={() => setDismissedError(snack)} duration={4000} wrapperStyle={{ bottom: TAB_BAR_OFFSET }}>
         {snack}
       </Snackbar>
     </View>

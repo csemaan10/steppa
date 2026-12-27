@@ -314,7 +314,6 @@ export default function GroupScreen() {
     [userId, singleDay, switched]
   );
 
-
   // Only pull-to-refresh shows the spinner; period switches reload quietly.
   async function refresh() {
     setRefreshing(true);
@@ -388,10 +387,7 @@ export default function GroupScreen() {
               <Menu
                 visible={menuOpen}
                 onDismiss={() => setMenuOpen(false)}
-                anchor={
-                  <GlassAction icon="dots-vertical" onPress={() => setMenuOpen(true)} accessibilityLabel="More" />
-                }
-              >
+                anchor={<GlassAction icon="dots-vertical" onPress={() => setMenuOpen(true)} accessibilityLabel="More" />}>
                 {isOwner ? (
                   <Menu.Item
                     leadingIcon="cog-outline"
@@ -465,8 +461,7 @@ export default function GroupScreen() {
                             style={styles.header}
                             onLayout={(e) => {
                               podiumBottom.current = e.nativeEvent.layout.y + e.nativeEvent.layout.height;
-                            }}
-                          >
+                            }}>
                             {/* The group's description rises in once it loads, and the podium below slides down
                                 to make room rather than jumping. (The invite code is shared from the share
                                 button in the top bar, and the period floats at the bottom of the screen.) */}
@@ -504,13 +499,7 @@ export default function GroupScreen() {
                     </Animated.View>
                     <View style={{ width: pageWidth }}>
                       {visited.has('chat') ? (
-                        <GroupChat
-                          groupId={id}
-                          userId={userId}
-                          members={members}
-                          onRead={onChatRead}
-                          active={activeView === 'chat'}
-                        />
+                        <GroupChat groupId={id} userId={userId} members={members} onRead={onChatRead} active={activeView === 'chat'} />
                       ) : null}
                     </View>
                     <View style={{ width: pageWidth }}>

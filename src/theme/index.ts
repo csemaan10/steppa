@@ -98,7 +98,9 @@ export const avatarColors = [
 /** Applies an alpha (0–1) to a `#RRGGBB` or `rgb(a)(...)` colour. Paper's baseline purple uses rgba. */
 export function withAlpha(color: string, alpha: number): string {
   if (color.startsWith('#') && color.length === 7) {
-    return `${color}${Math.round(alpha * 255).toString(16).padStart(2, '0')}`;
+    return `${color}${Math.round(alpha * 255)
+      .toString(16)
+      .padStart(2, '0')}`;
   }
   const rgb = color.match(/\d+(\.\d+)?/g);
   if (rgb && rgb.length >= 3) return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`;
@@ -118,9 +120,7 @@ export function screenBackground(theme: AppTheme): ViewStyle {
     `radial-gradient(circle at ${at}, ${withAlpha(color, strength * soften)} 0%, ${withAlpha(color, 0)} ${reach}%)`;
   return {
     backgroundColor: theme.colors.background,
-    experimental_backgroundImage: [glow(a, '8% 4%', 55), glow(b, '100% 38%', 45, 0.8), glow(c, '12% 92%', 50, 0.6)].join(
-      ', '
-    ),
+    experimental_backgroundImage: [glow(a, '8% 4%', 55), glow(b, '100% 38%', 45, 0.8), glow(c, '12% 92%', 50, 0.6)].join(', '),
   };
 }
 
@@ -171,12 +171,7 @@ export function glassTokens(theme: MD3Theme) {
 export function glass(theme: MD3Theme, kind: 'card' | 'small' | 'strong' = 'card'): ViewStyle {
   const g = glassTokens(theme);
   const small = kind === 'small';
-  const fill =
-    kind === 'strong'
-      ? theme.dark
-        ? withAlpha(theme.colors.background, 0.8)
-        : 'rgba(255, 255, 255, 0.8)'
-      : g.fill;
+  const fill = kind === 'strong' ? (theme.dark ? withAlpha(theme.colors.background, 0.8) : 'rgba(255, 255, 255, 0.8)') : g.fill;
   return {
     // Paper's iOS Surface paints its background colour on two stacked layers, which would double a
     // translucent fill, so the fill is drawn as an image instead.

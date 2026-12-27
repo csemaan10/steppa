@@ -62,9 +62,7 @@ export function ThemeChoiceProvider({ children }: PropsWithChildren) {
     setModeState(next);
   }
 
-  return (
-    <ThemeChoiceContext value={{ themeName, setThemeName, mode, setMode }}>{children}</ThemeChoiceContext>
-  );
+  return <ThemeChoiceContext value={{ themeName, setThemeName, mode, setMode }}>{children}</ThemeChoiceContext>;
 }
 
 export function useThemeChoice() {

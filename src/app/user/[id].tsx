@@ -42,9 +42,7 @@ export default function UserScreen() {
         <Appbar.Header mode="small" style={transparentHeader}>
           <GlassBackAction onPress={() => router.back()} />
         </Appbar.Header>
-        <View style={styles.center}>
-          {error ? <Text style={{ color: theme.colors.error }}>{error}</Text> : <ActivityIndicator />}
-        </View>
+        <View style={styles.center}>{error ? <Text style={{ color: theme.colors.error }}>{error}</Text> : <ActivityIndicator />}</View>
       </View>
     );
   }
@@ -147,9 +145,7 @@ export default function UserScreen() {
                   <View key={row.label}>
                     {i > 0 ? <Divider /> : null}
                     <View style={styles.compareRow}>
-                      <Text
-                        variant="titleMedium"
-                        style={[styles.value, row.mine > row.theirs && { color: theme.colors.primary }]}>
+                      <Text variant="titleMedium" style={[styles.value, row.mine > row.theirs && { color: theme.colors.primary }]}>
                         {formatSteps(row.mine)}
                       </Text>
                       <Text variant="labelMedium" style={[styles.metric, { color: theme.colors.onSurfaceVariant }]}>
@@ -157,11 +153,7 @@ export default function UserScreen() {
                       </Text>
                       <Text
                         variant="titleMedium"
-                        style={[
-                          styles.value,
-                          styles.valueRight,
-                          row.theirs > row.mine && { color: theme.colors.tertiary },
-                        ]}>
+                        style={[styles.value, styles.valueRight, row.theirs > row.mine && { color: theme.colors.tertiary }]}>
                         {formatSteps(row.theirs)}
                       </Text>
                     </View>
@@ -179,9 +171,7 @@ export default function UserScreen() {
               <WeekChart
                 series={[
                   { name: 'You', color: theme.colors.primary, data: myHistory.slice(-7) },
-                  ...(self
-                    ? []
-                    : [{ name: them.display_name, color: theme.colors.tertiary, data: theirHistory.slice(-7) }]),
+                  ...(self ? [] : [{ name: them.display_name, color: theme.colors.tertiary, data: theirHistory.slice(-7) }]),
                 ]}
                 goal={self ? me.daily_goal : undefined}
               />

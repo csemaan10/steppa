@@ -1,15 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { RefreshControl, StyleSheet, View } from 'react-native';
-import {
-  Appbar,
-  Avatar,
-  Dialog,
-  HelperText,
-  Portal,
-  Text,
-  TextInput,
-} from 'react-native-paper';
+import { Appbar, Avatar, Dialog, HelperText, Portal, Text, TextInput } from 'react-native-paper';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -33,7 +25,12 @@ export default function GroupsScreen() {
   const tabBarSpace = useTabBarSpace();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
-  const { data: groups, loading, error, reload } = useLoader(async () => {
+  const {
+    data: groups,
+    loading,
+    error,
+    reload,
+  } = useLoader(async () => {
     // One request for the groups and their unread markers, then each group's board in parallel.
     const list = await getMyGroupsWithLatestMessage(userId);
     return Promise.all(
@@ -95,9 +92,7 @@ export default function GroupsScreen() {
         keyExtractor={(g) => g.group.id}
         itemLayoutAnimation={layoutMove}
         contentContainerStyle={[styles.list, { paddingBottom: tabBarSpace + 64 }]}
-        refreshControl={
-          <RefreshControl refreshing={refreshing || (loading && !groups)} onRefresh={pullToRefresh} />
-        }
+        refreshControl={<RefreshControl refreshing={refreshing || (loading && !groups)} onRefresh={pullToRefresh} />}
         ListEmptyComponent={
           groups || error ? (
             <Appear exits style={styles.empty}>
@@ -111,13 +106,7 @@ export default function GroupsScreen() {
         }
         renderItem={({ item, index }) => (
           <Animated.View entering={enter(index, reduceMotion)} exiting={leave(reduceMotion)}>
-            <GroupPreview
-              group={item.group}
-              rows={item.rows}
-              userId={userId}
-              latestMessageId={item.latestMessageId}
-              showOwner
-            />
+            <GroupPreview group={item.group} rows={item.rows} userId={userId} latestMessageId={item.latestMessageId} showOwner />
           </Animated.View>
         )}
       />

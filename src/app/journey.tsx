@@ -137,10 +137,7 @@ export default function JourneyScreen() {
       {
         text: 'End journey',
         style: 'destructive',
-        onPress: () =>
-          endJourney(c.journey.id)
-            .then(reload)
-            .catch(fail),
+        onPress: () => endJourney(c.journey.id).then(reload).catch(fail),
       },
     ]);
   }
@@ -159,9 +156,7 @@ export default function JourneyScreen() {
       </Appbar.Header>
 
       {!data ? (
-        <View style={styles.center}>
-          {error ? <Text style={{ color: theme.colors.error }}>{error}</Text> : <ActivityIndicator />}
-        </View>
+        <View style={styles.center}>{error ? <Text style={{ color: theme.colors.error }}>{error}</Text> : <ActivityIndicator />}</View>
       ) : (
         <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}>
           {active ? (
@@ -177,12 +172,7 @@ export default function JourneyScreen() {
           ) : null}
 
           {current && finished ? (
-            <FinishedJourney
-              current={current}
-              profile={data.profile}
-              traveller={traveller}
-              onOpenPostcard={showPostcard}
-            />
+            <FinishedJourney current={current} profile={data.profile} traveller={traveller} onOpenPostcard={showPostcard} />
           ) : null}
 
           {!active ? (
@@ -259,13 +249,7 @@ function ActiveJourney({ current, progress, profile, traveller, dailySteps, onOp
         <JourneyScene people={[profile]} stop={sceneStop} greeting={greeting} />
       </Appear>
 
-      <RouteMap
-        route={route}
-        km={progress.km}
-        height={mapHeightFor(route, width - 32, 240, 420)}
-        traveller={traveller}
-        detailed
-      />
+      <RouteMap route={route} km={progress.km} height={mapHeightFor(route, width - 32, 240, 420)} traveller={traveller} detailed />
 
       <Appear index={2}>
         <Card mode="contained" style={glassCard(theme)}>
@@ -311,11 +295,7 @@ function ActiveJourney({ current, progress, profile, traveller, dailySteps, onOp
           <Card mode="contained" style={[glassCard(theme), styles.tile]}>
             <Card.Content style={styles.tileContent}>
               <View style={[styles.stopBadge, { backgroundColor: theme.colors.tertiaryContainer }]}>
-                <PlaceIcon
-                  emoji={route.stops[route.stops.length - 1]!.emoji}
-                  size={26}
-                  color={theme.colors.onTertiaryContainer}
-                />
+                <PlaceIcon emoji={route.stops[route.stops.length - 1]!.emoji} size={26} color={theme.colors.onTertiaryContainer} />
               </View>
               <Text variant="labelLarge" style={{ color: theme.colors.onSurfaceVariant }}>
                 Arriving
@@ -374,13 +354,7 @@ function FinishedJourney({
         </Card.Content>
       </Card>
       <JourneyScene people={[profile]} stop={progress.last} greeting={`Made it to ${progress.last.name}!`} />
-      <RouteMap
-        route={route}
-        km={route.totalKm}
-        height={mapHeightFor(route, width - 32, 220, 360)}
-        traveller={traveller}
-        detailed
-      />
+      <RouteMap route={route} km={route.totalKm} height={mapHeightFor(route, width - 32, 220, 360)} traveller={traveller} detailed />
       <PostcardCollection route={route} progress={progress} onOpen={onOpenPostcard} />
     </>
   );
@@ -406,20 +380,15 @@ function RoutePicker({ title, dailySteps, completed, busy, onStart }: PickerProp
         {title}
       </Text>
       <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-        Every step from the day you start moves you along the route. About 1,300 steps make a kilometre, and each
-        stop sends you a postcard.
+        Every step from the day you start moves you along the route. About 1,300 steps make a kilometre, and each stop sends you a
+        postcard.
       </Text>
       {ROUTES.map((route, i) => (
         <Animated.View key={route.key} entering={enter(i, reduceMotion)}>
           <Card mode="contained" style={glassCard(theme)}>
             <View style={styles.pickerMap}>
               {/* No traveller: the whole route draws itself in, one card after another. */}
-              <RouteMap
-                route={route}
-                km={route.totalKm}
-                height={mapHeightFor(route, width - 56, 130, 170)}
-                delay={300 + i * 200}
-              />
+              <RouteMap route={route} km={route.totalKm} height={mapHeightFor(route, width - 56, 130, 170)} delay={300 + i * 200} />
             </View>
             <Card.Content style={styles.pickerContent}>
               <View style={styles.pickerTitle}>

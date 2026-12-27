@@ -1,13 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import {
-  ScrollView,
-  StyleSheet,
-  View,
-  useWindowDimensions,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
-} from 'react-native';
+import { ScrollView, StyleSheet, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { ActivityIndicator, Text } from 'react-native-paper';
 import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -20,15 +13,7 @@ import { RecapPlacement, placementOf } from '@/components/recap/recap-placement'
 import { RecapPodium } from '@/components/recap/recap-podium';
 import { useLoader } from '@/hooks/use-loader';
 import { askForPushOnce } from '@/lib/notifications';
-import {
-  cachedRecap,
-  loadRecap,
-  markRecapSeen,
-  recapDay,
-  recapDayLabel,
-  setRecapShowing,
-  type GroupRecap,
-} from '@/lib/recap';
+import { cachedRecap, loadRecap, markRecapSeen, recapDay, recapDayLabel, setRecapShowing, type GroupRecap } from '@/lib/recap';
 import { useUserId } from '@/providers/auth-provider';
 import { screenBackground, useAppTheme } from '@/theme';
 import { layoutMove, motion } from '@/theme/motion';
@@ -52,7 +37,10 @@ export default function RecapScreen() {
   // The pager only mounts once the pages are in, so the starting page can come from them.
   const [picked, setPage] = useState<number | null>(null);
   const start = params.groupId
-    ? Math.max(0, pages.findIndex((g) => g.group.id === params.groupId))
+    ? Math.max(
+        0,
+        pages.findIndex((g) => g.group.id === params.groupId)
+      )
     : Number(params.group) || 0;
   const page = picked ?? start;
   const pager = useRef<ScrollView>(null);
@@ -126,9 +114,7 @@ export default function RecapScreen() {
       {pages.length ? (
         <View style={styles.footer}>
           <View style={styles.dots}>
-            {pages.length > 1
-              ? pages.map((g, i) => <PageDot key={g.group.id} active={i === page} />)
-              : null}
+            {pages.length > 1 ? pages.map((g, i) => <PageDot key={g.group.id} active={i === page} />) : null}
           </View>
           <Button mode="contained" onPress={next} contentStyle={styles.buttonContent}>
             {page >= pages.length - 1 ? 'Done' : 'Next group'}
@@ -172,9 +158,7 @@ function RecapPage({ recap, userId, width, height, active }: PageProps) {
           </Text>
         </View>
         <RecapPodium podium={podium} userId={userId} play={active} />
-        {me ? (
-          <RecapPlacement me={me} podium={podium} total={rows.length} play={active} />
-        ) : null}
+        {me ? <RecapPlacement me={me} podium={podium} total={rows.length} play={active} /> : null}
         {podium.length < 3 ? (
           <Text variant="bodySmall" style={[styles.note, { color: theme.colors.onSurfaceVariant }]}>
             Only {podium.length === 1 ? 'one person' : 'two people'} logged steps.

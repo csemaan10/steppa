@@ -56,9 +56,7 @@ export default function PlaydateScreen() {
     return (
       <View style={[styles.flex, screenBackground(theme)]}>
         {header}
-        <View style={styles.center}>
-          {error ? <Text style={{ color: theme.colors.error }}>{error}</Text> : <ActivityIndicator />}
-        </View>
+        <View style={styles.center}>{error ? <Text style={{ color: theme.colors.error }}>{error}</Text> : <ActivityIndicator />}</View>
       </View>
     );
   }

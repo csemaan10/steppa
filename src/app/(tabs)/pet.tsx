@@ -261,9 +261,7 @@ export default function PetScreen() {
             />
           </View>
         ) : null}
-        {world ? (
-          <GlassAction icon="storefront-outline" onPress={() => router.push('/shop')} accessibilityLabel="Shop" />
-        ) : null}
+        {world ? <GlassAction icon="storefront-outline" onPress={() => router.push('/shop')} accessibilityLabel="Shop" /> : null}
       </Appbar.Header>
 
       {!data ? (
@@ -574,9 +572,7 @@ function PetHome({
                 Play
               </Button>
             </View>
-            {treats ? (
-              <TrickMenu fed={fed} onShowOff={(trick) => play.showOff(trick)} onShop={() => openShop('tricks')} />
-            ) : null}
+            {treats ? <TrickMenu fed={fed} onShowOff={(trick) => play.showOff(trick)} onShop={() => openShop('tricks')} /> : null}
           </View>
         </Card>
       </Appear>
@@ -590,12 +586,7 @@ function PetHome({
       {treats && available !== null ? (
         <>
           <Appear index={2}>
-            <TricksPreview
-              name={name}
-              fed={fed}
-              onShowOff={(trick) => play.showOff(trick)}
-              onShop={() => openShop('tricks')}
-            />
+            <TricksPreview name={name} fed={fed} onShowOff={(trick) => play.showOff(trick)} onShop={() => openShop('tricks')} />
           </Appear>
           <Appear index={3}>
             <AdventuresPreview
@@ -638,14 +629,7 @@ function PetHome({
         </Button>
       </Appear>
 
-      <PetPostcardModal
-        open={postcard}
-        steps={steps}
-        picks={saved}
-        name={name}
-        recipient={you}
-        onClose={() => setPostcard(null)}
-      />
+      <PetPostcardModal open={postcard} steps={steps} picks={saved} name={name} recipient={you} onClose={() => setPostcard(null)} />
       {celebrating ? (
         <LevelUp
           def={def}

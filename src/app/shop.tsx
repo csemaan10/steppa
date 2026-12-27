@@ -3,13 +3,7 @@ import { BlurTargetView } from 'expo-blur';
 import { createRef, useDeferredValue, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { ActivityIndicator, Appbar, Text } from 'react-native-paper';
-import Animated, {
-  FadeOutDown,
-  interpolate,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { FadeOutDown, interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCookieFlights } from '@/components/game/cookie-flights';
@@ -281,20 +275,14 @@ function Shop({
   // One outing a day: trips, or a visit to a friend's.
   const out = todays.find((v) => v.guest === world.user_id);
   const trip = awayToday(adventures);
-  const outing: Outing | null = trip
-    ? { trip }
-    : out
-      ? { friend: mates.find((m) => m.id === out.host)?.name ?? 'a friend' }
-      : null;
+  const outing: Outing | null = trip ? { trip } : out ? { friend: mates.find((m) => m.id === out.host)?.name ?? 'a friend' } : null;
   // Friends whose pet has been with yours today, either way round.
   const together = new Set(todays.map((v) => (v.guest === world.user_id ? v.host : v.guest)));
   const [sheetOpen, setSheetOpen] = useState(false);
   const play = usePetPlay(art.pet, { tricks: learnedTricks(fed).map((t) => t.id) });
 
   // The wardrobe when milestones just brought new looks; otherwise the shop's things for sale.
-  const [initialTab] = useState<ShopTab>(
-    () => requestedTab ?? (hasFreshLooks(def, level, fresh, owned) ? 'wardrobe' : 'shop')
-  );
+  const [initialTab] = useState<ShopTab>(() => requestedTab ?? (hasFreshLooks(def, level, fresh, owned) ? 'wardrobe' : 'shop'));
   const [tab, setTab] = useState<ShopTab>(initialTab);
   // The tabs and the stage answer a switch at once; the tab's content follows a moment behind, built
   // in the background, so a heavy one (Trips) doesn't freeze the switch while it's laid out.
@@ -381,7 +369,11 @@ function Shop({
         return;
       }
       const number = adventures.length + 1;
-      const firstVisit = visitedIn(destination, adventures.map((a) => a.place)) === 0;
+      const firstVisit =
+        visitedIn(
+          destination,
+          adventures.map((a) => a.place)
+        ) === 0;
       setBringing((firstVisit && def.souvenirs?.find((s) => s.from === destination.key && !s.full)) || null);
       setTreats({ ...treats, spent: treats.spent + ADVENTURE_COST });
       setAdventures([{ id: Date.now(), place: place.key, created_at: new Date().toISOString() }, ...adventures]);
@@ -491,9 +483,7 @@ function Shop({
       return <Text style={styles.message}>Treats aren&apos;t switched on yet, so there&apos;s nothing to buy here.</Text>;
     }
     if (which === 'shop') {
-      return (
-        <ForSaleTab def={def} picks={picks} owned={owned} prices={price} trying={trying} onTry={tryOn} onPick={pick} />
-      );
+      return <ForSaleTab def={def} picks={picks} owned={owned} prices={price} trying={trying} onTry={tryOn} onPick={pick} />;
     }
     if (which === 'tricks') {
       return (
@@ -573,12 +563,7 @@ function Shop({
         trying={trying?.name ?? null}
         balance={
           treats ? (
-            <TreatCounter
-              count={available}
-              toNext={treats.toNext}
-              targetRef={counterRef}
-              onPress={() => setSheetOpen(true)}
-            />
+            <TreatCounter count={available} toNext={treats.toNext} targetRef={counterRef} onPress={() => setSheetOpen(true)} />
           ) : null
         }
         style={styles.identity}

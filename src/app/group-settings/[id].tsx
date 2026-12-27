@@ -1,22 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import {
-  ActivityIndicator,
-  Appbar,
-  Card,
-  HelperText,
-  IconButton,
-  Text,
-  TextInput,
-} from 'react-native-paper';
-import Animated, {
-  interpolate,
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withSpring,
-} from 'react-native-reanimated';
+import { ActivityIndicator, Appbar, Card, HelperText, IconButton, Text, TextInput } from 'react-native-paper';
+import Animated, { interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Appear } from '@/components/appear';
@@ -58,9 +44,7 @@ export default function GroupSettingsScreen() {
           <GlassBackAction onPress={() => router.back()} />
           <Appbar.Content title="Group settings" />
         </Appbar.Header>
-        <View style={styles.center}>
-          {error ? <Text style={{ color: theme.colors.error }}>{error}</Text> : <ActivityIndicator />}
-        </View>
+        <View style={styles.center}>{error ? <Text style={{ color: theme.colors.error }}>{error}</Text> : <ActivityIndicator />}</View>
       </View>
     );
   }
@@ -98,10 +82,7 @@ function SettingsForm({ group, members, userId, reload }: FormProps) {
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const dirty =
-    name.trim() !== group.name ||
-    (description.trim() || null) !== group.description ||
-    color !== group.color ||
-    icon !== group.icon;
+    name.trim() !== group.name || (description.trim() || null) !== group.description || color !== group.color || icon !== group.icon;
 
   async function save() {
     if (!name.trim()) {
@@ -142,12 +123,7 @@ function SettingsForm({ group, members, userId, reload }: FormProps) {
       <Appbar.Header mode="small" style={transparentHeader}>
         <GlassBackAction onPress={() => router.back()} />
         <Appbar.Content title="Group settings" />
-        <GlassAction
-          icon="check"
-          onPress={save}
-          disabled={!dirty || saving}
-          accessibilityLabel="Save"
-        />
+        <GlassAction icon="check" onPress={save} disabled={!dirty || saving} accessibilityLabel="Save" />
       </Appbar.Header>
 
       {/* The form's blocks rise in top to bottom once the group has loaded. */}
