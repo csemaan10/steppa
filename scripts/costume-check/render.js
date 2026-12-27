@@ -67,9 +67,13 @@ async function main() {
           { motion: 'lounge', t: 0.5 },
         ].map((m) => ({ costume, look: L.busy, ...m }))
       ),
-    hair: () => COSTUMES.map((costume) => HAIR_STYLES.map((hair) => ({ costume, look: { ...L.busy, hair }, motion: 'smile', t: 0.2 }))),
+    hair: () =>
+      COSTUMES.map((costume) => HAIR_STYLES.map((hair) => ({ costume, look: { ...L.busy, hair }, motion: 'smile', t: 0.2 }))),
     'face-heads': () => COSTUMES.map((costume) => L.faces.map((look) => ({ costume, look, motion: 'smile', t: 0.6 }))),
-    'hair-heads': () => COSTUMES.map((costume) => HAIR_STYLES.map((hair) => ({ costume, look: { ...L.busy, hair, pets: [] }, motion: 'smile', t: 0.2 }))),
+    'hair-heads': () =>
+      COSTUMES.map((costume) =>
+        HAIR_STYLES.map((hair) => ({ costume, look: { ...L.busy, hair, pets: [] }, motion: 'smile', t: 0.2 }))
+      ),
     face: () => COSTUMES.map((costume) => L.faces.map((look) => ({ costume, look, motion: 'smile', t: 0.6 }))),
     plain: () => [HAIR_STYLES.map((hair) => ({ costume: null, look: { ...L.busy, hair }, motion: 'smile', t: 0.2 }))],
   };
@@ -83,7 +87,13 @@ async function main() {
   const { UNMASK_SECONDS } = app('components/character/rig.ts');
   sheets.unmask = () =>
     [L.busy, ...L.faces.slice(0, 3)].map((look) => [
-      ...Array.from({ length: 7 }, (_, i) => ({ costume: 'ironmask', look, motion: 'unmask', t: (UNMASK_SECONDS * i) / 6, seed: 0.3 })),
+      ...Array.from({ length: 7 }, (_, i) => ({
+        costume: 'ironmask',
+        look,
+        motion: 'unmask',
+        t: (UNMASK_SECONDS * i) / 6,
+        seed: 0.3,
+      })),
       { costume: 'ironmask', look, motion: 'pw-ironmask', t: 0, seed: 0.3 },
     ]);
   for (const costume of COSTUMES) {
@@ -91,7 +101,9 @@ async function main() {
     sheets['motions-' + costume] = () => {
       const rows = [];
       for (let i = 0; i < MOTIONS.length; i += 12) {
-        rows.push(MOTIONS.slice(i, i + 12).map((motion) => ({ costume, look: L.busy, motion, t: motion.startsWith('e-') ? 0.9 : 0.55 })));
+        rows.push(
+          MOTIONS.slice(i, i + 12).map((motion) => ({ costume, look: L.busy, motion, t: motion.startsWith('e-') ? 0.9 : 0.55 }))
+        );
       }
       return rows;
     };
@@ -112,7 +124,8 @@ async function main() {
     alt.setColor(Skia.Color('#CDD5DE'));
     rows.forEach((r, row) =>
       r.forEach((c, col) => {
-        if ((row + col) % 2) canvas.drawRect(Skia.XYWHRect(col * V.w * V.scale, row * V.h * V.scale, V.w * V.scale, V.h * V.scale), alt);
+        if ((row + col) % 2)
+          canvas.drawRect(Skia.XYWHRect(col * V.w * V.scale, row * V.h * V.scale, V.w * V.scale, V.h * V.scale), alt);
         drawCell(canvas, c, col, row);
       })
     );

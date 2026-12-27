@@ -87,13 +87,7 @@
               "displayName": "Steps",
               "description": "Today’s steps and your goal ring.",
               "ios": {
-                "supportedFamilies": [
-                  "systemSmall",
-                  "systemMedium",
-                  "accessoryCircular",
-                  "accessoryRectangular",
-                  "accessoryInline"
-                ],
+                "supportedFamilies": ["systemSmall", "systemMedium", "accessoryCircular", "accessoryRectangular", "accessoryInline"],
                 "contentMarginsDisabled": true
               }
             },
@@ -102,12 +96,7 @@
               "displayName": "Pet",
               "description": "Your pet, and how it’s feeling today.",
               "ios": {
-                "supportedFamilies": [
-                  "systemSmall",
-                  "systemMedium",
-                  "accessoryRectangular",
-                  "accessoryInline"
-                ],
+                "supportedFamilies": ["systemSmall", "systemMedium", "accessoryRectangular", "accessoryInline"],
                 "contentMarginsDisabled": true
               }
             }

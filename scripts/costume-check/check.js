@@ -75,10 +75,18 @@ async function main() {
                       const d = dressLook(look, costume);
                       const s = spec.suit;
                       if (
-                        d.top !== 'longsleeve' || d.topFit !== 'regular' || d.bottom !== 'trousers' || d.bottomFit !== 'regular' ||
-                        d.pattern !== 'none' || d.watch !== 'none' || d.topColor !== s.torso || d.sleeveColor !== s.sleeves ||
-                        d.pantsColor !== s.legs || d.shoeColor !== s.shoes
-                      ) fail('outfit not replaced', `${costume} ${top}/${topFit} ${bottom}/${bottomFit}`);
+                        d.top !== 'longsleeve' ||
+                        d.topFit !== 'regular' ||
+                        d.bottom !== 'trousers' ||
+                        d.bottomFit !== 'regular' ||
+                        d.pattern !== 'none' ||
+                        d.watch !== 'none' ||
+                        d.topColor !== s.torso ||
+                        d.sleeveColor !== s.sleeves ||
+                        d.pantsColor !== s.legs ||
+                        d.shoeColor !== s.shoes
+                      )
+                        fail('outfit not replaced', `${costume} ${top}/${topFit} ${bottom}/${bottomFit}`);
                       if (d.hair !== (spec.head === 'open' ? hair : 'bald')) fail('hair rule', `${costume} ${hair}`);
                       if (d.glasses !== (spec.glasses ? glasses : 'none')) fail('glasses rule', `${costume} ${glasses}`);
                       if (d.facialHair !== facialHair) fail('facial hair taken off', `${costume} ${facialHair}`);
@@ -114,7 +122,8 @@ async function main() {
     staticD ??= Object.fromEntries(Object.entries(kit.paths).map(([k, p]) => [k, p.__d]));
     const F = sceneFrame({ ...shown, idle: motion }, t, seed);
     for (const [k, v] of Object.entries(F)) {
-      if (typeof v === 'number' ? !Number.isFinite(v) : /NaN|undefined|Infinity/.test(v)) fail('bad frame value', `${where} ${k}=${v}`);
+      if (typeof v === 'number' ? !Number.isFinite(v) : /NaN|undefined|Infinity/.test(v))
+        fail('bad frame value', `${where} ${k}=${v}`);
     }
     fake.problems.length = 0;
     const canvas = recordingCanvas(fake.checkNum);
@@ -137,7 +146,11 @@ async function main() {
     for (const k of ['torsoFlow', 'folds', 'baggyPants', 'baggyKnees', 'skirt', 'thighs', 'stripe', 'zip']) {
       if (F[k] !== 'M0 0') fail('outfit shape left', `${where} ${k}`);
     }
-    if (kit.hoodie || kit.tee || kit.longHair !== (dressed.hair === 'long' || dressed.hair === 'longcurly' || dressed.hair === 'afro')) {
+    if (
+      kit.hoodie ||
+      kit.tee ||
+      kit.longHair !== (dressed.hair === 'long' || dressed.hair === 'longcurly' || dressed.hair === 'afro')
+    ) {
       fail('kit flags', where);
     }
     const S = SENTINEL;
@@ -157,7 +170,8 @@ async function main() {
     };
     for (const c of draws) {
       const ok = allowed[c.paint.color];
-      if (ok && !ok.includes(c.shape)) fail('own colour drawn where the costume covers it', `${where}: ${c.paint.color} ${c.op} ${String(c.shape).slice(0, 50)}`);
+      if (ok && !ok.includes(c.shape))
+        fail('own colour drawn where the costume covers it', `${where}: ${c.paint.color} ${c.op} ${String(c.shape).slice(0, 50)}`);
     }
     // The face is always there: skin and eyes drawn in every costume.
     if (!draws.some((c) => c.shape === F.head && c.paint.color === S.skin)) fail('face skin not drawn', where);
@@ -179,7 +193,10 @@ async function main() {
       if (bad) fail('face, hair or glasses drawn over the headgear', `${where}: ${bad.paint.color} ${String(bad.shape).slice(0, 40)}`);
     }
     // Boots: one shaft per leg.
-    if (spec.suit.boots && canvas.calls.filter((c) => c.op === 'drawLine' && c.paint.color === spec.suit.boots.toUpperCase()).length !== 2) {
+    if (
+      spec.suit.boots &&
+      canvas.calls.filter((c) => c.op === 'drawLine' && c.paint.color === spec.suit.boots.toUpperCase()).length !== 2
+    ) {
       fail('boots', where);
     }
     return { F, kit };
@@ -190,7 +207,13 @@ async function main() {
     let i = 0;
     for (const dressed of faces.get(costume).values()) {
       if (QUICK && i++ % 7) continue;
-      for (const [motion, t] of [['smile', 0.1], ['smile', 1.7], ['walk', 0.3], ['cheer', 0.2], ['sad', 0.5]]) {
+      for (const [motion, t] of [
+        ['smile', 0.1],
+        ['smile', 1.7],
+        ['walk', 0.3],
+        ['cheer', 0.2],
+        ['sad', 0.5],
+      ]) {
         audit(costume, { ...dressed, pets: ['bird'] }, motion, t, motion === 'cheer' ? 0 : undefined);
       }
     }
@@ -200,9 +223,40 @@ async function main() {
   section('2b. render audit: every move at many moments');
   const sweepLooks = [
     { ...base, pets: ['greycat', 'browndog', 'bird'] },
-    { ...base, hair: 'long', facialHair: 'goatee', glasses: 'aviator', expression: 'angry', top: 'tank', topFit: 'regular', bottom: 'shorts', bottomFit: 'baggy', pets: ['horse', 'bunny'] },
-    { ...base, hair: 'mohawk', facialHair: 'none', glasses: 'visor', expression: 'surprised', top: 'jacket', bottom: 'trousers', bottomFit: 'baggy', pets: [] },
-    { ...base, hair: 'bald', facialHair: 'disconnected', glasses: 'monocle', expression: 'wink', top: 'jersey', topFit: 'baggy', bottom: 'skirt', pets: ['macaw'] },
+    {
+      ...base,
+      hair: 'long',
+      facialHair: 'goatee',
+      glasses: 'aviator',
+      expression: 'angry',
+      top: 'tank',
+      topFit: 'regular',
+      bottom: 'shorts',
+      bottomFit: 'baggy',
+      pets: ['horse', 'bunny'],
+    },
+    {
+      ...base,
+      hair: 'mohawk',
+      facialHair: 'none',
+      glasses: 'visor',
+      expression: 'surprised',
+      top: 'jacket',
+      bottom: 'trousers',
+      bottomFit: 'baggy',
+      pets: [],
+    },
+    {
+      ...base,
+      hair: 'bald',
+      facialHair: 'disconnected',
+      glasses: 'monocle',
+      expression: 'wink',
+      top: 'jersey',
+      topFit: 'baggy',
+      bottom: 'skirt',
+      pets: ['macaw'],
+    },
   ];
   const times = QUICK ? [0, 0.7, 1.9] : Array.from({ length: 16 }, (_, i) => i * 0.29);
   const before = frames;
@@ -227,7 +281,17 @@ async function main() {
               const b = boundsOf(CK, l.d);
               const mx = (b[0] + b[2]) / 2;
               const my = (b[1] + b[3]) / 2;
-              for (const [x0, y0] of [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]], [mx, my], [b[0], my], [b[2], my], [mx, b[1]], [mx, b[3]]]) {
+              for (const [x0, y0] of [
+                [b[0], b[1]],
+                [b[2], b[1]],
+                [b[2], b[3]],
+                [b[0], b[3]],
+                [mx, my],
+                [b[0], my],
+                [b[2], my],
+                [mx, b[1]],
+                [mx, b[3]],
+              ]) {
                 let x = x0;
                 let y = y0;
                 if (l.at) {
@@ -252,7 +316,9 @@ async function main() {
       }
     }
   }
-  console.log(`${(frames - before).toLocaleString()} frames audited (${COSTUMES.length} costumes × ${sweepLooks.length} looks × ${MOTIONS.length} moves × ${times.length} moments)`);
+  console.log(
+    `${(frames - before).toLocaleString()} frames audited (${COSTUMES.length} costumes × ${sweepLooks.length} looks × ${MOTIONS.length} moves × ${times.length} moments)`
+  );
   void handFree;
 
   // ---------- 3. Geometry ----------
@@ -280,19 +346,32 @@ async function main() {
   // Stroked headgear outlines (rims, trims) as filled outlines, so they count when checking the face is
   // clear; faint glints on a lens (alpha under 0.75) don't hide anything.
   const strokes = (layers) =>
-    (layers ?? []).filter((l) => l.stroke && (l.alpha ?? 1) >= 0.75 && !l.when).map((l) => {
-      if (l.at) throw new Error('moved stroked head layers are not measured: ' + l.d);
-      return P(l.d).makeStroked({ width: l.stroke, cap: l.butt ? CK.StrokeCap.Butt : CK.StrokeCap.Round, join: CK.StrokeJoin.Round });
-    });
+    (layers ?? [])
+      .filter((l) => l.stroke && (l.alpha ?? 1) >= 0.75 && !l.when)
+      .map((l) => {
+        if (l.at) throw new Error('moved stroked head layers are not measured: ' + l.d);
+        return P(l.d).makeStroked({
+          width: l.stroke,
+          cap: l.butt ? CK.StrokeCap.Butt : CK.StrokeCap.Round,
+          join: CK.StrokeJoin.Round,
+        });
+      });
   for (const costume of COSTUMES) {
     const spec = COSTUME_SPECS[costume];
     const cover = fills(spec.layers.head).length ? union(fills(spec.layers.head)) : null;
     // Nothing opaque over the eyes or mouth, in any costume.
     const opaque = [...(cover ? [cover] : []), ...strokes(spec.layers.head)];
-    const hidden = opaque.length ? CK.Path.MakeFromOp(face, opaque.reduce((a, b) => CK.Path.MakeFromOp(a, b, CK.PathOp.Union)), CK.PathOp.Intersect) : null;
+    const hidden = opaque.length
+      ? CK.Path.MakeFromOp(
+          face,
+          opaque.reduce((a, b) => CK.Path.MakeFromOp(a, b, CK.PathOp.Union)),
+          CK.PathOp.Intersect
+        )
+      : null;
     if (hidden && !hidden.isEmpty()) {
       const b = hidden.computeTightBounds();
-      if (b[2] - b[0] > 0.05 && b[3] - b[1] > 0.05) fail('headgear over the eyes or mouth', `${costume} ${[...b].map((v) => +v.toFixed(2))}`);
+      if (b[2] - b[0] > 0.05 && b[3] - b[1] > 0.05)
+        fail('headgear over the eyes or mouth', `${costume} ${[...b].map((v) => +v.toFixed(2))}`);
     }
     if (spec.head === 'shell') {
       const w = spec.window;
@@ -316,7 +395,10 @@ async function main() {
       const b = circlet.computeTightBounds();
       if (out) fail('circlet off the head', `${out}`);
       if (b[3] > -1.7) fail('circlet over the eyes or brows', `bottom ${b[3]}`);
-      if (!out && b[3] <= -1.7) console.log(`weather: circlet on the head (y ${b[1].toFixed(1)}..${b[3].toFixed(1)}), above the eyes, drawn over every hair style`);
+      if (!out && b[3] <= -1.7)
+        console.log(
+          `weather: circlet on the head (y ${b[1].toFixed(1)}..${b[3].toFixed(1)}), above the eyes, drawn over every hair style`
+        );
     }
     // Capes, wings and coat tails end above the ground (the feet are at y ≈ 19.2 in the body frame).
     for (const l of spec.layers.back ?? []) {
@@ -336,13 +418,29 @@ async function main() {
       ...L.faces,
       ...character.TOPS.flatMap((top) =>
         character.BOTTOMS.flatMap((bottom) =>
-          character.FITS.map((fit) => ({ ...L.busy, top, bottom, topFit: fit, bottomFit: fit, hair: 'longcurly', watch: 'ring', pets: ['tabbycat', 'goldendog', 'horse', 'canary'] }))
+          character.FITS.map((fit) => ({
+            ...L.busy,
+            top,
+            bottom,
+            topFit: fit,
+            bottomFit: fit,
+            hair: 'longcurly',
+            watch: 'ring',
+            pets: ['tabbycat', 'goldendog', 'horse', 'canary'],
+          }))
         )
       ),
     ];
     let compared = 0;
     const ser = (calls) =>
-      calls.map((c) => [c.op, c.args.map((a) => (typeof a === 'number' ? +a.toFixed(4) : a)).join(','), c.shape ?? '', c.paint ? `${c.paint.color}/${c.paint.alpha}/${c.paint.stroke}/${c.paint.cap}` : ''].join(' '));
+      calls.map((c) =>
+        [
+          c.op,
+          c.args.map((a) => (typeof a === 'number' ? +a.toFixed(4) : a)).join(','),
+          c.shape ?? '',
+          c.paint ? `${c.paint.color}/${c.paint.alpha}/${c.paint.stroke}/${c.paint.cap}` : '',
+        ].join(' ')
+      );
     for (const look of looks) {
       for (const motion of MOTIONS) {
         for (const t of QUICK ? [0.4] : [0.1, 0.9, 2.3]) {
@@ -372,9 +470,24 @@ async function main() {
 
   // ---------- 5. Power moves keep the face in view ----------
   section('5. power effects keep the face in view (real drawing, with and without the effects)');
-  const faceCheck = require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'power-face.js')], { encoding: 'utf8' });
-  process.stdout.write(faceCheck.stdout.split('\n').filter((l) => !l.includes('deprecated')).join('\n'));
-  if (faceCheck.status !== 0) fail('power effects over the face', (faceCheck.stderr || 'see above').split('\n').filter((l) => !l.includes('deprecated')).join(' ').slice(0, 300));
+  const faceCheck = require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'power-face.js')], {
+    encoding: 'utf8',
+  });
+  process.stdout.write(
+    faceCheck.stdout
+      .split('\n')
+      .filter((l) => !l.includes('deprecated'))
+      .join('\n')
+  );
+  if (faceCheck.status !== 0)
+    fail(
+      'power effects over the face',
+      (faceCheck.stderr || 'see above')
+        .split('\n')
+        .filter((l) => !l.includes('deprecated'))
+        .join(' ')
+        .slice(0, 300)
+    );
 
   section('result');
   if (failures) {

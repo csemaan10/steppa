@@ -98,11 +98,30 @@ function fakeSkia() {
   const makePath = (d) => {
     const p = {
       __d: d,
-      moveTo(x, y) { checkNum('moveTo', x, y); p.__d += `M${x} ${y}`; return p; },
-      lineTo(x, y) { checkNum('lineTo', x, y); p.__d += `L${x} ${y}`; return p; },
-      quadTo(a, b, x, y) { checkNum('quadTo', a, b, x, y); p.__d += `Q${a} ${b} ${x} ${y}`; return p; },
-      close() { p.__d += 'Z'; return p; },
-      addArc(r, a, s) { checkNum('addArc', r.x, r.y, r.width, r.height, a, s); p.__d += 'arc'; return p; },
+      moveTo(x, y) {
+        checkNum('moveTo', x, y);
+        p.__d += `M${x} ${y}`;
+        return p;
+      },
+      lineTo(x, y) {
+        checkNum('lineTo', x, y);
+        p.__d += `L${x} ${y}`;
+        return p;
+      },
+      quadTo(a, b, x, y) {
+        checkNum('quadTo', a, b, x, y);
+        p.__d += `Q${a} ${b} ${x} ${y}`;
+        return p;
+      },
+      close() {
+        p.__d += 'Z';
+        return p;
+      },
+      addArc(r, a, s) {
+        checkNum('addArc', r.x, r.y, r.width, r.height, a, s);
+        p.__d += 'arc';
+        return p;
+      },
     };
     return p;
   };
@@ -110,14 +129,31 @@ function fakeSkia() {
     Color: (c) => String(c).toUpperCase(),
     Paint: () => {
       const p = {
-        color: '#000000', alpha: 1, stroke: 0, cap: 1, style: 0,
+        color: '#000000',
+        alpha: 1,
+        stroke: 0,
+        cap: 1,
+        style: 0,
         setAntiAlias() {},
-        setColor(c) { p.color = c; },
-        setAlphaf(a) { checkNum('alpha', a); p.alpha = a; },
-        getAlphaf() { return p.alpha; },
-        setStyle(s) { p.style = s; },
-        setStrokeWidth(w) { p.stroke = w; },
-        setStrokeCap(c) { p.cap = c; },
+        setColor(c) {
+          p.color = c;
+        },
+        setAlphaf(a) {
+          checkNum('alpha', a);
+          p.alpha = a;
+        },
+        getAlphaf() {
+          return p.alpha;
+        },
+        setStyle(s) {
+          p.style = s;
+        },
+        setStrokeWidth(w) {
+          p.stroke = w;
+        },
+        setStrokeCap(c) {
+          p.cap = c;
+        },
         setStrokeJoin() {},
       };
       return p;
@@ -155,20 +191,51 @@ function recordingCanvas(checkNum) {
   };
   return {
     calls,
-    get depth() { return depth; },
-    save() { depth++; rec('save', []); },
-    saveLayer() { depth++; rec('save', []); },
-    restore() { depth--; rec('restore', []); },
-    translate(x, y) { rec('translate', [x, y]); },
-    rotate(d, x, y) { rec('rotate', [d, x, y]); },
-    scale(x, y) { rec('scale', [x, y]); },
-    clipRect(r) { rec('clipRect', [r.x, r.y, r.width, r.height]); },
-    clipPath(p) { rec('clipPath', [], null, p.__d); },
-    drawPath(p, paint) { rec('drawPath', [], paint, p.__d); },
-    drawCircle(x, y, r, paint) { rec('drawCircle', [x, y, r], paint); },
-    drawOval(r, paint) { rec('drawOval', [r.x, r.y, r.width, r.height], paint); },
-    drawLine(a, b, c, d, paint) { rec('drawLine', [a, b, c, d], paint); },
-    drawRRect(r, paint) { rec('drawRRect', [r.rect.x, r.rect.y, r.rect.width, r.rect.height, r.rx, r.ry], paint); },
+    get depth() {
+      return depth;
+    },
+    save() {
+      depth++;
+      rec('save', []);
+    },
+    saveLayer() {
+      depth++;
+      rec('save', []);
+    },
+    restore() {
+      depth--;
+      rec('restore', []);
+    },
+    translate(x, y) {
+      rec('translate', [x, y]);
+    },
+    rotate(d, x, y) {
+      rec('rotate', [d, x, y]);
+    },
+    scale(x, y) {
+      rec('scale', [x, y]);
+    },
+    clipRect(r) {
+      rec('clipRect', [r.x, r.y, r.width, r.height]);
+    },
+    clipPath(p) {
+      rec('clipPath', [], null, p.__d);
+    },
+    drawPath(p, paint) {
+      rec('drawPath', [], paint, p.__d);
+    },
+    drawCircle(x, y, r, paint) {
+      rec('drawCircle', [x, y, r], paint);
+    },
+    drawOval(r, paint) {
+      rec('drawOval', [r.x, r.y, r.width, r.height], paint);
+    },
+    drawLine(a, b, c, d, paint) {
+      rec('drawLine', [a, b, c, d], paint);
+    },
+    drawRRect(r, paint) {
+      rec('drawRRect', [r.rect.x, r.rect.y, r.rect.width, r.rect.height, r.rx, r.ry], paint);
+    },
   };
 }
 
