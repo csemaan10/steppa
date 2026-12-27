@@ -173,9 +173,10 @@ async function readAndUpload(userId: string, dates: Date[]): Promise<DaySteps[]>
   let { error } = await supabase.from('daily_steps').upsert(rows, { onConflict: 'user_id,day' });
   // PGRST204: no timezone column yet (before migration 029). Save the steps without it.
   if (error?.code === 'PGRST204') {
-    ({ error } = await supabase
-      .from('daily_steps')
-      .upsert(rows.map(({ timezone: _, ...row }) => row), { onConflict: 'user_id,day' }));
+    ({ error } = await supabase.from('daily_steps').upsert(
+      rows.map(({ timezone: _, ...row }) => row),
+      { onConflict: 'user_id,day' }
+    ));
   }
   if (error) throw new Error(error.message);
   return rows.map(({ day, steps }) => ({ day, steps }));
@@ -251,9 +252,7 @@ export async function updateProfile(
     Pick<Profile, 'display_name' | 'daily_goal' | 'avatar_color' | 'avatar_icon' | 'podium_character' | 'recap_push' | 'pet_push'>
   >
 ): Promise<Profile> {
-  return unwrap<Profile>(
-    await supabase.from('profiles').update(patch).eq('id', id).select('*').single()
-  );
+  return unwrap<Profile>(await supabase.from('profiles').update(patch).eq('id', id).select('*').single());
 }
 
 /** Keeps the profile's IANA time zone in sync with the phone (used to decide when a day is final). */
@@ -318,10 +317,7 @@ export async function getProfileStats(id: string): Promise<ProfileStats> {
 export async function getMyGroups(): Promise<GroupWithCount[]> {
   // RLS only returns groups the current user belongs to.
   const rows = unwrap<(Group & { group_members: { count: number }[] })[]>(
-    await supabase
-      .from('groups')
-      .select('*, group_members(count)')
-      .order('created_at', { ascending: false })
+    await supabase.from('groups').select('*, group_members(count)').order('created_at', { ascending: false })
   );
   return rows.map(({ group_members, ...g }) => ({
     ...g,
@@ -336,9 +332,7 @@ export async function getMyGroups(): Promise<GroupWithCount[]> {
 export async function getMyGroupsWithLatestMessage(
   userId: string
 ): Promise<(GroupWithCount & { latest_message_id: number | null })[]> {
-  const rows = unwrap<
-    (Group & { group_members: { count: number }[]; group_messages: { id: number }[] })[]
-  >(
+  const rows = unwrap<(Group & { group_members: { count: number }[]; group_messages: { id: number }[] })[]>(
     await supabase
       .from('groups')
       .select('*, group_members(count), group_messages(id)')
@@ -358,11 +352,7 @@ export async function getGroup(id: string): Promise<Group> {
   return unwrap<Group>(await supabase.from('groups').select('*').eq('id', id).single());
 }
 
-export async function createGroup(
-  ownerId: string,
-  name: string,
-  description?: string
-): Promise<Group> {
+export async function createGroup(ownerId: string, name: string, description?: string): Promise<Group> {
   return unwrap<Group>(
     await supabase
       .from('groups')
@@ -377,11 +367,7 @@ export async function joinGroup(code: string): Promise<string> {
 }
 
 export async function leaveGroup(groupId: string, userId: string): Promise<void> {
-  const { error } = await supabase
-    .from('group_members')
-    .delete()
-    .eq('group_id', groupId)
-    .eq('user_id', userId);
+  const { error } = await supabase.from('group_members').delete().eq('group_id', groupId).eq('user_id', userId);
   if (error) throw new Error(error.message);
 }
 
@@ -389,9 +375,7 @@ export async function updateGroup(
   groupId: string,
   patch: Partial<Pick<Group, 'name' | 'description' | 'icon' | 'color' | 'invite_code'>>
 ): Promise<Group> {
-  return unwrap<Group>(
-    await supabase.from('groups').update(patch).eq('id', groupId).select('*').single()
-  );
+  return unwrap<Group>(await supabase.from('groups').update(patch).eq('id', groupId).select('*').single());
 }
 
 /** Replaces the invite code so old codes stop working. */
@@ -427,9 +411,7 @@ export async function isRecapReleased(groupId: string, day: string): Promise<boo
 }
 
 async function leaderboardBetween(groupId: string, from: string, to: string): Promise<LeaderboardRow[]> {
-  const rows = unwrap<LeaderboardRow[]>(
-    await supabase.rpc('group_leaderboard', { gid: groupId, from_day: from, to_day: to })
-  );
+  const rows = unwrap<LeaderboardRow[]>(await supabase.rpc('group_leaderboard', { gid: groupId, from_day: from, to_day: to }));
   return rows.map((r) => ({ ...r, total_steps: Number(r.total_steps) }));
 }
 
@@ -438,12 +420,7 @@ async function leaderboardBetween(groupId: string, from: string, to: string): Pr
 /** Most recent messages first. */
 export async function getMessages(groupId: string, limit = 50): Promise<ChatMessage[]> {
   return unwrap<ChatMessage[]>(
-    await supabase
-      .from('group_messages')
-      .select('*')
-      .eq('group_id', groupId)
-      .order('created_at', { ascending: false })
-      .limit(limit)
+    await supabase.from('group_messages').select('*').eq('group_id', groupId).order('created_at', { ascending: false }).limit(limit)
   );
 }
 
@@ -464,11 +441,7 @@ export async function getLatestMessageId(groupId: string, excludeUserId: string)
 
 export async function sendMessage(groupId: string, userId: string, body: string): Promise<ChatMessage> {
   return unwrap<ChatMessage>(
-    await supabase
-      .from('group_messages')
-      .insert({ group_id: groupId, user_id: userId, body: body.trim() })
-      .select('*')
-      .single()
+    await supabase.from('group_messages').insert({ group_id: groupId, user_id: userId, body: body.trim() }).select('*').single()
   );
 }
 
@@ -499,11 +472,7 @@ export async function setReaction(messageId: number, userId: string, emoji: Reac
 }
 
 export async function removeReaction(messageId: number, userId: string): Promise<void> {
-  const { error } = await supabase
-    .from('message_reactions')
-    .delete()
-    .eq('message_id', messageId)
-    .eq('user_id', userId);
+  const { error } = await supabase.from('message_reactions').delete().eq('message_id', messageId).eq('user_id', userId);
   if (error) throw new Error(error.message);
 }
 
@@ -511,9 +480,7 @@ export async function removeReaction(messageId: number, userId: string): Promise
 
 /** Reports a message for review; it's hidden for the reporter right away (by RLS). */
 export async function reportMessage(messageId: number, reporterId: string): Promise<void> {
-  const { error } = await supabase
-    .from('message_reports')
-    .insert({ message_id: messageId, reporter_id: reporterId });
+  const { error } = await supabase.from('message_reports').insert({ message_id: messageId, reporter_id: reporterId });
   // Already reported by this user: treat as done.
   if (error && error.code !== '23505') throw new Error(error.message);
 }
@@ -527,11 +494,7 @@ export async function blockUser(blockerId: string, blockedId: string): Promise<v
 }
 
 export async function unblockUser(blockerId: string, blockedId: string): Promise<void> {
-  const { error } = await supabase
-    .from('blocked_users')
-    .delete()
-    .eq('blocker_id', blockerId)
-    .eq('blocked_id', blockedId);
+  const { error } = await supabase.from('blocked_users').delete().eq('blocker_id', blockerId).eq('blocked_id', blockedId);
   if (error) throw new Error(error.message);
 }
 
@@ -574,13 +537,7 @@ export type CurrentJourney = { journey: Journey; route: Route; steps: number };
  */
 export async function getCurrentJourney(userId: string): Promise<CurrentJourney | null> {
   const journey = unwrap<Journey | null>(
-    await supabase
-      .from('journeys')
-      .select('*')
-      .eq('user_id', userId)
-      .order('id', { ascending: false })
-      .limit(1)
-      .maybeSingle()
+    await supabase.from('journeys').select('*').eq('user_id', userId).order('id', { ascending: false }).limit(1).maybeSingle()
   );
   const route = journey ? getRoute(journey.route) : undefined;
   if (!journey || !route) return null;
@@ -664,13 +621,7 @@ export type GroupJourneyStatus = {
  */
 export async function getGroupJourney(groupId: string): Promise<GroupJourneyStatus | null> {
   const journey = unwrap<GroupJourney | null>(
-    await supabase
-      .from('group_journeys')
-      .select('*')
-      .eq('group_id', groupId)
-      .order('id', { ascending: false })
-      .limit(1)
-      .maybeSingle()
+    await supabase.from('group_journeys').select('*').eq('group_id', groupId).order('id', { ascending: false }).limit(1).maybeSingle()
   );
   const route = journey ? getRoute(journey.route) : undefined;
   if (!journey || !route) return null;
@@ -753,9 +704,7 @@ export async function getMateWorld(userId: string): Promise<WorldStatus | null> 
 
 /** Whether you've adopted a pet yet, without adding up its steps (for Today's invite card). */
 export async function hasWorld(userId: string): Promise<boolean> {
-  const row = unwrap<{ user_id: string } | null>(
-    await supabase.from('worlds').select('user_id').eq('user_id', userId).maybeSingle()
-  );
+  const row = unwrap<{ user_id: string } | null>(await supabase.from('worlds').select('user_id').eq('user_id', userId).maybeSingle());
   return !!row;
 }
 
@@ -774,10 +723,7 @@ export async function startWorld(userId: string, kind: WorldKind, picks: SavedPi
 }
 
 /** Saves choices or records celebrated milestones. */
-export async function updateWorld(
-  userId: string,
-  patch: Partial<Pick<World, 'kind' | 'picks' | 'celebrated'>>
-): Promise<void> {
+export async function updateWorld(userId: string, patch: Partial<Pick<World, 'kind' | 'picks' | 'celebrated'>>): Promise<void> {
   const { error } = await supabase.from('worlds').update(patch).eq('user_id', userId);
   if (error) throw new Error(error.message);
 }
@@ -814,11 +760,7 @@ export async function claimTreats(): Promise<TreatBonus[]> {
 
 /** Your latest bonus treats, newest first. */
 export async function getTreatBonuses(limit = 8): Promise<TreatBonus[]> {
-  const { data, error } = await supabase
-    .from('treat_bonuses')
-    .select('*')
-    .order('id', { ascending: false })
-    .limit(limit);
+  const { data, error } = await supabase.from('treat_bonuses').select('*').order('id', { ascending: false }).limit(limit);
   return error ? [] : (data as TreatBonus[]);
 }
 
@@ -1015,10 +957,8 @@ export function subscribeToMessages(
       onInsert(payload.new as ChatMessage)
     );
   if (onUpdate) {
-    channel = channel.on(
-      'postgres_changes',
-      { event: 'UPDATE', schema: 'public', table: 'group_messages', filter },
-      (payload) => onUpdate(payload.new as ChatMessage)
+    channel = channel.on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'group_messages', filter }, (payload) =>
+      onUpdate(payload.new as ChatMessage)
     );
   }
   if (onDelete) {

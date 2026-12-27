@@ -16,7 +16,11 @@ function turn(deg: number, cx: number, cy: number, ...pts: number[]): number[] {
 /** A closed shape of cubic curves: a start point, then three points (two handles and an end) per curve. */
 function curves(...pts: number[]): string {
   let d = `M${n(pts[0]!)} ${n(pts[1]!)}`;
-  for (let i = 2; i < pts.length; i += 6) d += `C${pts.slice(i, i + 6).map(n).join(' ')}`;
+  for (let i = 2; i < pts.length; i += 6)
+    d += `C${pts
+      .slice(i, i + 6)
+      .map(n)
+      .join(' ')}`;
   return `${d}Z`;
 }
 
@@ -189,7 +193,19 @@ export const FANTASY_ICONS: Record<string, IconPart[]> = {
         'M20 31.5C16 33 11.5 32.5 8.5 29.5',
       stroke: 3.4,
     },
-    { d: [[11, 11], [37, 10], [23.5, 7], [7, 17.5], [41, 15.5], [28.7, 14.5], [8.5, 29.5]].map(([x, y]) => circle(x!, y!, 2.5)).join('') },
+    {
+      d: [
+        [11, 11],
+        [37, 10],
+        [23.5, 7],
+        [7, 17.5],
+        [41, 15.5],
+        [28.7, 14.5],
+        [8.5, 29.5],
+      ]
+        .map(([x, y]) => circle(x!, y!, 2.5))
+        .join(''),
+    },
   ],
   // A tent, its door open, its poles crossed at the top.
   '🏕️': [
@@ -206,8 +222,7 @@ export const FANTASY_ICONS: Record<string, IconPart[]> = {
           curves(
             ...up(24, 3, 30, 8, 31.5, 14, 31.5, 20, 31.5, 25, 31.5, 29, 31.5, 33),
             ...up(26.5, 33, 21.5, 33, 16.5, 33, 16.5, 29, 16.5, 25, 16.5, 20, 16.5, 14, 18, 8, 24, 3)
-          ) +
-          circle(...(up(24, 18) as [number, number]), 3.6),
+          ) + circle(...(up(24, 18) as [number, number]), 3.6),
         holes: true,
       },
       { d: poly(...up(16.5, 23, 10, 31, 10, 38, 16.5, 34)) + poly(...up(31.5, 23, 38, 31, 38, 38, 31.5, 34)) },
@@ -219,7 +234,9 @@ export const FANTASY_ICONS: Record<string, IconPart[]> = {
   // A crystal ball with a shine on it, in its stand.
   '🔮': [
     { d: circle(24, 19, 14.5) + swirl(24, 19, 9.5, 9.5, 200, 250, 2.6) + circle(...at(24, 19, 9.5, 268), 1.5), holes: true },
-    { d: 'M14.8 32.1A16 16 0 0 0 33.2 32.1C33.5 37 36 40 40 41V43C40 44 39 44.5 38 44.5H10C9 44.5 8 44 8 43V41C12 40 14.5 37 14.8 32.1Z' },
+    {
+      d: 'M14.8 32.1A16 16 0 0 0 33.2 32.1C33.5 37 36 40 40 41V43C40 44 39 44.5 38 44.5H10C9 44.5 8 44 8 43V41C12 40 14.5 37 14.8 32.1Z',
+    },
   ],
   // A spotted toadstool.
   '🍄': [
@@ -281,10 +298,7 @@ export const FANTASY_ICONS: Record<string, IconPart[]> = {
     },
   ],
   // A fluffy cloud.
-  '☁️': [
-    { d: circle(13.5, 28, 9) + circle(25, 19.5, 12) + circle(36, 26, 8.5) },
-    { d: roundRect(4, 25, 40, 13, 6.5) },
-  ],
+  '☁️': [{ d: circle(13.5, 28, 9) + circle(25, 19.5, 12) + circle(36, 26, 8.5) }, { d: roundRect(4, 25, 40, 13, 6.5) }],
   // A mermaid's tail rising out of the waves.
   '🧜': [
     { d: 'M9 44.5Q14 41.5 19 44.5T29 44.5T39 44.5', stroke: 2.6, faint: true },

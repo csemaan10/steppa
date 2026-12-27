@@ -61,8 +61,18 @@ export function cross(cx: number, cy: number, size: number, thick: number): stri
   const s = size / 2;
   const t = thick / 2;
   const pts = [
-    [-s, -s + t], [-s + t, -s], [0, -t], [s - t, -s], [s, -s + t], [t, 0],
-    [s, s - t], [s - t, s], [0, t], [-s + t, s], [-s, s - t], [-t, 0],
+    [-s, -s + t],
+    [-s + t, -s],
+    [0, -t],
+    [s - t, -s],
+    [s, -s + t],
+    [t, 0],
+    [s, s - t],
+    [s - t, s],
+    [0, t],
+    [-s + t, s],
+    [-s, s - t],
+    [-t, 0],
   ];
   return poly(...pts.flatMap(([x, y]) => [cx + x!, cy + y!]));
 }

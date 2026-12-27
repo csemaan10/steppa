@@ -102,20 +102,30 @@ function umbrella(x: number, y: number, deg: number) {
 const beach = umbrella(27, 41, -16);
 
 /** A row of bricks `h` tall at `y`, each [from, to] across. */
-const bricks = (y: number, h: number, spans: [number, number][]) =>
-  spans.map(([a, b]) => roundRect(a, y, b - a, h, 0.8)).join('');
+const bricks = (y: number, h: number, spans: [number, number][]) => spans.map(([a, b]) => roundRect(a, y, b - a, h, 0.8)).join('');
 
 /** Little square windows, `size` across, at each [x, y] (their top-left corners). */
 const windows = (size: number, at: [number, number][]) => at.map(([x, y]) => rect(x, y, size, size * 1.4)).join('');
 
 /** A little house: walls from `x`, `w` wide, up to `wall`, with a roof peaking at `peak`; standing on y 43. */
-const house = (x: number, w: number, wall: number, peak: number) =>
-  poly(x, 43, x, wall, x + w / 2, peak, x + w, wall, x + w, 43);
+const house = (x: number, w: number, wall: number, peak: number) => poly(x, 43, x, wall, x + w / 2, peak, x + w, wall, x + w, 43);
 
 /** Half the maple leaf off Canada's flag, from its top point down the right side to the stem. */
 const MAPLE_RIGHT = [
-  [24, 2.5], [26.8, 9], [31, 6.8], [29.3, 17.5], [33.8, 13.8], [35, 16.8], [42.8, 12.6], [40, 20.5], [44.8, 22.6],
-  [35.4, 30.2], [37, 34.6], [26, 32.3], [25, 33], [25.6, 44],
+  [24, 2.5],
+  [26.8, 9],
+  [31, 6.8],
+  [29.3, 17.5],
+  [33.8, 13.8],
+  [35, 16.8],
+  [42.8, 12.6],
+  [40, 20.5],
+  [44.8, 22.6],
+  [35.4, 30.2],
+  [37, 34.6],
+  [26, 32.3],
+  [25, 33],
+  [25.6, 44],
 ] as const;
 
 export const LANDMARK_ICONS: Record<string, IconPart[]> = {
@@ -155,29 +165,86 @@ export const LANDMARK_ICONS: Record<string, IconPart[]> = {
     { d: 'M4 18V5H10.5V12H15.2V5H21.7V12H26.3V5H32.8V12H37.5V5H44V18Z' },
     {
       d:
-        bricks(20, 6.3, [[4, 16], [18.2, 29.8], [32, 44]]) +
-        bricks(28.3, 6.3, [[4, 8.7], [10.9, 22.9], [25.1, 37.1], [39.3, 44]]) +
-        bricks(36.7, 6.3, [[4, 16], [18.2, 29.8], [32, 44]]),
+        bricks(20, 6.3, [
+          [4, 16],
+          [18.2, 29.8],
+          [32, 44],
+        ]) +
+        bricks(28.3, 6.3, [
+          [4, 8.7],
+          [10.9, 22.9],
+          [25.1, 37.1],
+          [39.3, 44],
+        ]) +
+        bricks(36.7, 6.3, [
+          [4, 16],
+          [18.2, 29.8],
+          [32, 44],
+        ]),
     },
   ],
   // A leafy sprig: a curving stem with leaves in pairs and one at the tip.
   '🌿': sprig(
-    [[13, 44], [12, 30], [19, 16], [30, 9]],
-    [[0.3, 13, 6.5], [0.52, 12, 6], [0.74, 10, 5.5]]
+    [
+      [13, 44],
+      [12, 30],
+      [19, 16],
+      [30, 9],
+    ],
+    [
+      [0.3, 13, 6.5],
+      [0.52, 12, 6],
+      [0.74, 10, 5.5],
+    ]
   ),
   // A city skyline: towers of different heights with windows, and a needle tower.
   '🏙️': [
-    { d: rect(3, 22, 8, 22) + windows(1.8, [[5.2, 25.5], [7.8, 25.5], [5.2, 31], [7.8, 31], [5.2, 36.5], [7.8, 36.5]]), holes: true },
+    {
+      d:
+        rect(3, 22, 8, 22) +
+        windows(1.8, [
+          [5.2, 25.5],
+          [7.8, 25.5],
+          [5.2, 31],
+          [7.8, 31],
+          [5.2, 36.5],
+          [7.8, 36.5],
+        ]),
+      holes: true,
+    },
     {
       d:
         rect(13, 10, 9, 34) +
-        windows(1.8, [[15.3, 14], [18.6, 14], [15.3, 19.5], [18.6, 19.5], [15.3, 25], [18.6, 25], [15.3, 30.5], [18.6, 30.5], [15.3, 36], [18.6, 36]]),
+        windows(1.8, [
+          [15.3, 14],
+          [18.6, 14],
+          [15.3, 19.5],
+          [18.6, 19.5],
+          [15.3, 25],
+          [18.6, 25],
+          [15.3, 30.5],
+          [18.6, 30.5],
+          [15.3, 36],
+          [18.6, 36],
+        ]),
       holes: true,
     },
     { d: line(17.5, 9, 17.5, 4) + line(27, 8, 27, 2.5), stroke: 2 },
     { d: rect(25.5, 8, 3, 36) },
     { d: ellipse(27, 17, 4, 2.6) },
-    { d: rect(31, 19, 8, 25) + windows(1.8, [[33.2, 23], [35.8, 23], [33.2, 28.5], [35.8, 28.5], [33.2, 34], [35.8, 34]]), holes: true },
+    {
+      d:
+        rect(31, 19, 8, 25) +
+        windows(1.8, [
+          [33.2, 23],
+          [35.8, 23],
+          [33.2, 28.5],
+          [35.8, 28.5],
+          [33.2, 34],
+          [35.8, 34],
+        ]),
+      holes: true,
+    },
     { d: rect(40.5, 28, 4.5, 16) },
   ],
   // Two mountain peaks, the near one with a jagged band across its top.
@@ -187,10 +254,7 @@ export const LANDMARK_ICONS: Record<string, IconPart[]> = {
     { d: poly(13.6, 20.5, 17.5, 23.5, 20, 21, 22.5, 23.5, 26.4, 20.5, 35, 42, 3, 42) },
   ],
   // A scallop shell, the pilgrims' badge: ribs fanning up from the hinge, with its two little ears.
-  '🐚': [
-    { d: scallopRibs(24, 39, 7, 6) },
-    { d: poly(15.5, 36, 32.5, 36, 28.5, 43.5, 19.5, 43.5) },
-  ],
+  '🐚': [{ d: scallopRibs(24, 39, 7, 6) }, { d: poly(15.5, 36, 32.5, 36, 28.5, 43.5, 19.5, 43.5) }],
   // A horse at full gallop, mane and tail streaming.
   '🐎': [
     { d: 'M12 20.5C8 17 4.5 16 2.5 18C5 19 6.5 21 7.5 24C8.5 22.5 10 22 12 22.5Z' },
@@ -247,7 +311,15 @@ export const LANDMARK_ICONS: Record<string, IconPart[]> = {
   // A rainbow: three bands arching between two clouds.
   '🌈': [
     { d: arc(24, 33, 19, 180, 360) + arc(24, 33, 13.5, 180, 360) + arc(24, 33, 8, 180, 360), stroke: 3.6 },
-    { d: circle(6.5, 36, 4) + circle(12, 33.5, 5.5) + circle(17, 37, 3.8) + circle(41.5, 36, 4) + circle(36, 33.5, 5.5) + circle(31, 37, 3.8) },
+    {
+      d:
+        circle(6.5, 36, 4) +
+        circle(12, 33.5, 5.5) +
+        circle(17, 37, 3.8) +
+        circle(41.5, 36, 4) +
+        circle(36, 33.5, 5.5) +
+        circle(31, 37, 3.8),
+    },
     { d: roundRect(3, 36, 17.5, 5, 2.5) + roundRect(27.5, 36, 17.5, 5, 2.5) },
   ],
   // Hot springs: three wisps of steam rising out of a bath.
@@ -256,18 +328,20 @@ export const LANDMARK_ICONS: Record<string, IconPart[]> = {
     { d: wavy(15.5, 33, 7.5, 3, 4) + wavy(24, 34, 9.5, 3, 4) + wavy(32.5, 33, 7.5, 3, 4), stroke: 3 },
   ],
   // A beach umbrella stuck in the sand.
-  '🏖️': [
-    { d: 'M2 45C8 37 40 37 46 45Z' },
-    { d: beach.pole, stroke: 2.8 },
-    { d: beach.canopy },
-  ],
+  '🏖️': [{ d: 'M2 45C8 37 40 37 46 45Z' }, { d: beach.pole, stroke: 2.8 }, { d: beach.canopy }],
   // A bunch of grapes on its stalk, with a leaf.
   '🍇': [
     {
       d: [
-        [9.6, 15.5], [19.2, 15.5], [28.8, 15.5], [38.4, 15.5],
-        [14.4, 23.8], [24, 23.8], [33.6, 23.8],
-        [19.2, 32.1], [28.8, 32.1],
+        [9.6, 15.5],
+        [19.2, 15.5],
+        [28.8, 15.5],
+        [38.4, 15.5],
+        [14.4, 23.8],
+        [24, 23.8],
+        [33.6, 23.8],
+        [19.2, 32.1],
+        [28.8, 32.1],
         [24, 40.4],
       ]
         .map(([x, y]) => circle(x!, y!, 3.9))
@@ -297,7 +371,11 @@ export const LANDMARK_ICONS: Record<string, IconPart[]> = {
     { d: 'M19 10.5V8.5A5 5 0 0 1 29 8.5V10.5', stroke: 3 },
     { d: roundRect(5.5, 25, 5.5, 15, 2.2) + roundRect(37, 25, 5.5, 15, 2.2) },
     {
-      d: roundRect(9, 10, 30, 34, 9) + roundRect(13.5, 17.5, 21, 2.2, 1.1) + roundRect(14, 26, 20, 13.5, 3.5) + roundRect(16.5, 28.5, 15, 8.5, 2),
+      d:
+        roundRect(9, 10, 30, 34, 9) +
+        roundRect(13.5, 17.5, 21, 2.2, 1.1) +
+        roundRect(14, 26, 20, 13.5, 3.5) +
+        roundRect(16.5, 28.5, 15, 8.5, 2),
       holes: true,
     },
   ],

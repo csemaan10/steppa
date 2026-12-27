@@ -62,11 +62,7 @@ export function periodLabel(scope: Exclude<MedalScope, 'all'>, key: string, toda
 }
 
 /** Each player's medals in a period (or all time, with no period). */
-export function countMedals(
-  medals: readonly MedalDay[],
-  scope: MedalScope,
-  period: string | null
-): Map<string, MedalCount> {
+export function countMedals(medals: readonly MedalDay[], scope: MedalScope, period: string | null): Map<string, MedalCount> {
   const out = new Map<string, MedalCount>();
   for (const m of medals) {
     if (scope !== 'all' && periodOf(scope, m.day) !== period) continue;

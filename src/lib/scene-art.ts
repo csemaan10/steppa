@@ -309,13 +309,19 @@ function crags(p: Painter) {
   p.fill('M0 140C50 128 90 136 140 126S220 120 260 126V200H0Z', '#A6C79E');
   // The Whin Sill: a ridge with a cliff face to the north.
   p.fill(poly(120, 160, 150, 124, 200, 110, 240, 114, 280, 98, 330, 104, 360, 100, 360, 160), '#8DAA84');
-  p.fill(poly(150, 124, 200, 110, 240, 114, 280, 98, 330, 104, 360, 100, 360, 122, 330, 124, 280, 120, 240, 134, 200, 130, 150, 140), '#6E7F67');
+  p.fill(
+    poly(150, 124, 200, 110, 240, 114, 280, 98, 330, 104, 360, 100, 360, 122, 330, 124, 280, 120, 240, 134, 200, 130, 150, 140),
+    '#6E7F67'
+  );
   p.fill('M0 154C80 140 160 154 240 148S330 142 360 150V200H0Z', '#86BD7D');
 }
 
 function mountains(p: Painter) {
   p.fill(poly(0, 132, 36, 104, 70, 118, 118, 64, 160, 108, 198, 88, 250, 42, 298, 94, 332, 78, 360, 98, 360, 200, 0, 200), '#A3B3D3');
-  p.fill(poly(105, 79, 118, 64, 131, 80, 124, 77, 118, 83, 112, 77) + poly(235, 58, 250, 42, 266, 60, 258, 56, 251, 63, 243, 56), '#F4F7FF');
+  p.fill(
+    poly(105, 79, 118, 64, 131, 80, 124, 77, 118, 83, 112, 77) + poly(235, 58, 250, 42, 266, 60, 258, 56, 251, 63, 243, 56),
+    '#F4F7FF'
+  );
   p.fill(poly(0, 156, 44, 126, 92, 146, 150, 114, 206, 150, 262, 124, 318, 146, 360, 130, 360, 200, 0, 200), '#7F9C86');
 }
 
@@ -450,7 +456,13 @@ function dome(p: Painter) {
   p.fill(rect(200, 128, 100, 32), marble);
   p.fill(rect(232, 112, 36, 18), marble);
   p.fill('M230 113Q230 78 250 74Q270 78 270 113Z', '#C8643B');
-  p.fill('M249 75Q244 92 244 113H247Q247 92 250.5 75Z' + 'M240 82Q236 96 236 113H238.5Q238.5 96 242 82Z' + 'M258 82Q262 96 262 113H264.5Q264.5 96 260 82Z', '#F3E6CF', 0.8);
+  p.fill(
+    'M249 75Q244 92 244 113H247Q247 92 250.5 75Z' +
+      'M240 82Q236 96 236 113H238.5Q238.5 96 242 82Z' +
+      'M258 82Q262 96 262 113H264.5Q264.5 96 260 82Z',
+    '#F3E6CF',
+    0.8
+  );
   p.fill(rect(246.5, 64, 7, 11), marble);
   p.fill(poly(245.5, 64, 250, 56, 254.5, 64), '#C8643B');
   p.fill(rect(300, 88, 14, 72), '#EFE3CC');
@@ -511,7 +523,12 @@ function ruins(p: Painter) {
   const blocks: string[] = [];
   for (let y = 142; y < 160; y += 6) blocks.push(rect(176, y, 30, 0.8), rect(300, y, 36, 0.8));
   p.fill(blocks.join(''), '#988A72', 0.7);
-  for (const [x, h] of [[226, 50], [246, 38], [266, 50], [284, 22]] as const) {
+  for (const [x, h] of [
+    [226, 50],
+    [246, 38],
+    [266, 50],
+    [284, 22],
+  ] as const) {
     p.fill(rect(x, BASE - h, 8, h), '#E6DAC2');
     if (h > 30) p.fill(rect(x - 2, BASE - h - 3, 12, 4), '#D8CAB0');
   }
@@ -562,7 +579,8 @@ function pines(p: Painter) {
   const colors = ['#2F6B47', '#3A7D52', '#28603F'];
   // A far row, smaller and paler, then a near row of big ones, mostly to the right.
   for (let x = 4; x < W; x += p.between(10, 16)) pine(p, x, 152, p.between(18, 28), '#4E8A62');
-  for (let x = 170; x < W + 10; x += p.between(16, 26)) pine(p, x, BASE + p.between(0, 4), p.between(36, 62), colors[Math.floor(p.rand() * 3)]!);
+  for (let x = 170; x < W + 10; x += p.between(16, 26))
+    pine(p, x, BASE + p.between(0, 4), p.between(36, 62), colors[Math.floor(p.rand() * 3)]!);
 }
 
 function trees(p: Painter) {
@@ -633,7 +651,11 @@ function falls(p: Painter) {
 /** Amalfi: a rock face falling to the sea, terraced, with pastel houses in tiers and lemon trees. */
 function cliffs(p: Painter) {
   p.fill(poly(176, 160, 186, 130, 204, 112, 226, 96, 250, 70, 286, 52, 330, 44, 360, 40, 360, 160), '#B99C7C');
-  p.fill(poly(204, 112, 226, 96, 250, 70, 286, 52, 330, 44, 360, 40, 360, 54, 324, 58, 290, 70, 258, 92, 232, 114, 212, 128), '#A2856A', 0.85);
+  p.fill(
+    poly(204, 112, 226, 96, 250, 70, 286, 52, 330, 44, 360, 40, 360, 54, 324, 58, 290, 70, 258, 92, 232, 114, 212, 128),
+    '#A2856A',
+    0.85
+  );
   p.fill(poly(196, 130, 236, 104, 262, 84, 300, 66, 360, 58, 360, 66, 302, 76, 266, 94, 240, 114, 204, 138), '#6E9A4E', 0.85);
   // Houses in tiers, each row starting where the rock is low enough for it.
   const colors = ['#F6E3B4', '#F2C6A0', '#FFFFFF', '#E9A99C', '#F4D9A8', '#F7CFC2'];
@@ -764,11 +786,21 @@ function mesas(p: Painter) {
 
 /** Saguaro cacti standing up out of the desert. */
 function cactus(p: Painter) {
-  for (const [x, h] of [[188, 46], [256, 34], [338, 54]] as const) {
+  for (const [x, h] of [
+    [188, 46],
+    [256, 34],
+    [338, 54],
+  ] as const) {
     const green = '#4C8A4A';
     p.fill(rect(x - 3, BASE - h, 6, h + 4) + circle(x, BASE - h, 3), green);
-    p.fill(rect(x - 11, BASE - h * 0.62, 5, h * 0.3) + rect(x - 11, BASE - h * 0.38, 9, 4) + circle(x - 8.5, BASE - h * 0.62, 2.5), green);
-    p.fill(rect(x + 6, BASE - h * 0.75, 5, h * 0.32) + rect(x + 2, BASE - h * 0.48, 9, 4) + circle(x + 8.5, BASE - h * 0.75, 2.5), green);
+    p.fill(
+      rect(x - 11, BASE - h * 0.62, 5, h * 0.3) + rect(x - 11, BASE - h * 0.38, 9, 4) + circle(x - 8.5, BASE - h * 0.62, 2.5),
+      green
+    );
+    p.fill(
+      rect(x + 6, BASE - h * 0.75, 5, h * 0.32) + rect(x + 2, BASE - h * 0.48, 9, 4) + circle(x + 8.5, BASE - h * 0.75, 2.5),
+      green
+    );
   }
 }
 
@@ -815,7 +847,18 @@ function pier(p: Painter) {
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI * 2;
     const [dx, dy] = [Math.cos(a), Math.sin(a)];
-    spokes.push(poly(cx - dy * 0.5, cy + dx * 0.5, cx + dx * r - dy * 0.5, cy + dy * r + dx * 0.5, cx + dx * r + dy * 0.5, cy + dy * r - dx * 0.5, cx + dy * 0.5, cy - dx * 0.5));
+    spokes.push(
+      poly(
+        cx - dy * 0.5,
+        cy + dx * 0.5,
+        cx + dx * r - dy * 0.5,
+        cy + dy * r + dx * 0.5,
+        cx + dx * r + dy * 0.5,
+        cy + dy * r - dx * 0.5,
+        cx + dy * 0.5,
+        cy - dx * 0.5
+      )
+    );
     cars.push(circle(cx + dx * r, cy + dy * r + 3, 2.6));
   }
   p.fill(spokes.join(''), '#ECE6DA', 0.9);
@@ -837,7 +880,11 @@ function balloons(p: Painter) {
     const y = p.between(28, 96);
     const r = p.between(8, 15);
     const [a, b] = colors[i]!;
-    p.fill(circle(x, y, r) + poly(x - r * 0.95, y + r * 0.3, x + r * 0.95, y + r * 0.3, x + r * 0.25, y + r * 1.45, x - r * 0.25, y + r * 1.45), a);
+    p.fill(
+      circle(x, y, r) +
+        poly(x - r * 0.95, y + r * 0.3, x + r * 0.95, y + r * 0.3, x + r * 0.25, y + r * 1.45, x - r * 0.25, y + r * 1.45),
+      a
+    );
     p.fill(rect(x - r * 0.28, y - r, r * 0.56, r * 2.3), b, 0.9);
     p.fill(rect(x - r * 0.22, y + r * 1.6, r * 0.44, r * 0.32), '#7A5636');
   }
@@ -849,7 +896,10 @@ function cadillacs(p: Painter) {
   for (let i = 0; i < 6; i++) {
     const x = 172 + i * 30;
     p.fill(poly(x, BASE + 2, x + 13, BASE + 2, x + 22, BASE - 26, x + 9, BASE - 28), colors[i]!);
-    p.fill(poly(x + 9, BASE - 28, x + 11, BASE - 34, x + 13, BASE - 27.5) + poly(x + 22, BASE - 26, x + 24, BASE - 32, x + 20, BASE - 26.5), colors[i]!);
+    p.fill(
+      poly(x + 9, BASE - 28, x + 11, BASE - 34, x + 13, BASE - 27.5) + poly(x + 22, BASE - 26, x + 24, BASE - 32, x + 20, BASE - 26.5),
+      colors[i]!
+    );
     p.fill(poly(x + 3, BASE - 6, x + 15, BASE - 6, x + 18, BASE - 16, x + 6, BASE - 17), '#2E3440', 0.55);
   }
 }
@@ -858,7 +908,10 @@ function cadillacs(p: Painter) {
 function canyon(p: Painter) {
   p.fill(rect(0, 100, W, 22), '#E7B98A');
   p.fill(poly(0, 122, 360, 122, 360, 132, 300, 136, 250, 128, 200, 138, 140, 130, 80, 140, 0, 134), '#D98C5F');
-  p.fill(poly(0, 134, 80, 140, 140, 130, 200, 138, 250, 128, 300, 136, 360, 132, 360, 150, 290, 146, 230, 156, 170, 146, 110, 156, 0, 150), '#C7704A');
+  p.fill(
+    poly(0, 134, 80, 140, 140, 130, 200, 138, 250, 128, 300, 136, 360, 132, 360, 150, 290, 146, 230, 156, 170, 146, 110, 156, 0, 150),
+    '#C7704A'
+  );
   p.fill(poly(0, 150, 110, 156, 170, 146, 230, 156, 290, 146, 360, 150, 360, 170, 0, 170), '#9E5238');
   p.fill('M0 162C80 158 160 164 240 160S330 157 360 160V164C300 162 240 166 160 168C80 166 40 166 0 166Z', '#5BA2D2');
 }
@@ -955,7 +1008,8 @@ function candycanes(p: Painter) {
       '#FFFFFF'
     );
     const stripes: string[] = [];
-    for (let y = top + 4; y < BASE - 2; y += 11) stripes.push(poly(x - w / 2, y + 4, x + w / 2, y, x + w / 2, y + 4, x - w / 2, y + 8));
+    for (let y = top + 4; y < BASE - 2; y += 11)
+      stripes.push(poly(x - w / 2, y + 4, x + w / 2, y, x + w / 2, y + 4, x - w / 2, y + 8));
     p.fill(stripes.join(''), '#E5304B');
   }
 }
@@ -1136,7 +1190,9 @@ function shellpalace(p: Painter) {
   const ridges: string[] = [];
   for (let i = 1; i < 8; i++) {
     const a = Math.PI + (i * Math.PI) / 8;
-    ridges.push(poly(262, 158, 262 + Math.cos(a) * 46 - 2, 160 + Math.sin(a) * 62, 262 + Math.cos(a) * 46 + 2, 160 + Math.sin(a) * 62));
+    ridges.push(
+      poly(262, 158, 262 + Math.cos(a) * 46 - 2, 160 + Math.sin(a) * 62, 262 + Math.cos(a) * 46 + 2, 160 + Math.sin(a) * 62)
+    );
   }
   p.fill(ridges.join(''), '#E896AE');
   p.fill(circle(262, 98, 9), '#FFF6F0');
@@ -1216,7 +1272,9 @@ function mushrooms(p: Painter) {
     p.fill(poly(x - w * 0.3, BASE, x - w * 0.24, BASE - h * 0.62, x + w * 0.24, BASE - h * 0.62, x + w * 0.3, BASE), '#F4E8D0');
     p.fill(mound(x, BASE - h * 0.58, w * 0.62, h * 0.55), '#E5484D');
     p.fill(
-      circle(x - w * 0.28, BASE - h * 0.78, w * 0.08) + circle(x + w * 0.12, BASE - h * 0.95, w * 0.1) + circle(x + w * 0.36, BASE - h * 0.72, w * 0.06),
+      circle(x - w * 0.28, BASE - h * 0.78, w * 0.08) +
+        circle(x + w * 0.12, BASE - h * 0.95, w * 0.1) +
+        circle(x + w * 0.36, BASE - h * 0.72, w * 0.06),
       '#FFFFFF'
     );
     p.fill(arch(x - w * 0.09, BASE - h * 0.34, w * 0.18, h * 0.34), '#8A5A33');

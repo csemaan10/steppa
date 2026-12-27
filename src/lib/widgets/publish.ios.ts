@@ -65,7 +65,15 @@ function ringImage(v: WidgetView, keep: Set<string>): StepsWidgetProps['ringImag
       const svg = styledRingSvg(v.progress, RING, v.ring, colors);
       const span = Number(/viewBox="\S+ \S+ (\S+)/.exec(svg)?.[1] ?? RING) || RING;
       const px = Math.ceil(span);
-      return { span, file: png(svg.replace(`width="${RING}" height="${RING}"`, `width="${px}" height="${px}"`), { width: px, height: px }, keep, 'ring-') };
+      return {
+        span,
+        file: png(
+          svg.replace(`width="${RING}" height="${RING}"`, `width="${px}" height="${px}"`),
+          { width: px, height: px },
+          keep,
+          'ring-'
+        ),
+      };
     };
     const light = draw(v.light);
     const dark = draw(v.dark);
@@ -130,7 +138,10 @@ function petProps(v: WidgetView, keep: Set<string>, happy = false): PetWidgetPro
  * one as null.
  */
 function storable<P extends object>(entries: WidgetTimelineEntry<P>[]): WidgetTimelineEntry<P>[] {
-  return entries.map((e) => ({ date: e.date, props: JSON.parse(JSON.stringify(e.props, (_key, value) => (value === null ? undefined : value))) as P }));
+  return entries.map((e) => ({
+    date: e.date,
+    props: JSON.parse(JSON.stringify(e.props, (_key, value) => (value === null ? undefined : value))) as P,
+  }));
 }
 
 /** What was last handed to each widget, so a sync that changed nothing doesn't reload them. */

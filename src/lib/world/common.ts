@@ -11,21 +11,7 @@
 // shadow side and a lighter sheen on top. Colours are bright but gentle (pastels, warm wood, fresh
 // greens). Shapes of one colour are joined into one path, so even a fully grown world stays cheap to draw.
 
-import {
-  circle,
-  ellipse,
-  hash,
-  mix,
-  n,
-  poly,
-  rect,
-  ring,
-  seeded,
-  SKY,
-  TINT,
-  type Shape,
-  type TimeOfDay,
-} from '@/lib/scene-art';
+import { circle, ellipse, hash, mix, n, poly, rect, ring, seeded, SKY, TINT, type Shape, type TimeOfDay } from '@/lib/scene-art';
 import { baseOf, itemColour, recolour, type ColourBase } from '@/lib/world/colours';
 import type { Mood } from '@/lib/world/mood';
 
@@ -42,8 +28,8 @@ export const HORIZON = 168;
 
 /** Lifetime steps for each level; every one unlocks something. */
 export const LEVELS = [
-  0, 10_000, 25_000, 50_000, 100_000, 175_000, 250_000, 375_000, 500_000, 750_000, 1_000_000, 1_500_000,
-  2_000_000, 3_000_000, 4_000_000, 5_000_000, 7_500_000, 10_000_000,
+  0, 10_000, 25_000, 50_000, 100_000, 175_000, 250_000, 375_000, 500_000, 750_000, 1_000_000, 1_500_000, 2_000_000, 3_000_000,
+  4_000_000, 5_000_000, 7_500_000, 10_000_000,
 ] as const;
 export const MAX_LEVEL = LEVELS.length - 1;
 /** The levels where a world grows into its next stage (six stages, 0–5). */
@@ -421,11 +407,9 @@ export function drawSky(art: Art) {
       [between(170, 230), between(20, 40), between(0.6, 0.85)],
     ] as const;
     clouds.forEach(([cx, cy, s], i) => {
-      art.move(
-        { type: 'drift', dx: 10 + i * 4, period: 26000 + i * 7000 },
-        () => art.fill(cloud(cx, cy, s), color, 0.88),
-        { delay: i * 3000 }
-      );
+      art.move({ type: 'drift', dx: 10 + i * 4, period: 26000 + i * 7000 }, () => art.fill(cloud(cx, cy, s), color, 0.88), {
+        delay: i * 3000,
+      });
     });
   }
   art.startTint();
@@ -437,14 +421,23 @@ function cloud(cx: number, cy: number, s: number): string {
 
 /** Two rows of soft rolling hills down to the horizon. */
 export function drawHills(art: Art, far = '#B5DCA9', near = '#94C98A') {
-  art.fill(`M0 ${HORIZON - 30}C60 ${HORIZON - 52} 130 ${HORIZON - 34} 190 ${HORIZON - 42}S310 ${HORIZON - 58} 360 ${HORIZON - 36}V${H}H0Z`, far);
-  art.fill(`M0 ${HORIZON - 8}C80 ${HORIZON - 26} 150 ${HORIZON - 10} 230 ${HORIZON - 18}S330 ${HORIZON - 24} 360 ${HORIZON - 12}V${H}H0Z`, near);
+  art.fill(
+    `M0 ${HORIZON - 30}C60 ${HORIZON - 52} 130 ${HORIZON - 34} 190 ${HORIZON - 42}S310 ${HORIZON - 58} 360 ${HORIZON - 36}V${H}H0Z`,
+    far
+  );
+  art.fill(
+    `M0 ${HORIZON - 8}C80 ${HORIZON - 26} 150 ${HORIZON - 10} 230 ${HORIZON - 18}S330 ${HORIZON - 24} 360 ${HORIZON - 12}V${H}H0Z`,
+    near
+  );
 }
 
 /** The lawn from the horizon down, with a lighter strip of light across it and a few tufts. */
 export function drawLawn(art: Art, color = '#7DBE6E') {
   art.fill(`M0 ${HORIZON}C90 ${HORIZON - 6} 250 ${HORIZON + 4} 360 ${HORIZON - 2}V${H}H0Z`, color);
-  art.fill(`M0 ${HORIZON + 34}C110 ${HORIZON + 22} 250 ${HORIZON + 40} 360 ${HORIZON + 28}V${HORIZON + 46}C240 ${HORIZON + 56} 120 ${HORIZON + 38} 0 ${HORIZON + 50}Z`, lighter(color, 0.12));
+  art.fill(
+    `M0 ${HORIZON + 34}C110 ${HORIZON + 22} 250 ${HORIZON + 40} 360 ${HORIZON + 28}V${HORIZON + 46}C240 ${HORIZON + 56} 120 ${HORIZON + 38} 0 ${HORIZON + 50}Z`,
+    lighter(color, 0.12)
+  );
   const tufts: string[] = [];
   for (let i = 0; i < 14; i++) {
     const x = art.between(6, W - 6);
@@ -482,15 +475,27 @@ export function drawRainbow(art: Art, cx = 110, cy = HORIZON - 6, r = 120) {
 export function drawBalloon(art: Art, x: number, y: number, s: number, colors: readonly [string, string] = ['#FF8FA3', '#FFE08A']) {
   art.move({ type: 'bob', dy: 4, period: 5200 }, () => {
     const r = 15 * s;
-    art.fill(`M${n(x - r)} ${n(y)}A${n(r)} ${n(r)} 0 1 1 ${n(x + r)} ${n(y)}C${n(x + r)} ${n(y + r * 0.8)} ${n(x + r * 0.35)} ${n(y + r * 1.15)} ${n(x + r * 0.3)} ${n(y + r * 1.35)}H${n(x - r * 0.3)}C${n(x - r * 0.35)} ${n(y + r * 1.15)} ${n(x - r)} ${n(y + r * 0.8)} ${n(x - r)} ${n(y)}Z`, colors[0]);
-    art.fill(`M${n(x - r * 0.3)} ${n(y - r)}C${n(x - r * 0.45)} ${n(y)} ${n(x - r * 0.25)} ${n(y + r)} ${n(x - r * 0.12)} ${n(y + r * 1.35)}H${n(x + r * 0.12)}C${n(x + r * 0.25)} ${n(y + r)} ${n(x + r * 0.45)} ${n(y)} ${n(x + r * 0.3)} ${n(y - r)}Z`, colors[1]);
+    art.fill(
+      `M${n(x - r)} ${n(y)}A${n(r)} ${n(r)} 0 1 1 ${n(x + r)} ${n(y)}C${n(x + r)} ${n(y + r * 0.8)} ${n(x + r * 0.35)} ${n(y + r * 1.15)} ${n(x + r * 0.3)} ${n(y + r * 1.35)}H${n(x - r * 0.3)}C${n(x - r * 0.35)} ${n(y + r * 1.15)} ${n(x - r)} ${n(y + r * 0.8)} ${n(x - r)} ${n(y)}Z`,
+      colors[0]
+    );
+    art.fill(
+      `M${n(x - r * 0.3)} ${n(y - r)}C${n(x - r * 0.45)} ${n(y)} ${n(x - r * 0.25)} ${n(y + r)} ${n(x - r * 0.12)} ${n(y + r * 1.35)}H${n(x + r * 0.12)}C${n(x + r * 0.25)} ${n(y + r)} ${n(x + r * 0.45)} ${n(y)} ${n(x + r * 0.3)} ${n(y - r)}Z`,
+      colors[1]
+    );
     art.fill(rect(x - r * 0.28, y + r * 1.35, r * 0.06, r * 0.5) + rect(x + r * 0.22, y + r * 1.35, r * 0.06, r * 0.5), '#8D6E63');
     art.fill(roundRect(x - r * 0.32, y + r * 1.8, r * 0.64, r * 0.45, r * 0.08), '#B07A4F');
   });
 }
 
 /** Two kites on long strings, swaying. */
-export function drawKites(art: Art, anchors: readonly (readonly [number, number])[] = [[60, 205], [250, 200]]) {
+export function drawKites(
+  art: Art,
+  anchors: readonly (readonly [number, number])[] = [
+    [60, 205],
+    [250, 200],
+  ]
+) {
   const kites = [
     { dx: 30, dy: -150, color: '#FF8FA3', tail: '#FFD36E' },
     { dx: -26, dy: -128, color: '#7FC8F8', tail: '#FF9E7A' },
@@ -502,7 +507,11 @@ export function drawKites(art: Art, anchors: readonly (readonly [number, number]
     art.move(
       { type: 'sway', deg: 3, x: ax, y: ay, period: 4200 + i * 900 },
       () => {
-        art.fill(`M${n(ax)} ${n(ay)}Q${n((ax + x) / 2 + 12)} ${n((ay + y) / 2)} ${n(x)} ${n(y + 13)}l0.6 0Q${n((ax + x) / 2 + 13)} ${n((ay + y) / 2)} ${n(ax + 0.6)} ${n(ay)}Z`, '#FFFFFF', 0.7);
+        art.fill(
+          `M${n(ax)} ${n(ay)}Q${n((ax + x) / 2 + 12)} ${n((ay + y) / 2)} ${n(x)} ${n(y + 13)}l0.6 0Q${n((ax + x) / 2 + 13)} ${n((ay + y) / 2)} ${n(ax + 0.6)} ${n(ay)}Z`,
+          '#FFFFFF',
+          0.7
+        );
         art.fill(poly(x, y - 12, x + 9, y, x, y + 13, x - 9, y), k.color);
         art.fill(poly(x, y - 12, x + 9, y, x, y), lighter(k.color, 0.3));
         art.fill(`M${n(x)} ${n(y + 13)}q-4 8 2 14q5 7 -1 14l1 0q6 -7 1 -14q-6 -6 -2 -14Z`, k.tail);

@@ -58,7 +58,10 @@ export function inCrop(crop: Crop, x: number, y: number): { x: number; y: number
  * Where the pet is in `crop`, as shares: the box to tap (a little bigger than the pet, so it's easy
  * to hit) and the top of its head, for its speech bubble.
  */
-export function petSpot(art: WorldArt, crop: Crop): { box: { x: number; y: number; w: number; h: number }; head: { x: number; y: number } } | null {
+export function petSpot(
+  art: WorldArt,
+  crop: Crop
+): { box: { x: number; y: number; w: number; h: number }; head: { x: number; y: number } } | null {
   if (!art.pet) return null;
   const [x, y, w, h] = art.pet.box;
   const pad = Math.max(w, h) * 0.2;
@@ -99,7 +102,10 @@ export function sceneSvg(art: WorldArt, crop: Crop, width: number, height: numbe
   });
   if (happy && art.pet) {
     const [hx, hy] = art.pet.head;
-    body.push(`<path d="${heart(hx - 14, hy - 12, 6)}" fill="#FF6B8A"/>`, `<path d="${heart(hx + 12, hy - 20, 4.5)}" fill="#FF8FA3" opacity="0.9"/>`);
+    body.push(
+      `<path d="${heart(hx - 14, hy - 12, 6)}" fill="#FF6B8A"/>`,
+      `<path d="${heart(hx + 12, hy - 20, 4.5)}" fill="#FF8FA3" opacity="0.9"/>`
+    );
   }
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${crop.join(' ')}" preserveAspectRatio="xMidYMid slice">` +
@@ -111,7 +117,12 @@ export function sceneSvg(art: WorldArt, crop: Crop, width: number, height: numbe
  * The step ring as an SVG, matching the Today ring: the goal's share in `primary`, and past the goal
  * a full ring with the extra lap over it in `over`. `size` is the drawn width in pixels.
  */
-export function ringSvg(progress: number, size: number, colors: { primary: string; over: string; track: string; trackAlpha?: number }, stroke = 0.1): string {
+export function ringSvg(
+  progress: number,
+  size: number,
+  colors: { primary: string; over: string; track: string; trackAlpha?: number },
+  stroke = 0.1
+): string {
   const width = size * stroke;
   const r = (size - width) / 2;
   const c = size / 2;
@@ -124,7 +135,10 @@ export function ringSvg(progress: number, size: number, colors: { primary: strin
       ? ''
       : `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-dasharray="${length} ${lap}" stroke-dashoffset="${-width / 2}" transform="rotate(-90 ${c} ${c})"/>`;
   };
-  const first = progress >= 1 ? `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${colors.primary}" stroke-width="${width}"/>` : arc(progress, colors.primary);
+  const first =
+    progress >= 1
+      ? `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${colors.primary}" stroke-width="${width}"/>`
+      : arc(progress, colors.primary);
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">` +
     `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${colors.track}" stroke-opacity="${colors.trackAlpha ?? 1}" stroke-width="${width}"/>` +
@@ -139,7 +153,12 @@ export function ringSvg(progress: number, size: number, colors: { primary: strin
  * three glows. Each glow reaches a share of the distance to its farthest corner, as CSS's
  * `radial-gradient(circle at …)` does on the app's screens.
  */
-export function backgroundSvg(background: string, glows: readonly { color: string; alpha: number; x: number; y: number; reach: number }[], width: number, height: number): string {
+export function backgroundSvg(
+  background: string,
+  glows: readonly { color: string; alpha: number; x: number; y: number; reach: number }[],
+  width: number,
+  height: number
+): string {
   const defs: string[] = [];
   const fills: string[] = [];
   glows.forEach((g, i) => {

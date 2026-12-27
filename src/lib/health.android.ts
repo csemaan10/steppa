@@ -34,10 +34,8 @@ export async function isHealthAvailable(): Promise<boolean> {
 
 type GrantedPermission = { accessType: string; recordType: string };
 
-const hasStepsRead = (perms: GrantedPermission[]) =>
-  perms.some((p) => p.recordType === 'Steps' && p.accessType === 'read');
-const hasBackgroundRead = (perms: GrantedPermission[]) =>
-  perms.some((p) => p.recordType === 'BackgroundAccessPermission');
+const hasStepsRead = (perms: GrantedPermission[]) => perms.some((p) => p.recordType === 'Steps' && p.accessType === 'read');
+const hasBackgroundRead = (perms: GrantedPermission[]) => perms.some((p) => p.recordType === 'BackgroundAccessPermission');
 
 /** Set once we've asked for background access, so users who decline aren't asked on every sync. */
 const BACKGROUND_ASKED_KEY = 'steppa:hc-background-asked';
@@ -164,7 +162,10 @@ export async function diagnoseToday(): Promise<DiagnosticLine[]> {
   const end = addDays(start, 1);
   const lines: DiagnosticLine[] = [
     { label: 'Checked at', value: now.toString() },
-    { label: 'Time zone', value: `${Intl.DateTimeFormat().resolvedOptions().timeZone} (UTC${-now.getTimezoneOffset() / 60 >= 0 ? '+' : ''}${-now.getTimezoneOffset() / 60})` },
+    {
+      label: 'Time zone',
+      value: `${Intl.DateTimeFormat().resolvedOptions().timeZone} (UTC${-now.getTimezoneOffset() / 60 >= 0 ? '+' : ''}${-now.getTimezoneOffset() / 60})`,
+    },
     { label: 'Day window', value: `${start.toString()} → ${end.toString()}` },
   ];
   try {

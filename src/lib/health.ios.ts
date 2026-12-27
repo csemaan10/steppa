@@ -108,7 +108,10 @@ export async function diagnoseToday(): Promise<DiagnosticLine[]> {
   const end = addDays(start, 1);
   const lines: DiagnosticLine[] = [
     { label: 'Checked at', value: now.toString() },
-    { label: 'Time zone', value: `${Intl.DateTimeFormat().resolvedOptions().timeZone} (UTC${-now.getTimezoneOffset() / 60 >= 0 ? '+' : ''}${-now.getTimezoneOffset() / 60})` },
+    {
+      label: 'Time zone',
+      value: `${Intl.DateTimeFormat().resolvedOptions().timeZone} (UTC${-now.getTimezoneOffset() / 60 >= 0 ? '+' : ''}${-now.getTimezoneOffset() / 60})`,
+    },
     { label: 'Day window', value: `${start.toString()} → ${end.toString()}` },
   ];
   lines.push({ label: 'Phone unlocked', value: canReadHealthNow() ? 'yes' : 'no' });
@@ -127,7 +130,10 @@ export async function diagnoseToday(): Promise<DiagnosticLine[]> {
   });
   await attempt('Day total (Fitness method)', async () => {
     const buckets = await queryStatisticsCollectionForQuantity(STEP_COUNT, ['cumulativeSum'], start, { day: 1 }, { filter });
-    return buckets.map((b) => `${b.startDate ? toDayKey(b.startDate) : '?'}: ${Math.round(b.sumQuantity?.quantity ?? 0)}`).join('; ') || 'no data';
+    return (
+      buckets.map((b) => `${b.startDate ? toDayKey(b.startDate) : '?'}: ${Math.round(b.sumQuantity?.quantity ?? 0)}`).join('; ') ||
+      'no data'
+    );
   });
   await attempt('By source', async () => {
     const perSource = await queryStatisticsForQuantitySeparateBySource(STEP_COUNT, ['cumulativeSum'], { filter });

@@ -7,8 +7,20 @@ import 'expo-sqlite/localStorage/install';
  * facial hair, top, bottom and fit, so no combination pokes through.
  */
 export const COSTUMES = [
-  'armour', 'captain', 'thunder', 'claws', 'visor', 'ironmask',
-  'cards', 'panther', 'wings', 'horns', 'magnet', 'weather', 'web', 'four',
+  'armour',
+  'captain',
+  'thunder',
+  'claws',
+  'visor',
+  'ironmask',
+  'cards',
+  'panther',
+  'wings',
+  'horns',
+  'magnet',
+  'weather',
+  'web',
+  'four',
 ] as const;
 export type CostumeKey = (typeof COSTUMES)[number];
 

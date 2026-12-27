@@ -21,10 +21,24 @@ const field = (color: string): ColorPart => ({ d: rect(FLAG.x, FLAG.y, FLAG.w, F
 /** The maple leaf, `s` tall, centred on (cx, cy): three lobes up top, two small ones, and a stem. */
 function mapleLeaf(cx: number, cy: number, s: number): string {
   const right = [
-    [0, -0.5], [0.09, -0.33], [0.18, -0.37], [0.14, -0.12], [0.3, -0.27], [0.33, -0.18], [0.48, -0.21],
-    [0.4, -0.04], [0.45, 0.02], [0.24, 0.17], [0.27, 0.27], [0.04, 0.23], [0.04, 0.5],
+    [0, -0.5],
+    [0.09, -0.33],
+    [0.18, -0.37],
+    [0.14, -0.12],
+    [0.3, -0.27],
+    [0.33, -0.18],
+    [0.48, -0.21],
+    [0.4, -0.04],
+    [0.45, 0.02],
+    [0.24, 0.17],
+    [0.27, 0.27],
+    [0.04, 0.23],
+    [0.04, 0.5],
   ];
-  const left = right.slice(1).reverse().map(([x, y]) => [-x!, y!]);
+  const left = right
+    .slice(1)
+    .reverse()
+    .map(([x, y]) => [-x!, y!]);
   return poly(...[...right, ...left].flatMap(([x, y]) => [cx + x! * s, cy + y! * s]));
 }
 
@@ -62,11 +76,19 @@ export const COUNTRY_FLAGS: Record<string, ColorPart[]> = {
   '🇨🇳': [
     field(RED),
     { d: star(11, 18, 5.6), color: YELLOW },
-    { d: [[18, 12.5], [21, 16], [21, 20.5], [18, 24]].map(([x, y]) => star(x!, y!, 1.8)).join(''), color: YELLOW },
+    {
+      d: [
+        [18, 12.5],
+        [21, 16],
+        [21, 20.5],
+        [18, 24],
+      ]
+        .map(([x, y]) => star(x!, y!, 1.8))
+        .join(''),
+      color: YELLOW,
+    },
   ],
 };
 
 /** Each fantasy land's sky (its flag's colours), keyed by the land's flag emoji, which is also its emblem. */
-export const LAND_SKIES: Record<string, Sky> = Object.fromEntries(
-  FANTASY_LANDS.map((land) => [land.flag, land.stops[0]!.sky])
-);
+export const LAND_SKIES: Record<string, Sky> = Object.fromEntries(FANTASY_LANDS.map((land) => [land.flag, land.stops[0]!.sky]));

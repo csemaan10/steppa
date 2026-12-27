@@ -169,10 +169,14 @@ function bands(centre: readonly (readonly [number, number])[], width: number, th
     const [cx, cy] = [(x0 + x1) / 2, (y0 + y1) / 2];
     const [w, t] = [width / 2, thick / 2];
     d += poly(
-      cx + nx * w - dx * t, cy + ny * w - dy * t,
-      cx + nx * w + dx * t, cy + ny * w + dy * t,
-      cx - nx * w + dx * t, cy - ny * w + dy * t,
-      cx - nx * w - dx * t, cy - ny * w - dy * t
+      cx + nx * w - dx * t,
+      cy + ny * w - dy * t,
+      cx + nx * w + dx * t,
+      cy + ny * w + dy * t,
+      cx - nx * w + dx * t,
+      cy - ny * w + dy * t,
+      cx - nx * w - dx * t,
+      cy - ny * w - dy * t
     );
   }
   return d;
@@ -251,7 +255,8 @@ function coatFor(species: Species, id: string | undefined): Coat {
     // Pink ears and cream horns suit every coat; the bits that match the fur follow it.
     if (species === 'bear' || species === 'lion' || species === 'cheetah' || species === 'fish') inner = lighter(main, 0.4);
     if (species === 'fox' || species === 'tiger') inner = coat.belly;
-    if (!wild) tips = species === 'fish' ? lighter(main, 0.3) : darker(main, species === 'fox' ? 0.45 : species === 'horse' ? 0.5 : 0.16);
+    if (!wild)
+      tips = species === 'fish' ? lighter(main, 0.3) : darker(main, species === 'fox' ? 0.45 : species === 'horse' ? 0.5 : 0.16);
   }
   return {
     main,
@@ -271,7 +276,11 @@ type Marks = 'none' | 'cat' | 'stripes' | 'spots' | 'patches' | 'socks' | 'dog' 
 function marksFor(species: Species, pattern: string | undefined): Marks {
   if (pattern === 'tabby') return 'stripes';
   if (pattern === 'spots' || pattern === 'patches' || pattern === 'socks') return pattern;
-  return ({ cat: 'cat', dog: 'dog', fox: 'fox', tiger: 'stripes', cheetah: 'spots', horse: 'blaze' } as Partial<Record<Species, Marks>>)[species] ?? 'none';
+  return (
+    ({ cat: 'cat', dog: 'dog', fox: 'fox', tiger: 'stripes', cheetah: 'spots', horse: 'blaze' } as Partial<Record<Species, Marks>>)[
+      species
+    ] ?? 'none'
+  );
 }
 
 /** Patch colours: ginger and dark grey on a pale coat (a calico), white on anything darker. */
@@ -342,7 +351,16 @@ const MANE = [0, 37, 42, 46, 49, 52];
 // spots, and the tip.
 const CAT_TAIL = 'M10 -10C26 -8 36 -18 33 -38C32 -45 38 -49 41 -43C46 -24 36 -2 12 -3Z';
 const CAT_TIP = 'M33.6 -36C33 -40 33 -43 34 -45L40.6 -44.2C42.4 -40 42.8 -37 42.8 -34Z';
-const CAT_LINE = [[11, -6.5], [17.5, -7.7], [24, -8.6], [29.5, -11.5], [33.5, -16], [36, -21.5], [37.3, -27], [37.6, -33]] as const;
+const CAT_LINE = [
+  [11, -6.5],
+  [17.5, -7.7],
+  [24, -8.6],
+  [29.5, -11.5],
+  [33.5, -16],
+  [36, -21.5],
+  [37.3, -27],
+  [37.6, -33],
+] as const;
 
 const TAILS: Partial<Record<Species, { d: string; tip?: string; line: readonly (readonly [number, number])[]; width: number }>> = {
   cat: { d: CAT_TAIL, tip: CAT_TIP, line: CAT_LINE, width: 7.6 },
@@ -351,17 +369,38 @@ const TAILS: Partial<Record<Species, { d: string; tip?: string; line: readonly (
   dog: {
     d: 'M13 -13C23 -15 29 -25 28 -36C28 -41 33.5 -41 34 -36C35 -22 28 -10 14 -7Z',
     tip: 'M28.1 -35.4C28.2 -41 33.6 -41.2 34 -36C34.1 -34.6 34.1 -33.4 34 -32Z',
-    line: [[13.5, -10], [20, -12.5], [25, -17], [28.5, -23], [30.5, -29], [31, -35]],
+    line: [
+      [13.5, -10],
+      [20, -12.5],
+      [25, -17],
+      [28.5, -23],
+      [30.5, -29],
+      [31, -35],
+    ],
     width: 5,
   },
   fox: {
     d: 'M8 -7C28 -1 48 -14 47 -39C46 -48 40 -54 35 -52C41 -38 32 -20 11 -17Z',
-    line: [[10, -12], [20, -12], [30, -16], [37, -23], [41, -31], [42, -39]],
+    line: [
+      [10, -12],
+      [20, -12],
+      [30, -16],
+      [37, -23],
+      [41, -31],
+      [42, -39],
+    ],
     width: 9,
   },
   dragon: {
     d: 'M10 -6C26 2 42 0 49 -12C50 -15 54 -14 53 -10C48 4 28 8 9 1Z',
-    line: [[10, -2.5], [18, 0.5], [27, 2], [36, 1], [43, -2.5], [49, -8]],
+    line: [
+      [10, -2.5],
+      [18, 0.5],
+      [27, 2],
+      [36, 1],
+      [43, -2.5],
+      [49, -8],
+    ],
     width: 5.4,
   },
   horse: {
@@ -371,7 +410,14 @@ const TAILS: Partial<Record<Species, { d: string; tip?: string; line: readonly (
   },
   lion: {
     d: 'M11 -8C24 -6 33 -14 35 -28C35.6 -32 38.6 -32 38.4 -28C37 -12 26 -3 11 -4Z',
-    line: [[12, -6], [19, -6.5], [26, -9], [31, -13.5], [34.5, -19.5], [36.6, -25]],
+    line: [
+      [12, -6],
+      [19, -6.5],
+      [26, -9],
+      [31, -13.5],
+      [34.5, -19.5],
+      [36.6, -25],
+    ],
     width: 3,
   },
 };
@@ -382,7 +428,11 @@ function tail(body: Pen, look: Look) {
   if (look.species === 'horse') {
     // A flowing tail in the mane's colour, with a lighter strand.
     body.fill(shape.d, look.coat.mane);
-    body.fill('M16 -15C25 -19 34 -18 37 -11C38.6 -7 38.4 -3 37 0C36 -5 33 -10 27 -12C23 -13 19 -13 16 -13Z', lighter(look.coat.mane, 0.18), 0.8);
+    body.fill(
+      'M16 -15C25 -19 34 -18 37 -11C38.6 -7 38.4 -3 37 0C36 -5 33 -10 27 -12C23 -13 19 -13 16 -13Z',
+      lighter(look.coat.mane, 0.18),
+      0.8
+    );
     return;
   }
   const { main, belly, tips, mark, mane } = look.coat;
@@ -390,19 +440,16 @@ function tail(body: Pen, look: Look) {
   const { line, width } = shape;
   if (look.marks === 'stripes') body.fill(bands(line, width * 0.95, 2.4, 1), mark);
   if (look.marks === 'spots') {
-    const spots = line.slice(1).filter((_, i) => i % 2 === 0).map(([x, y], i) => circle(x + (i % 2 ? 1 : -1), y, width * 0.17));
+    const spots = line
+      .slice(1)
+      .filter((_, i) => i % 2 === 0)
+      .map(([x, y], i) => circle(x + (i % 2 ? 1 : -1), y, width * 0.17));
     body.fill(spots.join(''), mark);
   }
   if (look.species === 'cheetah' && look.marks === 'spots') body.fill(bands(line.slice(-4), width * 0.95, 2.2), mark);
   // The tip: white socks, a tiger's black tip, a ginger cat's darker one, a fox's white brush.
   const tipColor =
-    look.marks === 'socks' || look.species === 'cheetah'
-      ? SOCK
-      : look.marks === 'stripes'
-        ? mark
-        : look.marks === 'cat'
-          ? tips
-          : null;
+    look.marks === 'socks' || look.species === 'cheetah' ? SOCK : look.marks === 'stripes' ? mark : look.marks === 'cat' ? tips : null;
   if (look.species === 'fox') body.fill('M35 -52C40 -54 46 -48 47 -39C46.6 -36 46 -34 45 -32C43 -38 40 -43 35.5 -45Z', belly);
   else if (look.species === 'lion') body.fill(circle(37, -31, 4.4) + circle(39.5, -34, 3.6) + circle(35, -35, 3.4), tipColor ?? mane);
   else if (look.species === 'dragon') body.fill(poly(47.5, -11, 52, -25, 60.5, -13, 54, -8), tipColor ?? tips);
@@ -422,8 +469,16 @@ function backEars(head: Pen, look: Look) {
       head.fill(both('M-28.5 -90L-28 -102Q-27 -105 -24 -103.5L-19 -96Z'), tips);
       break;
     case 'bunny':
-      head.fill('M-18 -78C-31 -101 -30 -131 -19 -134C-8 -136 -5 -108 -6 -80Z' + place('M-18 -78C-28 -100 -24 -128 -13 -132C-2 -135 -3 -106 -6 -80Z', 0, 0, -1), main);
-      head.fill('M-15.5 -85C-24 -104 -24 -125 -18.5 -127.5C-12 -129 -9.5 -108 -9.5 -87Z' + place('M-15 -85C-21 -103 -19 -122 -13 -125.5C-6.5 -128 -8 -106 -9.5 -87Z', 0, 0, -1), inner);
+      head.fill(
+        'M-18 -78C-31 -101 -30 -131 -19 -134C-8 -136 -5 -108 -6 -80Z' +
+          place('M-18 -78C-28 -100 -24 -128 -13 -132C-2 -135 -3 -106 -6 -80Z', 0, 0, -1),
+        main
+      );
+      head.fill(
+        'M-15.5 -85C-24 -104 -24 -125 -18.5 -127.5C-12 -129 -9.5 -108 -9.5 -87Z' +
+          place('M-15 -85C-21 -103 -19 -122 -13 -125.5C-6.5 -128 -8 -106 -9.5 -87Z', 0, 0, -1),
+        inner
+      );
       break;
     case 'bear':
       head.fill(circle(-23, -80, 9.5) + circle(23, -80, 9.5), main);
@@ -481,7 +536,11 @@ function horseManeBack(head: Pen, look: Look) {
       'M2 -88C24 -94 40 -80 39 -62C38.5 -52 41 -44 36 -37C33 -42 30 -46 27 -50Z',
     mane
   );
-  head.fill('M-8 -89C-26 -90 -36 -78 -35 -62C-34 -52 -37 -44 -34 -36C-32 -44 -31 -52 -31 -60C-31 -72 -24 -82 -8 -86Z', lighter(mane, 0.16), 0.8);
+  head.fill(
+    'M-8 -89C-26 -90 -36 -78 -35 -62C-34 -52 -37 -44 -34 -36C-32 -44 -31 -52 -31 -60C-31 -72 -24 -82 -8 -86Z',
+    lighter(mane, 0.16),
+    0.8
+  );
 }
 
 /** A pony's forelock: a fluffy tuft swept over its forehead. */
@@ -502,7 +561,9 @@ function headMarks(head: Pen, look: Look) {
   switch (look.marks) {
     case 'cat':
       head.fill(
-        poly(-8.2, -83.2, -6, -76.5, -3.8, -83.6) + poly(-2.2, -84, 0, -75, 2.2, -84) + poly(3.8, -83.6, 6, -76.5, 8.2, -83.2) +
+        poly(-8.2, -83.2, -6, -76.5, -3.8, -83.6) +
+          poly(-2.2, -84, 0, -75, 2.2, -84) +
+          poly(3.8, -83.6, 6, -76.5, 8.2, -83.2) +
           both(poly(-30.6, -63, -23, -61.5, -30.9, -60) + poly(-30.9, -56, -24, -55.4, -30.4, -53)),
         mark
       );
@@ -523,8 +584,15 @@ function headMarks(head: Pen, look: Look) {
       break;
     case 'spots':
       head.fill(
-        circle(-21, -71, 2.2) + circle(-26, -63.5, 1.7) + circle(-7.5, -79, 1.7) + circle(4, -80.5, 2) + circle(14.5, -76, 1.8) +
-          circle(22, -69.5, 2.1) + circle(26.4, -61.5, 1.6) + circle(-14.5, -77, 1.5) + circle(-0.8, -74.5, 1.3),
+        circle(-21, -71, 2.2) +
+          circle(-26, -63.5, 1.7) +
+          circle(-7.5, -79, 1.7) +
+          circle(4, -80.5, 2) +
+          circle(14.5, -76, 1.8) +
+          circle(22, -69.5, 2.1) +
+          circle(26.4, -61.5, 1.6) +
+          circle(-14.5, -77, 1.5) +
+          circle(-0.8, -74.5, 1.3),
         mark
       );
       break;
@@ -551,7 +619,11 @@ function bodyMarks(body: Pen, look: Look) {
   const { mark } = look.coat;
   if (look.marks === 'stripes') {
     body.fill(
-      both(poly(-20.4, -31, -11.5, -28.6, -20.1, -26.8) + poly(-20.6, -23.5, -12, -21.8, -20.4, -19.5) + poly(-20, -15.8, -12.5, -14.6, -19.4, -12)),
+      both(
+        poly(-20.4, -31, -11.5, -28.6, -20.1, -26.8) +
+          poly(-20.6, -23.5, -12, -21.8, -20.4, -19.5) +
+          poly(-20, -15.8, -12.5, -14.6, -19.4, -12)
+      ),
       mark
     );
   }
@@ -580,9 +652,18 @@ function eyes(head: Pen, look: Look) {
     }
   };
   if (look.coat.dark) head.fill(circle(-12.5, -57, 5.8) + circle(12.5, -57, 5.8), lighter(look.coat.main, 0.24));
-  pair((x) => circle(x, -57, 4.8), (iris) => darker(iris, 0.6));
-  pair((x) => circle(x, -57, 3.9), (iris) => iris);
-  pair((x) => ellipse(x, -55.2, 2.7, 1.5), (iris) => lighter(iris, 0.38));
+  pair(
+    (x) => circle(x, -57, 4.8),
+    (iris) => darker(iris, 0.6)
+  );
+  pair(
+    (x) => circle(x, -57, 3.9),
+    (iris) => iris
+  );
+  pair(
+    (x) => ellipse(x, -55.2, 2.7, 1.5),
+    (iris) => lighter(iris, 0.38)
+  );
   head.fill(circle(-12.5, -57.4, 2.2) + circle(12.5, -57.4, 2.2), INK);
   head.fill(circle(-14.1, -58.9, 1.65) + circle(10.9, -58.9, 1.65), '#FFFFFF');
   head.fill(circle(-11.1, -55.4, 0.75) + circle(13.9, -55.4, 0.75), '#FFFFFF', 0.9);
@@ -618,9 +699,13 @@ function face(head: Pen, look: Look) {
   const { main, belly } = look.coat;
   const { species } = look;
   headMarks(head, look);
-  if (species === 'fox') head.fill(ellipse(-13, -43.5, 15, 8) + ellipse(13, -43.5, 15, 8) + both(poly(-27, -50, -36.5, -44.5, -26, -40.5)), belly);
+  if (species === 'fox')
+    head.fill(ellipse(-13, -43.5, 15, 8) + ellipse(13, -43.5, 15, 8) + both(poly(-27, -50, -36.5, -44.5, -26, -40.5)), belly);
   if (species === 'tiger') {
-    head.fill(ellipse(-13.5, -44.5, 12.5, 7.2) + ellipse(13.5, -44.5, 12.5, 7.2) + both(poly(-26, -50.5, -35, -45.5, -25, -41.5)), belly);
+    head.fill(
+      ellipse(-13.5, -44.5, 12.5, 7.2) + ellipse(13.5, -44.5, 12.5, 7.2) + both(poly(-26, -50.5, -35, -45.5, -25, -41.5)),
+      belly
+    );
     head.fill(ellipse(-12, -67, 4.2, 2.4) + ellipse(12, -67, 4.2, 2.4), belly);
   }
   if (species === 'bunny') head.fill(circle(-3, -84, 3.4) + circle(2.6, -85, 3.8) + circle(0, -82, 3.6), main);
@@ -664,7 +749,11 @@ function face(head: Pen, look: Look) {
 
 function specks(body: Pen, head: Pen, coat: Coat, fish = false) {
   if (coat.specks === 'galaxy') {
-    head.light(circle(-19, -71, 1.1) + circle(8, -77, 0.9) + circle(22, -66, 1.2) + circle(-25, -60, 0.8) + circle(4, -66, 0.7), '#FFFFFF', 0.9);
+    head.light(
+      circle(-19, -71, 1.1) + circle(8, -77, 0.9) + circle(22, -66, 1.2) + circle(-25, -60, 0.8) + circle(4, -66, 0.7),
+      '#FFFFFF',
+      0.9
+    );
     head.light(star(17, -75, 2.6, 4, 0.3) + star(-6, -79, 1.8, 4, 0.3), '#FFE89A');
     if (!fish) {
       body.light(circle(-11, -26, 1) + circle(9, -9, 0.9) + circle(14, -27, 1.2), '#FFFFFF', 0.9);
@@ -690,7 +779,10 @@ const HATS: Record<string, (head: Pen) => void> = {
   },
   beanie(head) {
     head.fill('M-27 -72C-27 -98 27 -98 27 -72Z', '#7EC4E6');
-    head.fill(rect(-14, -91, 2.4, 18) + rect(-4, -94, 2.4, 21) + rect(6, -93, 2.4, 20) + rect(16, -89, 2.4, 16), darker('#7EC4E6', 0.08));
+    head.fill(
+      rect(-14, -91, 2.4, 18) + rect(-4, -94, 2.4, 21) + rect(6, -93, 2.4, 20) + rect(16, -89, 2.4, 16),
+      darker('#7EC4E6', 0.08)
+    );
     head.fill(roundRect(-29, -76, 58, 9.5, 4.7), '#5FAED6');
     head.fill(circle(0, -98, 6.4), '#FFF4E6');
   },
@@ -704,7 +796,9 @@ const HATS: Record<string, (head: Pen) => void> = {
       const x = Math.cos(a) * 28.5;
       const y = -58 + Math.sin(a) * 24;
       leaves.push(ellipse(Math.cos(a + 0.06) * 29.5, -58 + Math.sin(a + 0.06) * 25, 3.2, 1.8));
-      (petals[colors[i]!] ??= []).push(circle(x - 2.6, y, 2.4) + circle(x + 2.6, y, 2.4) + circle(x, y - 2.6, 2.4) + circle(x, y + 2.6, 2.4));
+      (petals[colors[i]!] ??= []).push(
+        circle(x - 2.6, y, 2.4) + circle(x + 2.6, y, 2.4) + circle(x, y - 2.6, 2.4) + circle(x, y + 2.6, 2.4)
+      );
       centres.push(circle(x, y, 1.6));
     }
     head.fill(leaves.join(''), '#6FBF73');
@@ -751,7 +845,10 @@ const HATS: Record<string, (head: Pen) => void> = {
     // A silver tiara with a pink jewel.
     const silver = '#DDE3EC';
     head.fill('M-17 -79Q0 -86 17 -79L16.4 -76.6Q0 -83.4 -16.4 -76.6Z', silver);
-    head.fill(poly(-11, -81.2, -7.4, -90, -4, -82.8) + poly(-4, -83.2, 0, -97, 4, -83.2) + poly(4, -82.8, 7.4, -90, 11, -81.2), silver);
+    head.fill(
+      poly(-11, -81.2, -7.4, -90, -4, -82.8) + poly(-4, -83.2, 0, -97, 4, -83.2) + poly(4, -82.8, 7.4, -90, 11, -81.2),
+      silver
+    );
     head.light(circle(0, -89, 2.3), '#FF6FA5');
     head.light(circle(-7.2, -86, 1.3) + circle(7.2, -86, 1.3), '#8FD3F4');
     head.fill(ellipse(-6, -82.4, 4, 0.9), '#FFFFFF', 0.7);
@@ -803,7 +900,10 @@ const HATS: Record<string, (head: Pen) => void> = {
   toque(head) {
     // A red toque with a maple leaf on its band.
     head.fill('M-27 -72C-27 -98 27 -98 27 -72Z', '#E5484D');
-    head.fill(rect(-14, -91, 2.4, 18) + rect(-4, -94, 2.4, 21) + rect(6, -93, 2.4, 20) + rect(16, -89, 2.4, 16), darker('#E5484D', 0.1));
+    head.fill(
+      rect(-14, -91, 2.4, 18) + rect(-4, -94, 2.4, 21) + rect(6, -93, 2.4, 20) + rect(16, -89, 2.4, 16),
+      darker('#E5484D', 0.1)
+    );
     head.fill(roundRect(-29, -76, 58, 9.5, 4.7), '#FFFFFF');
     head.fill(star(0, -71.8, 3.9, 5, 0.5) + rect(-0.4, -70, 0.8, 3), '#E5484D');
     head.fill(circle(0, -98, 6.4), '#FFFFFF');
@@ -893,15 +993,46 @@ function shell(pen: Pen, x: number, y: number, k: number) {
 
 /** How high each hat reaches (head units), for the tap box. */
 const HAT_TOP: Record<string, number> = {
-  party: -120, beanie: -105, flowers: -90, crown: -108, wizard: -124, tophat: -110, snapback: -101, bucket: -99,
-  guard: -122, toque: -105, rose: -89, boater: -97, cowboy: -101, panda: -97, cupcake: -114, horns: -106, halo: -106,
-  shells: -100, helmet: -102, mushroom: -100, 'lenin-cap': -98, tricorn: -104,
-  tiara: -97, hairbow: -92, sunhat: -98,
+  party: -120,
+  beanie: -105,
+  flowers: -90,
+  crown: -108,
+  wizard: -124,
+  tophat: -110,
+  snapback: -101,
+  bucket: -99,
+  guard: -122,
+  toque: -105,
+  rose: -89,
+  boater: -97,
+  cowboy: -101,
+  panda: -97,
+  cupcake: -114,
+  horns: -106,
+  halo: -106,
+  shells: -100,
+  helmet: -102,
+  mushroom: -100,
+  'lenin-cap': -98,
+  tricorn: -104,
+  tiara: -97,
+  hairbow: -92,
+  sunhat: -98,
 };
 
 /** How high each species' head reaches without a hat (ears and horns included). */
 const HEAD_TOP: Record<Species, number> = {
-  cat: -100, dog: -86, bunny: -135, fox: -105, bear: -90, dragon: -104, lion: -92, tiger: -91, cheetah: -87, horse: -104, fish: -96,
+  cat: -100,
+  dog: -86,
+  bunny: -135,
+  fox: -105,
+  bear: -90,
+  dragon: -104,
+  lion: -92,
+  tiger: -91,
+  cheetah: -87,
+  horse: -104,
+  fish: -96,
 };
 
 function bow(pen: Pen, x: number, y: number) {
@@ -996,15 +1127,28 @@ function chain(body: Pen, gold: boolean) {
 
 function glasses(head: Pen, id: string | undefined) {
   if (id === 'round') {
-    head.fill(ring(-12.5, -57, 7.4, 1.6) + ring(12.5, -57, 7.4, 1.6) + rect(-5.4, -58.6, 10.8, 1.6) + both(rect(-28.5, -59, 8.6, 1.5)), '#3B3540');
+    head.fill(
+      ring(-12.5, -57, 7.4, 1.6) + ring(12.5, -57, 7.4, 1.6) + rect(-5.4, -58.6, 10.8, 1.6) + both(rect(-28.5, -59, 8.6, 1.5)),
+      '#3B3540'
+    );
   } else if (id === 'shades') {
-    head.fill(both('M-20.5 -61.5H-5.5Q-5 -54 -9 -51.5Q-12.5 -50 -16.5 -51.5Q-21 -54 -20.5 -61.5Z') + rect(-6, -61, 12, 2) + both(rect(-29, -61.2, 9, 1.6)), '#2B2733');
+    head.fill(
+      both('M-20.5 -61.5H-5.5Q-5 -54 -9 -51.5Q-12.5 -50 -16.5 -51.5Q-21 -54 -20.5 -61.5Z') +
+        rect(-6, -61, 12, 2) +
+        both(rect(-29, -61.2, 9, 1.6)),
+      '#2B2733'
+    );
     head.fill(both('M-18 -60H-14.5L-17.5 -53.5Q-18.8 -55.5 -18 -60Z'), '#FFFFFF', 0.35);
   } else if (id === 'heart') {
     head.fill(heart(-12.5, -57.5, 7.6) + heart(12.5, -57.5, 7.6), '#FF6FA5', 0.8);
     head.fill(rect(-5, -59, 10, 1.6) + both(rect(-29, -59.6, 9.4, 1.5)), '#E2508A');
   } else if (id === 'iced') {
-    head.fill(both('M-20.5 -61.5H-5.5Q-5 -54 -9 -51.5Q-12.5 -50 -16.5 -51.5Q-21 -54 -20.5 -61.5Z') + rect(-6, -61, 12, 2) + both(rect(-29, -61.2, 9, 1.6)), '#2B2733');
+    head.fill(
+      both('M-20.5 -61.5H-5.5Q-5 -54 -9 -51.5Q-12.5 -50 -16.5 -51.5Q-21 -54 -20.5 -61.5Z') +
+        rect(-6, -61, 12, 2) +
+        both(rect(-29, -61.2, 9, 1.6)),
+      '#2B2733'
+    );
     head.fill(both('M-18 -60H-14.5L-17.5 -53.5Q-18.8 -55.5 -18 -60Z'), '#B9A7FF', 0.5);
     // A row of little studs along the top of the frames.
     const studs: string[] = [];
@@ -1059,20 +1203,33 @@ const SLEEVES: Record<string, string> = { overalls: '#FFD166' };
 
 /** A skirt from the waist, flaring out to `flare` either side, its hem just above the feet. */
 function skirt(body: Pen, color: string, flare: number) {
-  body.fill(`M-19.6 -15L19.6 -15C${21 + flare * 0.05} -10 ${flare - 1} -6 ${flare} -3Q0 3 ${-flare} -3C${-flare + 1} -6 ${-21 - flare * 0.05} -10 -19.6 -15Z`, color);
+  body.fill(
+    `M-19.6 -15L19.6 -15C${21 + flare * 0.05} -10 ${flare - 1} -6 ${flare} -3Q0 3 ${-flare} -3C${-flare + 1} -6 ${-21 - flare * 0.05} -10 -19.6 -15Z`,
+    color
+  );
   body.fill(`M${-flare} -3Q0 3 ${flare} -3L${flare - 0.4} -1Q0 5 ${-flare + 0.4} -1Z`, darker(color, 0.14));
   body.fill(rect(-9, -13, 1.2, 9) + rect(8, -13, 1.2, 9), darker(color, 0.08), 0.8);
 }
 
 /** Little white daisies with yellow middles, at these spots. */
 function daisies(body: Pen, spots: readonly (readonly [number, number])[]) {
-  body.fill(spots.map(([x, y]) => circle(x - 1.3, y, 1.2) + circle(x + 1.3, y, 1.2) + circle(x, y - 1.3, 1.2) + circle(x, y + 1.3, 1.2)).join(''), '#FFFFFF');
+  body.fill(
+    spots
+      .map(([x, y]) => circle(x - 1.3, y, 1.2) + circle(x + 1.3, y, 1.2) + circle(x, y - 1.3, 1.2) + circle(x, y + 1.3, 1.2))
+      .join(''),
+    '#FFFFFF'
+  );
   body.fill(spots.map(([x, y]) => circle(x, y, 0.9)).join(''), '#FFB84D');
 }
 
 /** A sundress: daisies all over, and a pink ribbon at the waist. */
 function sundress(body: Pen) {
-  daisies(body, [[-11, -30], [6, -33], [13, -24], [-3, -24]]);
+  daisies(body, [
+    [-11, -30],
+    [6, -33],
+    [13, -24],
+    [-3, -24],
+  ]);
   body.fill(rect(-19.6, -17.2, 39.2, 2.6), '#FF8FB8');
   body.fill(poly(12, -16, 8.6, -19, 8.6, -13) + poly(12, -16, 15.4, -19, 15.4, -13), '#FF8FB8');
   body.fill(circle(12, -16, 1.2), darker('#FF8FB8', 0.15));
@@ -1082,7 +1239,11 @@ function sundress(body: Pen) {
 function gown(body: Pen) {
   body.fill('M-15 -35.5Q0 -28 15 -35.5L15 -33Q0 -25.5 -15 -33Z', '#F2C14E');
   body.light(circle(0, -29.4, 1.8), '#8FD3F4');
-  body.fill(bar(-3, -26, 3, -21, 0.8) + bar(3, -26, -3, -21, 0.8) + bar(-3, -21, 3, -16.5, 0.8) + bar(3, -21, -3, -16.5, 0.8), '#FFFFFF', 0.8);
+  body.fill(
+    bar(-3, -26, 3, -21, 0.8) + bar(3, -26, -3, -21, 0.8) + bar(-3, -21, 3, -16.5, 0.8) + bar(3, -21, -3, -16.5, 0.8),
+    '#FFFFFF',
+    0.8
+  );
   body.fill(rect(-19.6, -17, 39.2, 2.2), '#F2C14E');
 }
 
@@ -1125,7 +1286,12 @@ function jersey(body: Pen, top: string) {
 function dressSkirt(body: Pen, outfit: string, top: string) {
   if (outfit === 'sundress') {
     skirt(body, top, 25);
-    daisies(body, [[-16, -6], [-6, -9], [5, -5], [15, -8]]);
+    daisies(body, [
+      [-16, -6],
+      [-6, -9],
+      [5, -5],
+      [15, -8],
+    ]);
   } else if (outfit === 'gown') {
     skirt(body, top, 31);
     body.fill('M-8 -15L8 -15L14 -1Q0 2 -14 -1Z', lighter(top, 0.3));
@@ -1165,7 +1331,10 @@ function tuxedo(body: Pen, top: string) {
 /** A yellow raincoat with toggles down the front (and its hood behind the head). */
 function raincoat(body: Pen, top: string) {
   body.fill(rect(-0.6, -36, 1.2, 26), darker(top, 0.2));
-  body.fill(roundRect(-3.6, -31.4, 7.2, 1.8, 0.9) + roundRect(-3.6, -24.4, 7.2, 1.8, 0.9) + roundRect(-3.6, -17.4, 7.2, 1.8, 0.9), '#6B4426');
+  body.fill(
+    roundRect(-3.6, -31.4, 7.2, 1.8, 0.9) + roundRect(-3.6, -24.4, 7.2, 1.8, 0.9) + roundRect(-3.6, -17.4, 7.2, 1.8, 0.9),
+    '#6B4426'
+  );
   body.fill(rect(-15, -20, 7.6, 1.4) + rect(7.4, -20, 7.6, 1.4), darker(top, 0.18));
   body.fill(ellipse(-11, -31, 3.6, 1.4), '#FFFFFF', 0.35);
 }
@@ -1199,7 +1368,9 @@ function drawPet(art: Art, x: number, feet: number, s: number, hb: number, look:
   const { main, belly, tips } = look.coat;
 
   if (look.outfit === 'cape') {
-    wearing(body, look, 'outfit', () => body.fill('M-14 -37L14 -37C24 -25 30 -11 34 -1Q0 5 -34 -1C-30 -11 -24 -25 -14 -37Z', '#E5534B'));
+    wearing(body, look, 'outfit', () =>
+      body.fill('M-14 -37L14 -37C24 -25 30 -11 34 -1Q0 5 -34 -1C-30 -11 -24 -25 -14 -37Z', '#E5534B')
+    );
   }
   if (look.outfit === 'fairy') wearing(body, look, 'outfit', () => fairyWings(body), OUTFITS.fairy);
   if (look.species === 'dragon') {
@@ -1212,50 +1383,62 @@ function drawPet(art: Art, x: number, feet: number, s: number, hb: number, look:
   body.fill(ellipse(0, -35, 15, 4.5), darker(main, 0.14), 0.7);
   const top = look.outfit ? OUTFITS[look.outfit] : undefined;
   if (top) {
-    wearing(body, look, 'outfit', () => {
-      body.fill('M-19.6 -25C-19 -39 19 -39 19.6 -25L19.6 -11Q0 -4 -19.6 -11Z', top);
-      if (look.outfit === 'sweater') {
-        body.fill('M-19.8 -19L19.8 -19L19.8 -15.5L-19.8 -15.5Z', '#FFF4E6');
-        body.fill(heart(0, -27, 3.6), '#FF8FB8');
-      } else if (look.outfit === 'hoodie') {
-        body.fill(roundRect(-10.5, -19, 21, 8.5, 3.5), darker(top, 0.1));
-        body.fill(rect(-4.2, -33, 1.2, 9) + rect(3, -33, 1.2, 9) + circle(-3.6, -23.6, 1.2) + circle(3.6, -23.6, 1.2), '#FFFFFF');
-      } else if (look.outfit === 'lenin-suit') {
-        threePieceSuit(body, top);
-      } else if (look.outfit === 'tuxedo') {
-        tuxedo(body, top);
-      } else if (look.outfit === 'raincoat') {
-        raincoat(body, top);
-      } else if (look.outfit === 'pirate-coat') {
-        pirateCoat(body, top);
-      } else if (look.outfit === 'tutu') {
-        body.light(star(0, -28, 2.4, 4, 0.3), '#FFFFFF', 0.9);
-      } else if (look.outfit === 'sundress') {
-        sundress(body);
-      } else if (look.outfit === 'gown') {
-        gown(body);
-      } else if (look.outfit === 'fairy') {
-        body.light(star(0, -29, 2, 4, 0.3), '#FFFFFF', 0.9);
-      } else if (look.outfit === 'cardigan') {
-        cardigan(body, top);
-      } else if (look.outfit === 'overalls') {
-        overalls(body, top);
-      } else if (look.outfit === 'jersey') {
-        jersey(body, top);
-      } else {
-        // A puffer: quilted rows with a shine on each, and a zip.
-        body.fill(rect(-19.6, -27.6, 39.2, 1.1) + rect(-19.6, -19.6, 39.2, 1.1), darker(top, 0.16));
-        body.fill(both(ellipse(-10, -31.5, 5.5, 1.4) + ellipse(-11, -23.6, 5.5, 1.4) + ellipse(-11, -15.6, 5.5, 1.4)), lighter(top, 0.35), 0.7);
-        body.fill(rect(-0.6, -35, 1.2, 26), darker(top, 0.22));
-      }
-      body.fill('M-19.6 -11Q0 -4 19.6 -11L19.4 -8Q0 -1 -19.4 -8Z', darker(top, 0.12));
-      if (look.outfit === 'tutu') tutuSkirt(body, top);
-      if (look.outfit && DRESSES.includes(look.outfit)) dressSkirt(body, look.outfit, top);
-    }, top);
+    wearing(
+      body,
+      look,
+      'outfit',
+      () => {
+        body.fill('M-19.6 -25C-19 -39 19 -39 19.6 -25L19.6 -11Q0 -4 -19.6 -11Z', top);
+        if (look.outfit === 'sweater') {
+          body.fill('M-19.8 -19L19.8 -19L19.8 -15.5L-19.8 -15.5Z', '#FFF4E6');
+          body.fill(heart(0, -27, 3.6), '#FF8FB8');
+        } else if (look.outfit === 'hoodie') {
+          body.fill(roundRect(-10.5, -19, 21, 8.5, 3.5), darker(top, 0.1));
+          body.fill(rect(-4.2, -33, 1.2, 9) + rect(3, -33, 1.2, 9) + circle(-3.6, -23.6, 1.2) + circle(3.6, -23.6, 1.2), '#FFFFFF');
+        } else if (look.outfit === 'lenin-suit') {
+          threePieceSuit(body, top);
+        } else if (look.outfit === 'tuxedo') {
+          tuxedo(body, top);
+        } else if (look.outfit === 'raincoat') {
+          raincoat(body, top);
+        } else if (look.outfit === 'pirate-coat') {
+          pirateCoat(body, top);
+        } else if (look.outfit === 'tutu') {
+          body.light(star(0, -28, 2.4, 4, 0.3), '#FFFFFF', 0.9);
+        } else if (look.outfit === 'sundress') {
+          sundress(body);
+        } else if (look.outfit === 'gown') {
+          gown(body);
+        } else if (look.outfit === 'fairy') {
+          body.light(star(0, -29, 2, 4, 0.3), '#FFFFFF', 0.9);
+        } else if (look.outfit === 'cardigan') {
+          cardigan(body, top);
+        } else if (look.outfit === 'overalls') {
+          overalls(body, top);
+        } else if (look.outfit === 'jersey') {
+          jersey(body, top);
+        } else {
+          // A puffer: quilted rows with a shine on each, and a zip.
+          body.fill(rect(-19.6, -27.6, 39.2, 1.1) + rect(-19.6, -19.6, 39.2, 1.1), darker(top, 0.16));
+          body.fill(
+            both(ellipse(-10, -31.5, 5.5, 1.4) + ellipse(-11, -23.6, 5.5, 1.4) + ellipse(-11, -15.6, 5.5, 1.4)),
+            lighter(top, 0.35),
+            0.7
+          );
+          body.fill(rect(-0.6, -35, 1.2, 26), darker(top, 0.22));
+        }
+        body.fill('M-19.6 -11Q0 -4 19.6 -11L19.4 -8Q0 -1 -19.4 -8Z', darker(top, 0.12));
+        if (look.outfit === 'tutu') tutuSkirt(body, top);
+        if (look.outfit && DRESSES.includes(look.outfit)) dressSkirt(body, look.outfit, top);
+      },
+      top
+    );
   } else {
     body.fill(ellipse(0, -15, 12.5, 12.5), belly);
-    if (look.species === 'dragon') body.fill(rect(-9.5, -21, 19, 1.3) + rect(-11.5, -15, 23, 1.3) + rect(-10, -9, 20, 1.3), darker(belly, 0.12));
-    if (look.marks === 'spots') body.fill(circle(-15, -28, 2) + circle(13.5, -25, 2.2) + circle(-16.5, -15, 1.8) + circle(16, -12.5, 1.7), look.coat.mark);
+    if (look.species === 'dragon')
+      body.fill(rect(-9.5, -21, 19, 1.3) + rect(-11.5, -15, 23, 1.3) + rect(-10, -9, 20, 1.3), darker(belly, 0.12));
+    if (look.marks === 'spots')
+      body.fill(circle(-15, -28, 2) + circle(13.5, -25, 2.2) + circle(-16.5, -15, 1.8) + circle(16, -12.5, 1.7), look.coat.mark);
     if (look.marks === 'patches') body.fill(ellipse(-9.5, -24, 7.5, 6.5), patchColors(look.coat)[0]);
   }
 
@@ -1265,17 +1448,28 @@ function drawPet(art: Art, x: number, feet: number, s: number, hb: number, look:
     const paws = look.marks === 'socks' ? SOCK : look.marks === 'fox' ? tips : main;
     body.fill(ellipse(-9.5, -3.6, 8.5, 5.6) + ellipse(9.5, -3.6, 8.5, 5.6), paws);
     if (look.species === 'horse') body.fill(both('M-17.8 -3.4Q-9.5 -1 -1.2 -3.4Q-1.6 1.8 -9.5 2.1Q-17.4 1.8 -17.8 -3.4Z'), tips);
-    else body.fill(rect(-12.2, -5.5, 0.9, 3.2) + rect(-8.2, -5.5, 0.9, 3.2) + rect(7.3, -5.5, 0.9, 3.2) + rect(11.3, -5.5, 0.9, 3.2), darker(paws, 0.2), 0.7);
+    else
+      body.fill(
+        rect(-12.2, -5.5, 0.9, 3.2) + rect(-8.2, -5.5, 0.9, 3.2) + rect(7.3, -5.5, 0.9, 3.2) + rect(11.3, -5.5, 0.9, 3.2),
+        darker(paws, 0.2),
+        0.7
+      );
   }
   if (top) {
     const puffy = look.outfit === 'puffer';
-    wearing(body, look, 'outfit', () => {
-      const sleeve = SLEEVES[look.outfit!] ?? top;
-      body.fill(both(ellipse(-17, -18.5, puffy ? 7 : 6.2, puffy ? 8 : 7.4)), sleeve);
-      if (puffy) body.fill(both(rect(-23.6, -19.2, 13.2, 1)), darker(top, 0.16));
-      if (look.outfit === 'gown') body.fill(both(circle(-17, -24, 6.4)), lighter(top, 0.2));
-      if (look.outfit === 'jersey') body.fill(both(rect(-23, -18.6, 12.2, 1.6)), '#FFFFFF');
-    }, top);
+    wearing(
+      body,
+      look,
+      'outfit',
+      () => {
+        const sleeve = SLEEVES[look.outfit!] ?? top;
+        body.fill(both(ellipse(-17, -18.5, puffy ? 7 : 6.2, puffy ? 8 : 7.4)), sleeve);
+        if (puffy) body.fill(both(rect(-23.6, -19.2, 13.2, 1)), darker(top, 0.16));
+        if (look.outfit === 'gown') body.fill(both(circle(-17, -24, 6.4)), lighter(top, 0.2));
+        if (look.outfit === 'jersey') body.fill(both(rect(-23, -18.6, 12.2, 1.6)), '#FFFFFF');
+      },
+      top
+    );
     body.fill(circle(-17, -11.5, 4.8) + circle(17, -11.5, 4.8), look.marks === 'socks' ? SOCK : main);
   } else {
     body.fill(ellipse(-17, -17, 6, 8.6) + ellipse(17, -17, 6, 8.6), main);
@@ -1284,7 +1478,13 @@ function drawPet(art: Art, x: number, feet: number, s: number, hb: number, look:
 
   // Head (a hoodie's hood lies behind it).
   if (top && (look.outfit === 'hoodie' || look.outfit === 'raincoat')) {
-    wearing(body, look, 'outfit', () => body.fill('M-22 -30C-29 -38 -23 -47 0 -47C23 -47 29 -38 22 -30Q0 -24 -22 -30Z', darker(top, 0.08)), top);
+    wearing(
+      body,
+      look,
+      'outfit',
+      () => body.fill('M-22 -30C-29 -38 -23 -47 0 -47C23 -47 29 -38 22 -30Q0 -24 -22 -30Z', darker(top, 0.08)),
+      top
+    );
   }
   if (look.species === 'lion') maneBack(head, look);
   if (look.species === 'horse') horseManeBack(head, look);
@@ -1301,16 +1501,22 @@ function drawPet(art: Art, x: number, feet: number, s: number, hb: number, look:
   // A collar stays off under a scarf, or an outfit with its own neckwear (a tie, a bow tie, a jabot);
   // a necklace goes over those outfits all the same.
   const hidden =
-    look.outfit === 'scarf' ||
-    (!!look.outfit && NECKWEAR.includes(look.outfit) && !NECKLACES.includes(look.collar ?? ''));
+    look.outfit === 'scarf' || (!!look.outfit && NECKWEAR.includes(look.outfit) && !NECKLACES.includes(look.collar ?? ''));
   const worn = look.collar && look.collar !== 'none' && !hidden ? look.collar : null;
   if (worn) wearing(body, look, 'collar', () => collar(body, worn));
-  if (look.outfit === 'scarf') wearing(body, look, 'outfit', () => {
-    body.fill('M-18 -37Q0 -27 18 -37L18 -30Q0 -20 -18 -30Z', '#FF9E7A');
-    body.fill(roundRect(7, -31, 8.5, 21, 3.5), '#FF9E7A');
-    body.fill(rect(-10, -33.5, 3, 7) + rect(-1.5, -31.5, 3, 7) + rect(7, -33, 3, 6.6) + rect(7, -22, 8.5, 2.8), '#FFF3E0');
-    body.fill(rect(7.5, -10.4, 1.4, 3) + rect(10.5, -10.4, 1.4, 3) + rect(13.5, -10.4, 1.4, 3), '#FF9E7A');
-  }, '#FF9E7A');
+  if (look.outfit === 'scarf')
+    wearing(
+      body,
+      look,
+      'outfit',
+      () => {
+        body.fill('M-18 -37Q0 -27 18 -37L18 -30Q0 -20 -18 -30Z', '#FF9E7A');
+        body.fill(roundRect(7, -31, 8.5, 21, 3.5), '#FF9E7A');
+        body.fill(rect(-10, -33.5, 3, 7) + rect(-1.5, -31.5, 3, 7) + rect(7, -33, 3, 6.6) + rect(7, -22, 8.5, 2.8), '#FFF3E0');
+        body.fill(rect(7.5, -10.4, 1.4, 3) + rect(10.5, -10.4, 1.4, 3) + rect(13.5, -10.4, 1.4, 3), '#FF9E7A');
+      },
+      '#FF9E7A'
+    );
   wearing(head, look, 'glasses', () => glasses(head, look.glasses));
   const hat = look.hat && look.hat !== 'none' ? HATS[look.hat] : undefined;
   if (hat) wearing(head, look, 'hat', () => hat(head));
@@ -1333,7 +1539,10 @@ function bowlBack(body: Pen) {
   const wx = chord(BOWL.water);
   body.fill(`M${-wx} ${BOWL.water}A${BOWL.r} ${BOWL.r} 0 1 0 ${wx} ${BOWL.water}Z`, '#86D0F0', 0.8);
   body.fill(ellipse(0, BOWL.water, wx, 3.2), '#BDE8F8');
-  body.fill('M-22 -31C-27 -42 -19 -48 -23 -60C-19 -51 -16 -44 -18 -31Z' + 'M-15 -30C-18 -38 -13 -42 -15 -50C-12 -43 -10 -38 -11.5 -30Z', '#5DBF7A');
+  body.fill(
+    'M-22 -31C-27 -42 -19 -48 -23 -60C-19 -51 -16 -44 -18 -31Z' + 'M-15 -30C-18 -38 -13 -42 -15 -50C-12 -43 -10 -38 -11.5 -30Z',
+    '#5DBF7A'
+  );
   body.fill('M20 -31C24 -40 18 -46 21 -55C17 -47 15 -41 16.5 -31Z', '#79D18F');
   body.fill(circle(-12, -30.6, 2.6) + circle(9, -30.2, 2.4), '#FFB3C8');
   body.fill(circle(-5, -29.4, 2.6) + circle(15, -31.5, 2.2), '#B9E4C9');
@@ -1362,14 +1571,30 @@ function drawFish(head: Pen, look: Look) {
   const fins = look.marks === 'socks' ? SOCK : tips;
   // A flowing tail fanned out behind on the right, a fin on top and two little side fins.
   head.fill('M18 -60C28 -70 38 -82 48 -80C44 -72 42 -66 40 -60C42 -54 44 -48 48 -38C38 -38 28 -48 18 -54Z', fins, 0.95);
-  head.fill('M30 -66C36 -72 41 -77 45 -78L44.4 -76C40 -74 36 -70 31 -64.6Z' + 'M31 -52C36 -48 40 -44 45 -40.6L44.2 -39C39 -42 35 -46 30.4 -50.4Z', lighter(fins, 0.3), 0.7);
+  head.fill(
+    'M30 -66C36 -72 41 -77 45 -78L44.4 -76C40 -74 36 -70 31 -64.6Z' +
+      'M31 -52C36 -48 40 -44 45 -40.6L44.2 -39C39 -42 35 -46 30.4 -50.4Z',
+    lighter(fins, 0.3),
+    0.7
+  );
   head.fill('M-10 -81C-8 -94 6 -97 12 -89C7 -86 2 -83 -2 -81Z', fins, 0.95);
   head.fill(both('M-25 -52C-33 -52 -37 -46 -35 -40C-31 -42 -28 -45 -24.4 -46Z'), fins, 0.95);
   head.fill(ellipse(0, -58, 28, 25), main);
   if (look.marks === 'stripes') {
-    head.fill(both('M-27 -67Q-21.5 -58 -26.8 -48.5L-23.4 -46.6Q-17.6 -58 -24.2 -70Z') + 'M-5 -82.6Q0 -76 5 -82.6L3.4 -79Q0 -74.2 -3.4 -79Z', look.coat.mark);
+    head.fill(
+      both('M-27 -67Q-21.5 -58 -26.8 -48.5L-23.4 -46.6Q-17.6 -58 -24.2 -70Z') + 'M-5 -82.6Q0 -76 5 -82.6L3.4 -79Q0 -74.2 -3.4 -79Z',
+      look.coat.mark
+    );
   } else if (look.marks === 'spots') {
-    head.fill(circle(-21, -70, 2.2) + circle(21, -69, 2) + circle(-24, -52, 1.8) + circle(24.5, -50.5, 1.6) + circle(-4, -77, 1.6) + circle(6, -79, 1.9), look.coat.mark);
+    head.fill(
+      circle(-21, -70, 2.2) +
+        circle(21, -69, 2) +
+        circle(-24, -52, 1.8) +
+        circle(24.5, -50.5, 1.6) +
+        circle(-4, -77, 1.6) +
+        circle(6, -79, 1.9),
+      look.coat.mark
+    );
   } else if (look.marks === 'patches') {
     const [a, b] = patchColors(look.coat);
     head.fill(ellipse(-2, -76.5, 12, 5.4), a);
@@ -1411,7 +1636,14 @@ function drawFriend(art: Art, id: string, [x, bedY, k]: Spot) {
   }
   const species: Species = id === 'puppy' ? 'dog' : id === 'bunny' ? 'bunny' : 'cat';
   const s = 0.36 * k;
-  const look: Look = { species, coat: coatFor(species, undefined), marks: marksFor(species, 'natural'), eyes: 'brown', stage: 0, sleepy: true };
+  const look: Look = {
+    species,
+    coat: coatFor(species, undefined),
+    marks: marksFor(species, 'natural'),
+    eyes: 'brown',
+    stage: 0,
+    sleepy: true,
+  };
   tail(pens(art, x, feet, s, 1.16).body, look);
   drawPet(art, x, feet, s, 1.16, look);
   // Zz.
@@ -1463,7 +1695,11 @@ function beach(art: Art) {
   art.fill(rect(0, 124, 360, 60), '#5EC3E8');
   art.fill(rect(0, 124, 360, 7), '#93DAF3');
   art.fill(
-    ellipse(60, 142, 10, 1.2) + ellipse(190, 136, 12, 1.2) + ellipse(300, 148, 9, 1.2) + ellipse(120, 156, 11, 1.2) + ellipse(250, 160, 10, 1.2),
+    ellipse(60, 142, 10, 1.2) +
+      ellipse(190, 136, 12, 1.2) +
+      ellipse(300, 148, 9, 1.2) +
+      ellipse(120, 156, 11, 1.2) +
+      ellipse(250, 160, 10, 1.2),
     '#FFFFFF',
     0.7
   );
@@ -1496,8 +1732,16 @@ function beach(art: Art) {
 function snowy(art: Art) {
   drawHills(art, '#E9F0F8', '#D8E5F3');
   const pine = (x: number, base: number, h: number) => {
-    art.fill(poly(x - h * 0.3, base, x, base - h, x + h * 0.3, base) + poly(x - h * 0.24, base - h * 0.4, x, base - h * 1.15, x + h * 0.24, base - h * 0.4), '#4E8C6E');
-    art.fill(poly(x - h * 0.1, base - h * 0.78, x, base - h * 1.15, x + h * 0.1, base - h * 0.78) + poly(x - h * 0.13, base - h * 0.3, x, base - h * 0.62, x + h * 0.13, base - h * 0.3), '#FFFFFF');
+    art.fill(
+      poly(x - h * 0.3, base, x, base - h, x + h * 0.3, base) +
+        poly(x - h * 0.24, base - h * 0.4, x, base - h * 1.15, x + h * 0.24, base - h * 0.4),
+      '#4E8C6E'
+    );
+    art.fill(
+      poly(x - h * 0.1, base - h * 0.78, x, base - h * 1.15, x + h * 0.1, base - h * 0.78) +
+        poly(x - h * 0.13, base - h * 0.3, x, base - h * 0.62, x + h * 0.13, base - h * 0.3),
+      '#FFFFFF'
+    );
   };
   pine(22, 148, 34);
   pine(48, 150, 26);
@@ -1564,7 +1808,10 @@ const SMALL: Layout = {
   keepsake: [100, 192, 0.85],
   guest: [252, 244, 0.9],
   flag: [318, 188, 1],
-  kites: [[222, 214], [112, 178]],
+  kites: [
+    [222, 214],
+    [112, 178],
+  ],
 };
 const GROWN: Layout = {
   kennel: [44, 192, 0.86],
@@ -1580,7 +1827,10 @@ const GROWN: Layout = {
   keepsake: [88, 188, 0.76],
   guest: [262, 248, 0.84],
   flag: [320, 188, 0.95],
-  kites: [[226, 214], [104, 178]],
+  kites: [
+    [226, 214],
+    [104, 178],
+  ],
 };
 const BIG: Layout = {
   kennel: [36, 188, 0.76],
@@ -1597,11 +1847,13 @@ const BIG: Layout = {
   keepsake: [252, 194, 0.6],
   guest: [282, 252, 0.78],
   flag: [322, 186, 0.9],
-  kites: [[230, 214], [100, 178]],
+  kites: [
+    [230, 214],
+    [100, 178],
+  ],
 };
 /** The yard's things move out to the edges and shrink a little as the pet shoots up. */
 const LAYOUT: readonly Layout[] = [SMALL, SMALL, SMALL, GROWN, BIG, BIG];
-
 
 const KENNELS: Record<string, string> = { red: '#EF7B73', blue: '#7FB2E5', pink: '#F7A8C4' };
 const BOWLS: Record<string, string> = { red: '#F07167', blue: '#6FA8E8', yellow: '#FFD166' };
@@ -1715,7 +1967,10 @@ function castle(art: Art, spot: Spot) {
   pen.fill(rect(-20, -44, 40, 2), darker(wall, 0.08));
   pen.fill('M-8 0V-15A8 8 0 0 1 8 -15V0Z', '#8A5A3B');
   pen.fill(rect(-0.4, -22, 0.8, 22), darker('#8A5A3B', 0.25));
-  pane(pen, 'M-30.5 -36V-42A2.5 2.5 0 0 1 -25.5 -42V-36Z' + 'M25.5 -36V-42A2.5 2.5 0 0 1 30.5 -42V-36Z' + 'M-3 -30V-35A3 3 0 0 1 3 -35V-30Z');
+  pane(
+    pen,
+    'M-30.5 -36V-42A2.5 2.5 0 0 1 -25.5 -42V-36Z' + 'M25.5 -36V-42A2.5 2.5 0 0 1 30.5 -42V-36Z' + 'M-3 -30V-35A3 3 0 0 1 3 -35V-30Z'
+  );
   pen.fill(heart(0, -38.6, 2.2), '#FF6F8E');
 }
 
@@ -1755,8 +2010,8 @@ const ROYAL = '#7B4FC9';
 function sprinkles(x: number, y: number, w: number, h: number): string {
   const out: string[] = [];
   for (let i = 0; i < 14; i++) {
-    const sx = x + ((i * 37) % 100) / 100 * w;
-    const sy = y + ((i * 53) % 100) / 100 * h;
+    const sx = x + (((i * 37) % 100) / 100) * w;
+    const sy = y + (((i * 53) % 100) / 100) * h;
     out.push(i % 2 ? rect(sx, sy, 2.4, 0.9) : rect(sx, sy, 0.9, 2.4));
   }
   return out.join('');
@@ -1852,7 +2107,11 @@ function toy(art: Art, id: string, spot: Spot) {
   pen.fill(ellipse(0, 0.5, 11, 2.6), '#000000', 0.12);
   if (id === 'tennis') {
     pen.fill(circle(0, -8, 8), '#D4E157');
-    pen.fill('M-6 -13.6Q-1 -8.6 -5.4 -2.4L-4.2 -2Q0 -8.6 -4.8 -14.4Z' + 'M6 -13.6Q1 -8.6 5.4 -2.4L4.2 -2Q0 -8.6 4.8 -14.4Z', '#FFFFFF', 0.9);
+    pen.fill(
+      'M-6 -13.6Q-1 -8.6 -5.4 -2.4L-4.2 -2Q0 -8.6 -4.8 -14.4Z' + 'M6 -13.6Q1 -8.6 5.4 -2.4L4.2 -2Q0 -8.6 4.8 -14.4Z',
+      '#FFFFFF',
+      0.9
+    );
     pen.fill(circle(-2.6, -11.6, 2), '#FFFFFF', 0.45);
   } else if (id === 'duck') {
     // A rubber duck.
@@ -1880,14 +2139,23 @@ function toy(art: Art, id: string, spot: Spot) {
   } else if (id === 'yarn') {
     pen.fill('M7 -4C16 0 18 2 28 -1L28 0.4C18 3.4 16 1.4 7 -2.6Z', '#FF9EC4');
     pen.fill(circle(0, -9, 9), '#FF9EC4');
-    pen.fill('M-7 -15Q0 -9 7 -15Q0 -7 -7 -15Z' + 'M-8.4 -6Q0 -12 8.4 -6Q0 -10 -8.4 -6Z' + 'M-3 -17.6Q4 -9 1 -0.2Q2 -9 -3 -17.6Z', darker('#FF9EC4', 0.18));
+    pen.fill(
+      'M-7 -15Q0 -9 7 -15Q0 -7 -7 -15Z' + 'M-8.4 -6Q0 -12 8.4 -6Q0 -10 -8.4 -6Z' + 'M-3 -17.6Q4 -9 1 -0.2Q2 -9 -3 -17.6Z',
+      darker('#FF9EC4', 0.18)
+    );
   } else if (id === 'bone') {
-    pen.fill(roundRect(-10, -6.5, 20, 6, 3) + circle(-11, -7.5, 3.6) + circle(-11, -2.5, 3.6) + circle(11, -7.5, 3.6) + circle(11, -2.5, 3.6), '#FFF6E8');
+    pen.fill(
+      roundRect(-10, -6.5, 20, 6, 3) + circle(-11, -7.5, 3.6) + circle(-11, -2.5, 3.6) + circle(11, -7.5, 3.6) + circle(11, -2.5, 3.6),
+      '#FFF6E8'
+    );
     pen.fill(rect(-8, -2.6, 16, 1.4), '#EADCC6');
   } else if (id === 'carrot') {
     pen.fill('M-13 -3Q-1 -13 10 -10Q11 -3 5 -1Q-6 1 -13 -3Z', '#FF9A3D');
     pen.fill(poly(-6, -7.4, -4.8, -7.8, -3, -4.6, -4.2, -4.2) + poly(1, -9.4, 2.2, -9.8, 4, -5.6, 2.8, -5.2), '#E07A20');
-    pen.fill('M9 -10C10 -18 14 -20 16 -19C14 -16 12 -13 10.6 -9.4Z' + 'M10 -9.6C14 -15 19 -15 21 -13C17 -12 14 -10 11 -8.4Z', '#6FBF73');
+    pen.fill(
+      'M9 -10C10 -18 14 -20 16 -19C14 -16 12 -13 10.6 -9.4Z' + 'M10 -9.6C14 -15 19 -15 21 -13C17 -12 14 -10 11 -8.4Z',
+      '#6FBF73'
+    );
   } else if (id === 'frisbee') {
     const disc = '#5AB8F0';
     pen.fill(ellipse(0, -2.2, 12.5, 4.2), darker(disc, 0.22));
@@ -1899,7 +2167,10 @@ function toy(art: Art, id: string, spot: Spot) {
     // A knotted tug rope lying in an S, striped where it twists.
     const along = (t: number): [number, number] => {
       const u = 1 - t;
-      return [u ** 3 * -12 + 3 * u * u * t * -5 + 3 * u * t * t * 5 + t ** 3 * 12, u ** 3 * -4 + 3 * u * u * t * -10 + 3 * u * t * t * 2 + t ** 3 * -4];
+      return [
+        u ** 3 * -12 + 3 * u * u * t * -5 + 3 * u * t * t * 5 + t ** 3 * 12,
+        u ** 3 * -4 + 3 * u * u * t * -10 + 3 * u * t * t * 2 + t ** 3 * -4,
+      ];
     };
     pen.fill('M-12 -6.3C-5 -12.3 5 -0.3 12 -6.3L12 -1.7C5 4.3 -5 -7.7 -12 -1.7Z', '#F1E3C6');
     const twists: string[] = [];
@@ -1911,8 +2182,10 @@ function toy(art: Art, id: string, spot: Spot) {
     pen.fill(circle(-13, -4, 4.4) + circle(13, -4, 4.4), '#E5534B');
     pen.fill(circle(-14, -5.4, 1.5) + circle(12, -5.4, 1.5), '#FFFFFF', 0.4);
     pen.fill(
-      poly(-17, -6, -22, -8, -21.6, -6.6, -17, -4.6) + poly(-17, -3, -22, -2, -21.4, -0.8, -17, -1.8) +
-        poly(17, -6, 22, -8, 21.6, -6.6, 17, -4.6) + poly(17, -3, 22, -2, 21.4, -0.8, 17, -1.8),
+      poly(-17, -6, -22, -8, -21.6, -6.6, -17, -4.6) +
+        poly(-17, -3, -22, -2, -21.4, -0.8, -17, -1.8) +
+        poly(17, -6, 22, -8, 21.6, -6.6, 17, -4.6) +
+        poly(17, -3, 22, -2, 21.4, -0.8, 17, -1.8),
       '#F1E3C6'
     );
   } else if (id === 'bubbles') {
@@ -2011,7 +2284,12 @@ function tortoise(pen: Pen) {
   pen.fill(circle(14.6, -7.6, 3.8), skin);
   pen.fill(circle(15.8, -8.6, 0.9), INK);
   pen.fill('M-12 -2Q-12 -16 0 -16Q12 -16 12 -2Z', '#6E9F45');
-  pen.fill(poly(-3.6, -12.6, 3.6, -12.6, 5, -8, 0, -5, -5, -8) + poly(-11, -4, -6.6, -10.6, -5.6, -6.6, -8, -3) + poly(11, -4, 6.6, -10.6, 5.6, -6.6, 8, -3), '#8FBF5A');
+  pen.fill(
+    poly(-3.6, -12.6, 3.6, -12.6, 5, -8, 0, -5, -5, -8) +
+      poly(-11, -4, -6.6, -10.6, -5.6, -6.6, -8, -3) +
+      poly(11, -4, 6.6, -10.6, 5.6, -6.6, 8, -3),
+    '#8FBF5A'
+  );
   pen.fill(rect(-12.4, -3.4, 24.8, 1.8), '#5A8538');
 }
 
@@ -2070,7 +2348,8 @@ function fun(art: Art, id: string, spot: Spot) {
     pen.fill(ellipse(0, -0.5, 40, 9.5), '#4FA8D0');
     pen.fill(ellipse(0, -2.6, 36, 6.4), '#6CC0E2');
     pen.fill(ellipse(-20, -1, 8, 1) + ellipse(6, 3, 7, 0.9), '#FFFFFF', 0.6);
-    const pad = (x: number, y: number, r: number) => `M${n(x)} ${n(y)}L${n(x + r)} ${n(y - r * 0.12)}A${n(r)} ${n(r * 0.38)} 0 1 1 ${n(x + r * 0.9)} ${n(y + r * 0.2)}Z`;
+    const pad = (x: number, y: number, r: number) =>
+      `M${n(x)} ${n(y)}L${n(x + r)} ${n(y - r * 0.12)}A${n(r)} ${n(r * 0.38)} 0 1 1 ${n(x + r * 0.9)} ${n(y + r * 0.2)}Z`;
     pen.fill(pad(-14, -2, 7) + pad(18, 0.5, 6) + pad(2, -5, 4.6), '#5FAF5B');
     pen.fill(circle(-15, -3.4, 1.6) + circle(-12.6, -3.2, 1.4), '#FF9EC4');
     // The frog, on the right-hand pad.
@@ -2091,7 +2370,9 @@ function fun(art: Art, id: string, spot: Spot) {
       const x = -34 + i * 8.5;
       const y = -16 - (i % 2) * 5;
       leaves.push(rect(x - 0.5, y, 1, -10 - y) + ellipse(x - 2.4, y + 5, 2.4, 1.2) + ellipse(x + 2.4, y + 7, 2.4, 1.2));
-      (blooms[colors[i % colors.length]!] ??= []).push(circle(x - 2, y, 2.2) + circle(x + 2, y, 2.2) + circle(x, y - 2, 2.2) + circle(x, y + 2, 2.2));
+      (blooms[colors[i % colors.length]!] ??= []).push(
+        circle(x - 2, y, 2.2) + circle(x + 2, y, 2.2) + circle(x, y - 2, 2.2) + circle(x, y + 2, 2.2)
+      );
     }
     pen.fill(leaves.join(''), '#5FAF5B');
     for (const [color, d] of Object.entries(blooms)) pen.fill(d.join(''), color);
@@ -2181,7 +2462,24 @@ function pumpkins(art: Art, pen: Pen) {
     const d =
       poly(cx - r * 0.6, -r * 0.92, cx - r * 0.3, -r * 0.92, cx - r * 0.45, -r * 1.2) +
       poly(cx + r * 0.3, -r * 0.92, cx + r * 0.6, -r * 0.92, cx + r * 0.45, -r * 1.2) +
-      poly(cx - r * 0.65, -r * 0.6, cx - r * 0.4, -r * 0.42, cx - r * 0.2, -r * 0.56, cx, -r * 0.4, cx + r * 0.2, -r * 0.56, cx + r * 0.4, -r * 0.42, cx + r * 0.65, -r * 0.6, cx, -r * 0.24);
+      poly(
+        cx - r * 0.65,
+        -r * 0.6,
+        cx - r * 0.4,
+        -r * 0.42,
+        cx - r * 0.2,
+        -r * 0.56,
+        cx,
+        -r * 0.4,
+        cx + r * 0.2,
+        -r * 0.56,
+        cx + r * 0.4,
+        -r * 0.42,
+        cx + r * 0.65,
+        -r * 0.6,
+        cx,
+        -r * 0.24
+      );
     // Lit from inside after dark.
     if (art.dark) {
       pen.light(circle(cx, -r * 0.8, r * 2), '#FFB347', 0.18);
@@ -2201,7 +2499,16 @@ function festiveTree(art: Art, pen: Pen) {
   pen.fill(poly(-24, -8, 0, -36, 24, -8) + poly(-19, -26, 0, -52, 19, -26) + poly(-14, -42, 0, -66, 14, -42), green);
   pen.fill(poly(0, -36, 24, -8, 6, -8) + poly(0, -52, 19, -26, 5, -26) + poly(0, -66, 14, -42, 4, -42), darker(green, 0.12));
   // Baubles by day, fairy lights after dark.
-  const spots = [[-12, -14], [8, -17], [-4, -24], [12, -31], [-9, -35], [3, -42], [-6, -50], [6, -55]] as const;
+  const spots = [
+    [-12, -14],
+    [8, -17],
+    [-4, -24],
+    [12, -31],
+    [-9, -35],
+    [3, -42],
+    [-6, -50],
+    [6, -55],
+  ] as const;
   const colors = ['#FF6B6B', '#FFD166', '#7FC8F8', '#FF9EC4'];
   spots.forEach(([x, y], i) => {
     const color = colors[i % colors.length]!;
@@ -2228,7 +2535,9 @@ function tulips(pen: Pen) {
     const top = -22 - (i % 2 ? 6 : 0) - (i === 2 ? 4 : 0);
     stems.push(rect(x - 0.6, top + 2, 1.2, -top - 2));
     leaves.push(`M${x} 0C${x - 7} -5 ${x - 7} -12 ${x - 4} -16C${x - 3} -10 ${x - 1} -5 ${x} 0Z`);
-    (cups[colors[i]!] ??= []).push(`M${x - 3.6} ${top - 7}L${x - 1.8} ${top - 4}L${x} ${top - 8}L${x + 1.8} ${top - 4}L${x + 3.6} ${top - 7}C${x + 4} ${top - 2} ${x + 2.4} ${top + 1} ${x} ${top + 1}C${x - 2.4} ${top + 1} ${x - 4} ${top - 2} ${x - 3.6} ${top - 7}Z`);
+    (cups[colors[i]!] ??= []).push(
+      `M${x - 3.6} ${top - 7}L${x - 1.8} ${top - 4}L${x} ${top - 8}L${x + 1.8} ${top - 4}L${x + 3.6} ${top - 7}C${x + 4} ${top - 2} ${x + 2.4} ${top + 1} ${x} ${top + 1}C${x - 2.4} ${top + 1} ${x - 4} ${top - 2} ${x - 3.6} ${top - 7}Z`
+    );
   });
   pen.fill(ellipse(0, 0.5, 24, 3), '#000000', 0.12);
   pen.fill(stems.join(''), '#4E9A4B');
@@ -2244,7 +2553,10 @@ function sunflowers(pen: Pen) {
     [14, 38, 6.5],
   ].forEach(([x, h, r]) => {
     pen.fill(rect(x! - 0.9, -h!, 1.8, h!), '#4E9A4B');
-    pen.fill(`M${x} ${-h! * 0.45}C${x! - 8} ${-h! * 0.5} ${x! - 10} ${-h! * 0.35} ${x! - 11} ${-h! * 0.3}C${x! - 6} ${-h! * 0.28} ${x! - 2} ${-h! * 0.36} ${x} ${-h! * 0.4}Z`, '#5FAF5B');
+    pen.fill(
+      `M${x} ${-h! * 0.45}C${x! - 8} ${-h! * 0.5} ${x! - 10} ${-h! * 0.35} ${x! - 11} ${-h! * 0.3}C${x! - 6} ${-h! * 0.28} ${x! - 2} ${-h! * 0.36} ${x} ${-h! * 0.4}Z`,
+      '#5FAF5B'
+    );
     pen.fill(star(x!, -h!, r! * 1.6, 14, 0.62), '#FFC93C');
     pen.fill(circle(x!, -h!, r! * 0.8), '#7A4A26');
     pen.fill(circle(x! - r! * 0.25, -h! - r! * 0.25, r! * 0.3), '#9A6236', 0.8);
@@ -2346,9 +2658,27 @@ const FLAG_H = 24;
 
 /** A maple leaf about (0, 0), 1 unit from its middle to its top. */
 const MAPLE = [
-  [0, -1], [0.18, -0.62], [0.42, -0.72], [0.36, -0.3], [0.72, -0.44], [0.62, -0.14], [0.84, 0.02], [0.44, 0.32],
-  [0.5, 0.5], [0.07, 0.42], [0.07, 0.82], [-0.07, 0.82], [-0.07, 0.42], [-0.5, 0.5], [-0.44, 0.32], [-0.84, 0.02],
-  [-0.62, -0.14], [-0.72, -0.44], [-0.36, -0.3], [-0.42, -0.72], [-0.18, -0.62],
+  [0, -1],
+  [0.18, -0.62],
+  [0.42, -0.72],
+  [0.36, -0.3],
+  [0.72, -0.44],
+  [0.62, -0.14],
+  [0.84, 0.02],
+  [0.44, 0.32],
+  [0.5, 0.5],
+  [0.07, 0.42],
+  [0.07, 0.82],
+  [-0.07, 0.82],
+  [-0.07, 0.42],
+  [-0.5, 0.5],
+  [-0.44, 0.32],
+  [-0.84, 0.02],
+  [-0.62, -0.14],
+  [-0.72, -0.44],
+  [-0.36, -0.3],
+  [-0.42, -0.72],
+  [-0.18, -0.62],
 ] as const;
 
 /** A diagonal band corner to corner across the flag, cut off square at its edges. */
@@ -2359,9 +2689,7 @@ function diagonal(t: number, flip: boolean): string {
   const b = h / Math.cos(angle);
   const W = FLAG_W;
   const H = FLAG_H;
-  return flip
-    ? poly(W, 0, W - a, 0, 0, H - b, 0, H, a, H, W, b)
-    : poly(0, 0, a, 0, W, H - b, W, H, W - a, H, 0, b);
+  return flip ? poly(W, 0, W - a, 0, 0, H - b, 0, H, a, H, W, b) : poly(0, 0, a, 0, W, H - b, W, H, W - a, H, 0, b);
 }
 
 /** A flag's design, drawn with its top left corner at the pen's (0, 0). */
@@ -2420,7 +2748,8 @@ function flagFace(pen: Pen, id: string) {
       pen.fill(Array.from({ length: 7 }, (_, i) => rect(0, i * 2 * stripe, W, stripe)).join(''), '#C8313E');
       pen.fill(rect(0, 0, W * 0.42, stripe * 7), '#2B3F7E');
       const stars: string[] = [];
-      for (let row = 0; row < 4; row++) for (let col = 0; col < 5; col++) stars.push(circle(1.9 + col * 2.75 + (row % 2) * 0.9, 1.7 + row * 3.1, 0.55));
+      for (let row = 0; row < 4; row++)
+        for (let col = 0; col < 5; col++) stars.push(circle(1.9 + col * 2.75 + (row % 2) * 0.9, 1.7 + row * 3.1, 0.55));
       pen.fill(stars.join(''), '#FFFFFF');
       break;
     }
@@ -2442,7 +2771,12 @@ function flagFace(pen: Pen, id: string) {
       pen.fill(rect(0, 0, W, H / 4) + rect(0, (H * 3) / 4, W, H / 4), '#ED1C24');
       const cx = W / 2;
       pen.fill(rect(cx - 0.7, 14.6, 1.4, 3.2), '#00A651');
-      pen.fill(poly(cx, 6.4, cx + 3, 9.4, cx - 3, 9.4) + poly(cx, 8, cx + 5, 12.2, cx - 5, 12.2) + poly(cx, 10.4, cx + 7.4, 15.2, cx - 7.4, 15.2), '#00A651');
+      pen.fill(
+        poly(cx, 6.4, cx + 3, 9.4, cx - 3, 9.4) +
+          poly(cx, 8, cx + 5, 12.2, cx - 5, 12.2) +
+          poly(cx, 10.4, cx + 7.4, 15.2, cx - 7.4, 15.2),
+        '#00A651'
+      );
       break;
     }
     case 'flag-japan': {
@@ -2458,7 +2792,10 @@ function flagFace(pen: Pen, id: string) {
     case 'flag-china': {
       pen.fill(rect(0, 0, W, H), '#DE2910');
       pen.fill(star(6.2, 6.2, 3.8, 5, 0.4), '#FFDE00');
-      pen.fill(star(12.4, 2.4, 1.2, 5, 0.4) + star(14.6, 4.9, 1.2, 5, 0.4) + star(14.6, 8.4, 1.2, 5, 0.4) + star(12.4, 10.8, 1.2, 5, 0.4), '#FFDE00');
+      pen.fill(
+        star(12.4, 2.4, 1.2, 5, 0.4) + star(14.6, 4.9, 1.2, 5, 0.4) + star(14.6, 8.4, 1.2, 5, 0.4) + star(12.4, 10.8, 1.2, 5, 0.4),
+        '#FFDE00'
+      );
       break;
     }
   }
@@ -2522,7 +2859,13 @@ function bunting(art: Art) {
     });
     for (const [color, d] of Object.entries(flags)) art.fill(d.join(''), color);
     // A lighter edge along the top of each flag.
-    art.fill(swagPoints(10).map(([x, y]) => poly(x - 5.4, y, x + 5.4, y, x + 4.4, y + 1.6, x - 4.4, y + 1.6)).join(''), '#FFFFFF', 0.35);
+    art.fill(
+      swagPoints(10)
+        .map(([x, y]) => poly(x - 5.4, y, x + 5.4, y, x + 4.4, y + 1.6, x - 4.4, y + 1.6))
+        .join(''),
+      '#FFFFFF',
+      0.35
+    );
   });
 }
 
@@ -2694,7 +3037,11 @@ function balloonBunch(art: Art) {
     [310, 46, '#C9A8FF'],
   ] as const;
   art.move({ type: 'sway', deg: 2.5, x: knot.x, y: knot.y, period: 4600 }, () => {
-    art.fill(balloons.map(([x, y]) => `M${x} ${y + 8}L${knot.x} ${knot.y}L${knot.x + 0.6} ${knot.y}L${x + 0.6} ${y + 8}Z`).join(''), '#6A6A76', 0.7);
+    art.fill(
+      balloons.map(([x, y]) => `M${x} ${y + 8}L${knot.x} ${knot.y}L${knot.x + 0.6} ${knot.y}L${x + 0.6} ${y + 8}Z`).join(''),
+      '#6A6A76',
+      0.7
+    );
     for (const [x, y, color] of balloons) {
       art.fill(ellipse(x, y, 7, 8.4), color);
       art.fill(poly(x - 1.4, y + 9.4, x + 1.4, y + 9.4, x, y + 7.6), darker(color, 0.1));
@@ -2823,7 +3170,9 @@ function routeSign(pen: Pen) {
   pen.fill(place(shield, 0, -2.7, 0.86), '#FFFFFF');
   pen.fill(rect(-11.4, -50.6, 22.8, 4), '#2B2B2B');
   // "66": two sixes, each a ring with a hook up to the top.
-  const six = (x: number) => ring(x, -36.8, 3.2, 1.6) + `M${n(x - 3.2)} -36.8C${n(x - 3.2)} -42 ${n(x - 1)} -44.4 ${n(x + 2.6)} -44.6L${n(x + 2.6)} -43C${n(x)} -42.8 ${n(x - 1.6)} -41 ${n(x - 1.6)} -36.8Z`;
+  const six = (x: number) =>
+    ring(x, -36.8, 3.2, 1.6) +
+    `M${n(x - 3.2)} -36.8C${n(x - 3.2)} -42 ${n(x - 1)} -44.4 ${n(x + 2.6)} -44.6L${n(x + 2.6)} -43C${n(x)} -42.8 ${n(x - 1.6)} -41 ${n(x - 1.6)} -36.8Z`;
   pen.fill(six(-4.2) + six(4.4), '#2B2B2B');
 }
 
@@ -2925,7 +3274,9 @@ function sparkles(art: Art, id: string, cx: number, cy: number, s: number, look:
 function petSpot(art: Art, look: Look, x: number, feet: number, s: number, hb: number): PetSpot {
   const PET_X = x;
   const { body, head } =
-    look.species === 'fish' ? { body: new Pen(art, PET_X, feet, s), head: fishPen(art, PET_X, feet, s, hb) } : pens(art, PET_X, feet, s, hb);
+    look.species === 'fish'
+      ? { body: new Pen(art, PET_X, feet, s), head: fishPen(art, PET_X, feet, s, hb) }
+      : pens(art, PET_X, feet, s, hb);
   const hatTop = look.hat && look.hat !== 'none' ? (HAT_TOP[look.hat] ?? -84) : 0;
   const reach = look.species === 'lion' ? MANE[look.stage]! : 0;
   const top = Math.min(
@@ -2935,7 +3286,12 @@ function petSpot(art: Art, look: Look, x: number, feet: number, s: number, hb: n
   const half =
     look.species === 'fish'
       ? 40 * s
-      : Math.max(36 * s * hb, look.species === 'dragon' ? 50 * s : 0, look.species === 'dog' || look.species === 'horse' ? 42 * s * hb : 0, reach * s * hb);
+      : Math.max(
+          36 * s * hb,
+          look.species === 'dragon' ? 50 * s : 0,
+          look.species === 'dog' || look.species === 'horse' ? 42 * s * hb : 0,
+          reach * s * hb
+        );
   const bottom = feet + 3;
   return {
     box: [n(PET_X - half), n(top - 2), n(half * 2), n(bottom - top + 2)],
@@ -3038,7 +3394,11 @@ function livePet(art: Art, x: number, feet: number, s: number, hb: number, look:
       const deg = (look.species === 'dragon' ? 4 : 8) * pace.wag;
       art.move({ type: 'sway', deg, x: tx, y: ty, period: 2600 * pace.period }, () => tail(body, look), whose);
     }
-    art.move({ type: 'breathe', amount: pace.breath, x, y: feet, period: 3600 * pace.period }, () => drawPet(art, x, feet, s, hb, look), options);
+    art.move(
+      { type: 'breathe', amount: pace.breath, x, y: feet, period: 3600 * pace.period },
+      () => drawPet(art, x, feet, s, hb, look),
+      options
+    );
   }
   return { body, head };
 }
@@ -3231,9 +3591,7 @@ export const PET: WorldDef = {
       title: 'Food bowl',
       level: 5,
       merged: { blue: { into: 'red', colour: 'blue' }, yellow: { into: 'red', colour: 'yellow' } },
-      choices: [
-        { id: 'red', label: 'Bowl', emoji: '🥣' },
-      ],
+      choices: [{ id: 'red', label: 'Bowl', emoji: '🥣' }],
     },
     {
       id: 'hat',

@@ -202,11 +202,7 @@ export function widgetView(state: WidgetState | null, now: Date = new Date()): W
   const over = progress >= 1;
   const name = s.pet?.saved?.name || 'Your pet';
   const mood = moodOf(steps, goal);
-  const art = !s.pet
-    ? null
-    : s.away?.day === today
-      ? s.away.art
-      : drawWorld('pet', s.pet.steps, s.pet.saved, timeOfDay(now), mood);
+  const art = !s.pet ? null : s.away?.day === today ? s.away.art : drawWorld('pet', s.pet.steps, s.pet.saved, timeOfDay(now), mood);
   const theme = themeName();
   return {
     ready: !!state && !!s.day,
@@ -216,10 +212,18 @@ export function widgetView(state: WidgetState | null, now: Date = new Date()): W
     over,
     stepsText: formatSteps(steps),
     shortSteps: shortCount(steps),
-    goalText: over && steps > goal ? `+${formatSteps(steps - goal)} over goal` : `${Math.round(progress * 100)}% of ${formatSteps(goal)}`,
+    goalText:
+      over && steps > goal ? `+${formatSteps(steps - goal)} over goal` : `${Math.round(progress * 100)}% of ${formatSteps(goal)}`,
     streak: before + (over ? 1 : 0),
     pet: art
-      ? { name, mood, feeling: FEELING[mood], line: moodLine(mood, name, steps, goal), says: [...(art.pet?.sounds ?? []), ...MOOD_SAYS[mood]], art }
+      ? {
+          name,
+          mood,
+          feeling: FEELING[mood],
+          line: moodLine(mood, name, steps, goal),
+          says: [...(art.pet?.sounds ?? []), ...MOOD_SAYS[mood]],
+          art,
+        }
       : null,
     ring: readRingSettings(),
     light: colorsFor(theme, false),

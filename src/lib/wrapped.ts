@@ -4,14 +4,7 @@
 // to New Year's Eve once it's over. Steppa came out in September 2026, so the first Wrapped is
 // mostly autumn: everything here counts from the join date, not from steps imported from before it.
 
-import {
-  getAdventures,
-  getProfile,
-  getVisits,
-  getWorld,
-  type Profile,
-  type WorldStatus,
-} from '@/lib/api';
+import { getAdventures, getProfile, getVisits, getWorld, type Profile, type WorldStatus } from '@/lib/api';
 import type { CharacterLook } from '@/lib/character';
 import { addDays, toDayKey } from '@/lib/dates';
 import { kmFromSteps } from '@/lib/journeys';
@@ -160,7 +153,9 @@ async function loadMedals(userId: string, year: number): Promise<Wrapped['medals
 /** The rival, from migration 033; null before it, or with nobody placed next to you. */
 async function loadRival(year: number): Promise<Rival | null> {
   const { data, error } = await supabase.rpc('wrapped_rival', { y: year });
-  const row = (data as { user_id: string; display_name: string; podium_character: CharacterLook | null; together: number; ahead: number }[] | null)?.[0];
+  const row = (
+    data as { user_id: string; display_name: string; podium_character: CharacterLook | null; together: number; ahead: number }[] | null
+  )?.[0];
   if (error || !row || !row.together) return null;
   return { userId: row.user_id, name: row.display_name, look: row.podium_character, together: row.together, ahead: row.ahead };
 }
@@ -198,4 +193,3 @@ async function loadPet(userId: string, year: number, from: string): Promise<PetY
     bought: ((bought.data ?? []) as { created_at: string }[]).filter((b) => inYear(b.created_at, year)).length,
   };
 }
-

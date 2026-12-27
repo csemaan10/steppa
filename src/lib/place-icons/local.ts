@@ -61,9 +61,15 @@ const STONE = 'M-4.5 1C-4.8 -1.5 -2.5 -3 0.5 -3C3 -3 4.6 -1.8 4.5 0.5C4.4 2.5 2.
 
 // The stones of the Cruz de Ferro mound: x, y, turn and size of each.
 const STONES: [number, number, number, number][] = [
-  [9, 40.8, 8, 1.05], [19.3, 41, -4, 1.1], [29.6, 40.8, 5, 1.05], [39.3, 41.2, -8, 0.9],
-  [14, 34.3, -6, 1], [23.8, 34, 3, 1.05], [33.6, 34.5, -3, 0.95],
-  [18.7, 27.8, 6, 0.9], [28.8, 28, -7, 0.88],
+  [9, 40.8, 8, 1.05],
+  [19.3, 41, -4, 1.1],
+  [29.6, 40.8, 5, 1.05],
+  [39.3, 41.2, -8, 0.9],
+  [14, 34.3, -6, 1],
+  [23.8, 34, 3, 1.05],
+  [33.6, 34.5, -3, 0.95],
+  [18.7, 27.8, 6, 0.9],
+  [28.8, 28, -7, 0.88],
 ];
 
 /** A fork pointing up, its neck at (0, 0), for place(). */
@@ -78,10 +84,25 @@ const LEMON =
 
 // The right half of a maple leaf pointing up, from its tip round to the stem; the left half mirrors it.
 const MAPLE: [number, number][] = [
-  [0, -21], [3, -14.5], [6.5, -16], [5, -6], [10, -10.5], [11.5, -7.5], [18, -9],
-  [15.5, -2.5], [19, -1], [10.5, 6], [11.5, 9.5], [2, 8],
+  [0, -21],
+  [3, -14.5],
+  [6.5, -16],
+  [5, -6],
+  [10, -10.5],
+  [11.5, -7.5],
+  [18, -9],
+  [15.5, -2.5],
+  [19, -1],
+  [10.5, 6],
+  [11.5, 9.5],
+  [2, 8],
 ];
-const MAPLE_LEAF = poly(...MAPLE.flatMap(([x, y]) => [x, y]), ...MAPLE.slice(1).reverse().flatMap(([x, y]) => [-x, y]));
+const MAPLE_LEAF = poly(
+  ...MAPLE.flatMap(([x, y]) => [x, y]),
+  ...MAPLE.slice(1)
+    .reverse()
+    .flatMap(([x, y]) => [-x, y])
+);
 
 export const LOCAL_ICONS: Record<string, IconPart[]> = {
   // León: the cathedral's rose window, its glass cut out between the tracery.
@@ -105,7 +126,9 @@ export const LOCAL_ICONS: Record<string, IconPart[]> = {
     {
       d:
         'M8.5 37L9 9Q9 6 12 6H22Q24.5 6 24.5 8.5L25 19.5Q25.5 23 30 24.5L38 27Q43.5 29 43.5 34.5V37Z' +
-        bar(17.5, 11.5, 23, 10.5, 2) + bar(17.5, 15.8, 23.2, 15, 2) + bar(18, 20.2, 24, 20, 2),
+        bar(17.5, 11.5, 23, 10.5, 2) +
+        bar(17.5, 15.8, 23.2, 15, 2) +
+        bar(18, 20.2, 24, 20, 2),
       holes: true,
     },
     {
@@ -133,9 +156,7 @@ export const LOCAL_ICONS: Record<string, IconPart[]> = {
     { d: circle(10.7, 14, 2.5) + ellipse(10.7, 11.6, 3.8, 1.1) },
   ],
   // Padua: a stack of books, for its old university.
-  '📚': [
-    { d: book(5, 35, 38, 8.5) + book(8, 25, 34, 8.5) + book(6, 15, 32, 8.5) + book(11, 5.5, 28, 8, -6), holes: true },
-  ],
+  '📚': [{ d: book(5, 35, 38, 8.5) + book(8, 25, 34, 8.5) + book(6, 15, 32, 8.5) + book(11, 5.5, 28, 8, -6), holes: true }],
   // Bologna: a bowl of pasta with a fork stuck in it.
   '🍝': [
     { d: 'M4 28.5H44C44 37 36 42 24 42C12 42 4 37 4 28.5Z' },
@@ -150,7 +171,11 @@ export const LOCAL_ICONS: Record<string, IconPart[]> = {
       d:
         'M21 5C32 5 41 11.5 41 20C41 26 37 28.5 33 27.5C29.5 26.5 26.5 29 28 32.5' +
         'C29.5 36 27 40 21 40C11 40 3.5 33 3.5 22.5C3.5 12.5 11 5 21 5Z' +
-        circle(18.5, 33, 2.8) + circle(12, 15.5, 3) + circle(21, 11.5, 3) + circle(30.5, 13.5, 3) + circle(10.5, 25.5, 3),
+        circle(18.5, 33, 2.8) +
+        circle(12, 15.5, 3) +
+        circle(21, 11.5, 3) +
+        circle(30.5, 13.5, 3) +
+        circle(10.5, 25.5, 3),
       holes: true,
     },
     { d: place('M0 0L0 -8', 43, 43, -45), stroke: 3 },
@@ -166,10 +191,7 @@ export const LOCAL_ICONS: Record<string, IconPart[]> = {
     },
   ],
   // Amalfi: a lemon with a leaf.
-  '🍋': [
-    { d: place(LEMON, 22.5, 27.5, -20) },
-    { d: leaf(41, 17.5, 31.5, 5, 7.5) + leaf(39.4, 15.3, 33.5, 7.6, 1.3), holes: true },
-  ],
+  '🍋': [{ d: place(LEMON, 22.5, 27.5, -20) }, { d: leaf(41, 17.5, 31.5, 5, 7.5) + leaf(39.4, 15.3, 33.5, 7.6, 1.3), holes: true }],
   // Montreal: a sesame bagel, its side showing below.
   '🥯': [
     { d: ellipse(24, 27, 20, 13.5) + ellipse(24, 26.5, 5.5, 3.2), holes: true, faint: true },

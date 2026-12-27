@@ -14,8 +14,23 @@ export type Place = { key: string; route: Route; stop: Stop; fantasy: boolean };
 
 /** Accented letters as plain ones ("León" → "leon"), spelled out rather than trusting normalize() everywhere. */
 const PLAIN: Record<string, string> = {
-  á: 'a', à: 'a', â: 'a', ä: 'a', é: 'e', è: 'e', ê: 'e', ë: 'e', í: 'i', ï: 'i',
-  ó: 'o', ô: 'o', ö: 'o', ú: 'u', ü: 'u', ñ: 'n', ç: 'c',
+  á: 'a',
+  à: 'a',
+  â: 'a',
+  ä: 'a',
+  é: 'e',
+  è: 'e',
+  ê: 'e',
+  ë: 'e',
+  í: 'i',
+  ï: 'i',
+  ó: 'o',
+  ô: 'o',
+  ö: 'o',
+  ú: 'u',
+  ü: 'u',
+  ñ: 'n',
+  ç: 'c',
 };
 
 /** "Santiago de Compostela" → "santiago-de-compostela"; what's saved for each adventure. */

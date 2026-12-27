@@ -73,16 +73,14 @@ export function resolvePicks(def: WorldDef, level: number, saved: KindPicks | un
       wanted = merged.into;
     }
     const earned =
-      def.souvenirs?.some((s) => s.slot === slot.id && s.choice.id === wanted) ||
-      slot.choices.some((c) => c.shop && c.id === wanted);
+      def.souvenirs?.some((s) => s.slot === slot.id && s.choice.id === wanted) || slot.choices.some((c) => c.shop && c.id === wanted);
     if (earned) {
       picks[slot.id] = wanted!;
       continue;
     }
     if (slot.level > level || slot.shop) continue;
     const choice =
-      slot.choices.find((c) => c.id === wanted && !c.shop && choiceLevel(slot, c) <= level) ??
-      slot.choices.find((c) => !c.shop)!;
+      slot.choices.find((c) => c.id === wanted && !c.shop && choiceLevel(slot, c) <= level) ?? slot.choices.find((c) => !c.shop)!;
     picks[slot.id] = choice.id;
   }
   for (const slot of COLOURABLE_SLOTS) {
@@ -151,13 +149,7 @@ export type Host = Visitor & { away?: Stop };
  * pet usually does and playable as at home, with theirs beside it. If their pet is off on a trip,
  * yours has gone to find it there.
  */
-export function drawVisit(
-  host: Host,
-  steps: number,
-  saved: KindPicks | undefined,
-  time: TimeOfDay,
-  mood: Mood = 'awake'
-): WorldArt {
+export function drawVisit(host: Host, steps: number, saved: KindPicks | undefined, time: TimeOfDay, mood: Mood = 'awake'): WorldArt {
   if (host.away) return drawAway(host.away, steps, saved, time, mood, host);
   const level = levelOf(steps);
   const theirs = resolvePicks(PET, levelOf(host.steps), host.saved);

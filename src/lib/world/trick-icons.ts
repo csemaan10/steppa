@@ -17,8 +17,20 @@ function ears(cx: number, cy: number, r: number, deg = 0): string {
     cx + (x * Math.cos(a) - y * Math.sin(a)) * r,
     cy + (x * Math.sin(a) + y * Math.cos(a)) * r,
   ];
-  const left = ([[-0.9, -0.3], [-0.6, -1.4], [-0.05, -0.85]] as const).flatMap(turn);
-  const right = ([[0.05, -0.85], [0.6, -1.4], [0.9, -0.3]] as const).flatMap(turn);
+  const left = (
+    [
+      [-0.9, -0.3],
+      [-0.6, -1.4],
+      [-0.05, -0.85],
+    ] as const
+  ).flatMap(turn);
+  const right = (
+    [
+      [0.05, -0.85],
+      [0.6, -1.4],
+      [0.9, -0.3],
+    ] as const
+  ).flatMap(turn);
   return poly(...left) + poly(...right);
 }
 
@@ -70,7 +82,12 @@ export const TRICK_ICONS: Record<TrickId, IconPart[]> = {
     { d: ellipse(20, 28.5, 7, 9.5) },
     { d: line(14.5, 23, 8.5, 15) + line(25.5, 23, 31, 15.5), stroke: LEG },
     { d: line(17, 36, 15, 44) + line(23, 36, 28, 42), stroke: LEG },
-    { d: ellipse(37, 29, 3.3, 2.5) + 'M38.6 29.2V17.5H40.6V29.2Z' + 'M40.6 17.5C43.5 18.5 45.5 20.5 44.5 24.5C43.6 22.5 42.2 21.5 40.6 21.4Z' },
+    {
+      d:
+        ellipse(37, 29, 3.3, 2.5) +
+        'M38.6 29.2V17.5H40.6V29.2Z' +
+        'M40.6 17.5C43.5 18.5 45.5 20.5 44.5 24.5C43.6 22.5 42.2 21.5 40.6 21.4Z',
+    },
     { d: ellipse(41, 10, 2.4, 1.8) + 'M42.2 10.2V2.5H43.8V10.2Z', faint: true },
   ],
   // Standing ready, with the way it flips: up, over its head and back down behind.

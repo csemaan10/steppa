@@ -21,10 +21,7 @@ function cookie(): string {
   const [x0, y0] = at(R, BITE_TO);
   const [x1, y1] = at(R, BITE_FROM);
   const [qx, qy] = at(R - 6.5, (BITE_FROM + BITE_TO) / 2);
-  return (
-    `M${n(x0)} ${n(y0)}A${R} ${R} 0 1 1 ${n(x1)} ${n(y1)}` +
-    `A6 6 0 0 0 ${n(qx)} ${n(qy)}A6 6 0 0 0 ${n(x0)} ${n(y0)}Z`
-  );
+  return `M${n(x0)} ${n(y0)}A${R} ${R} 0 1 1 ${n(x1)} ${n(y1)}` + `A6 6 0 0 0 ${n(qx)} ${n(qy)}A6 6 0 0 0 ${n(x0)} ${n(y0)}Z`;
 }
 
 export const TREAT_ICON = {

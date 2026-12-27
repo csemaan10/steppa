@@ -171,7 +171,13 @@ function face(pet: 'cat' | 'dog' | 'horse', h: number, cat: RingSettings['cat'])
   const coat = CAT_COATS[cat];
   const colors =
     pet === 'cat'
-      ? { head: coat.base, ear: coat.base, nose: '#D98A94', eye: cat === 'blackcat' ? coat.eye : '#222222', stripes: coat.stripes ? coat.dark : null }
+      ? {
+          head: coat.base,
+          ear: coat.base,
+          nose: '#D98A94',
+          eye: cat === 'blackcat' ? coat.eye : '#222222',
+          stripes: coat.stripes ? coat.dark : null,
+        }
       : { head: '#D9A441', ear: '#9C6B22', nose: '#222222', eye: '#222222', stripes: null };
   const ears =
     pet === 'cat'
@@ -192,7 +198,16 @@ function face(pet: 'cat' | 'dog' | 'horse', h: number, cat: RingSettings['cat'])
 }
 
 /** A trail of prints that fill in with the steps, and for the pets, the pet's face at the front. */
-function trailRing(kind: Trail, size: number, stroke: number, p1: number, p2: number, color: string, colors: RingColors, cat: RingSettings['cat']) {
+function trailRing(
+  kind: Trail,
+  size: number,
+  stroke: number,
+  p1: number,
+  p2: number,
+  color: string,
+  colors: RingColors,
+  cat: RingSettings['cat']
+) {
   const layout = TRAIL_LAYOUT[kind];
   const paw = stroke * layout.size;
   const bleed = Math.ceil(paw * 0.4);
@@ -253,8 +268,16 @@ function raceRing(size: number, stroke: number, p1: number, p2: number, color: s
   const body_ =
     `M0 ${n(-0.9 * k)}` +
     [
-      [0.07, -0.5], [0.16, -0.1], [0.2, 0.15], [0.14, 0.6], [0.1, 0.84],
-      [-0.1, 0.84], [-0.14, 0.6], [-0.2, 0.15], [-0.16, -0.1], [-0.07, -0.5],
+      [0.07, -0.5],
+      [0.16, -0.1],
+      [0.2, 0.15],
+      [0.14, 0.6],
+      [0.1, 0.84],
+      [-0.1, 0.84],
+      [-0.14, 0.6],
+      [-0.2, 0.15],
+      [-0.16, -0.1],
+      [-0.07, -0.5],
     ]
       .map(([x, y]) => `L${n(x * k)} ${n(y * k)}`)
       .join('') +
@@ -286,10 +309,20 @@ function lanternRing(size: number, stroke: number, p1: number, p2: number) {
   const charge = p1 + 0.5 * p2;
   const full = arc(c, r, 0, 1);
   let body =
-    halo(full, lerpColor(LANTERN.charged, LANTERN.bright, Math.min(1, charge)), stroke * 1.7, 0.1 + 0.55 * charge, stroke * (0.3 + 0.9 * charge)) +
-    strokePath(full, lerpColor(LANTERN.dim, LANTERN.charged, Math.min(1, charge)), { width: stroke, cap: 'butt' });
-  if (p1 > 0) body += strokePath(arc(c, r, 0, p1), LANTERN.bright, { width: stroke }) + strokePath(arc(c, r, 0, p1), LANTERN.core, { width: stroke * 0.3 });
-  if (p2 > 0) body += strokePath(arc(c, r, 0, p2), LANTERN.over, { width: stroke }) + strokePath(arc(c, r, 0, p2), '#FFFFFF', { width: stroke * 0.3 });
+    halo(
+      full,
+      lerpColor(LANTERN.charged, LANTERN.bright, Math.min(1, charge)),
+      stroke * 1.7,
+      0.1 + 0.55 * charge,
+      stroke * (0.3 + 0.9 * charge)
+    ) + strokePath(full, lerpColor(LANTERN.dim, LANTERN.charged, Math.min(1, charge)), { width: stroke, cap: 'butt' });
+  if (p1 > 0)
+    body +=
+      strokePath(arc(c, r, 0, p1), LANTERN.bright, { width: stroke }) +
+      strokePath(arc(c, r, 0, p1), LANTERN.core, { width: stroke * 0.3 });
+  if (p2 > 0)
+    body +=
+      strokePath(arc(c, r, 0, p2), LANTERN.over, { width: stroke }) + strokePath(arc(c, r, 0, p2), '#FFFFFF', { width: stroke * 0.3 });
   return { bleed, body };
 }
 
