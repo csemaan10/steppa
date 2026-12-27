@@ -75,12 +75,12 @@ export function PreviewCard({
                 </Text>
               </View>
               {note ? (
-                <Text variant="labelMedium" style={muted}>
+                <Text variant="labelMedium" style={[muted, styles.note]}>
                   {note.toUpperCase()}
                 </Text>
               ) : null}
             </View>
-            <Text variant="bodyMedium" numberOfLines={expanded ? undefined : 1} style={muted}>
+            <Text variant="bodyMedium" numberOfLines={expanded ? undefined : 2} style={muted}>
               {summary}
             </Text>
             {below}
@@ -106,5 +106,6 @@ const styles = StyleSheet.create({
   centered: { alignItems: 'center' },
   titleStart: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
   title: { fontWeight: '700' },
+  note: { flexShrink: 1, textAlign: 'right' },
   body: { paddingHorizontal: 16, paddingBottom: 16, gap: 12 },
 });

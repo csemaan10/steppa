@@ -25,7 +25,7 @@ import { GroupAvatar } from '@/components/group-avatar';
 import { UserAvatar } from '@/components/user-avatar';
 import { GroupChat } from '@/components/group-chat';
 import { GroupJourney } from '@/components/group-journey';
-import { TrophyCabinet } from '@/components/trophy-cabinet';
+import { loadGroupMedals, TrophyCabinet } from '@/components/trophy-cabinet';
 import { PlayerBadges, RankDelta } from '@/components/player-badges';
 import { Podium } from '@/components/podium';
 import { PrimaryTabs } from '@/components/primary-tabs';
@@ -225,6 +225,10 @@ export default function GroupScreen() {
   // shows straight away instead of waiting on the server. They land together, in one render rather
   // than one each. Each is fetched fresh once per visit.
   const hasToday = !!boards.today;
+  // The trophy cabinet's medals start loading then too, so they're usually in before it's opened.
+  useEffect(() => {
+    if (hasToday) loadGroupMedals(id).catch(() => {});
+  }, [id, hasToday]);
   useEffect(() => {
     if (!hasToday) return;
     let cancelled = false;
@@ -522,6 +526,7 @@ export default function GroupScreen() {
                     <View style={{ width: pageWidth }}>
                       {visited.has('trophies') ? (
                         <TrophyCabinet
+                          groupId={id}
                           rows={roster ?? []}
                           userId={userId}
                           onPressUser={openUser}

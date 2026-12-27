@@ -23,6 +23,7 @@ import { PetIntroCard } from '@/components/pet-intro-card';
 import { StreakCard } from '@/components/profile-stats';
 import { ProgressRing } from '@/components/progress-ring';
 import { RecapPreview } from '@/components/recap/recap-preview';
+import { WrappedPreview } from '@/components/wrapped/wrapped-preview';
 import { SectionHeader } from '@/components/section-header';
 import { WeekDetail, type WeekDetailKind } from '@/components/week-detail';
 import { useCountUp } from '@/hooks/use-count-up';
@@ -53,6 +54,8 @@ import { syncPushToken } from '@/lib/notifications';
 import { notifyPetMilestone, syncPetPushSetting } from '@/lib/pet-milestones';
 import { firstUnseenGroup, isRecapShowing, loadRecap, markRecapSeen } from '@/lib/recap';
 import { updateWidgets } from '@/lib/widgets';
+import { wrappedYear } from '@/lib/wrapped';
+import { useWrappedDismissed } from '@/lib/wrapped-dismiss';
 import { readWidgetState } from '@/lib/widgets/data';
 import { useUserId } from '@/providers/auth-provider';
 import { glassCard, ringTrack, screenBackground, transparentHeader, useAppTheme } from '@/theme';
@@ -78,6 +81,10 @@ async function connectAndSync(userId: string): Promise<{ health: HealthState; sy
 
 export default function TodayScreen() {
   const theme = useAppTheme();
+  // The year Steppa Wrapped is open for (December 1 to January 1), or null.
+  const wrapped = wrappedYear();
+  // Dismissed, it moves to Profile until Wrapped closes.
+  const wrappedDismissed = useWrappedDismissed(wrapped);
   const userId = useUserId();
   const tabBarSpace = useTabBarSpace();
   const [dismissedError, setDismissedError] = useState<string | null>(null);
@@ -228,6 +235,13 @@ export default function TodayScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={pullToRefresh} />}>
         {/* Everything below the ring arrives once the first load lands, in a quick top-to-bottom stagger,
             and slides along when a card above it comes or goes. */}
+        {/* Steppa Wrapped leads the screen while it's open. */}
+        {data && wrapped !== null && !wrappedDismissed ? (
+          <Appear exits>
+            <WrappedPreview year={wrapped} />
+          </Appear>
+        ) : null}
+
         {health === 'unavailable' || health === 'denied' ? (
           <Appear exits>
             <Card mode="contained" style={{ backgroundColor: theme.colors.errorContainer }}>

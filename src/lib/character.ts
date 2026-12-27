@@ -69,10 +69,10 @@ export const IDLE_GROUPS: { title: string; idles: readonly Idle[] }[] = [
 export const OWN_FACE_IDLES: readonly Idle[] = ['sleep', 'yoga', 'meditate', 'claws'];
 export const CATS = ['greycat', 'tabbycat', 'gingercat', 'blackcat'] as const;
 /** Small ground pets that aren't cats; they take the same spots as cats. */
-export const CRITTERS = ['bunny', 'hamster'] as const;
+const CRITTERS = ['bunny', 'hamster'] as const;
 export const DOGS = ['browndog', 'goldendog', 'bwdog', 'blackdog'] as const;
 /** Shoulder birds; .bird. is the green parrot (its id predates the others). */
-export const BIRDS = ['bird', 'bluebird', 'macaw', 'canary', 'cockatoo'] as const;
+const BIRDS = ['bird', 'bluebird', 'macaw', 'canary', 'cockatoo'] as const;
 export const PETS = [...CATS, ...CRITTERS, ...DOGS, 'horse', ...BIRDS] as const;
 
 export type HairStyle = (typeof HAIR_STYLES)[number];
@@ -165,7 +165,7 @@ export function hashString(value: string): number {
  * Default look for someone who hasn't made a character: varied per player, never a pet or
  * accessory. Picks only from the original options, so adding options never changes anyone's default.
  */
-export function defaultLook(userId: string): CharacterLook {
+function defaultLook(userId: string): CharacterLook {
   const h = hashString(userId);
   const pick = <T>(arr: readonly T[], shift: number): T => arr[(h >>> shift) % arr.length]!;
   return {
@@ -250,7 +250,7 @@ const isDog = (p: Pet) => (DOGS as readonly string[]).includes(p);
  * hamster), 1 small pet + 1 dog, 1 dog, or a horse on its own. The parrot sits on the shoulder,
  * so one bird goes with any of them. The newest pick always wins.
  */
-export function addPet(pets: Pet[], pet: Pet): Pet[] {
+function addPet(pets: Pet[], pet: Pet): Pet[] {
   // One bird at a time; a new one replaces the old.
   const bird: Pet[] = pets.filter(isBird).slice(-1);
   const ground = pets.filter((p) => !isBird(p));

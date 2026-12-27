@@ -7,10 +7,12 @@ import type { ShopPrice } from '@/lib/api';
 import { choiceLevel, unlockAt, type Choice, type Slot, type WorldDef } from '@/lib/world';
 
 /** The shop's sections. */
-export type ShopTab = 'looks' | 'tricks' | 'trips';
+export type ShopTab = 'shop' | 'tricks' | 'trips' | 'wardrobe';
 
-export function isShopTab(value: string | undefined): value is ShopTab {
-  return value === 'looks' || value === 'tricks' || value === 'trips';
+/** The tab a link asks for, if it's one; 'looks' is the wardrobe's old name, still in older links. */
+export function shopTabParam(value: string | undefined): ShopTab | undefined {
+  if (value === 'looks') return 'wardrobe';
+  return value === 'shop' || value === 'tricks' || value === 'trips' || value === 'wardrobe' ? value : undefined;
 }
 
 /** Milestones just reached, from–to inclusive, passed to the shop as "3-5". */
@@ -75,6 +77,9 @@ export const SHOP: ShopThing[] = [
   { id: 'frisbee', name: 'Frisbee', blurb: 'Play throws a frisbee to catch', section: 'toys', slot: 'toy' },
   { id: 'rope', name: 'Tug rope', blurb: 'Play turns into a game of tug', section: 'toys', slot: 'toy' },
   { id: 'bubbles', name: 'Bubbles', blurb: 'Play blows bubbles to pop', section: 'toys', slot: 'toy' },
+  { id: 'tennis', name: 'Tennis ball', blurb: 'Fuzzy and bouncy, for a game of fetch', section: 'toys', slot: 'toy' },
+  { id: 'duck', name: 'Rubber duck', blurb: 'A squeaky yellow duck', section: 'toys', slot: 'toy' },
+  { id: 'teddy', name: 'Teddy', blurb: 'A little bear with a pink bow', section: 'toys', slot: 'toy' },
   { id: 'lenin-suit', name: 'Three-piece suit', blurb: 'A dark three-piece suit and a red tie', section: 'wear', slot: 'outfit' },
   { id: 'lenin-cap', name: 'Flat cap', blurb: 'A flat cloth cap with a short peak', section: 'wear', slot: 'hat' },
   { id: 'tuxedo', name: 'Tuxedo', blurb: 'Satin lapels and a bow tie', section: 'wear', slot: 'outfit' },
@@ -92,9 +97,14 @@ export const SHOP: ShopThing[] = [
   { id: 'hairbow', name: 'Hair bow', blurb: 'A big polka-dot bow', section: 'wear', slot: 'hat' },
   { id: 'sunhat', name: 'Sun hat', blurb: 'Floppy straw with flowers on the ribbon', section: 'wear', slot: 'hat' },
   { id: 'pearls', name: 'Pearls', blurb: 'A string of pearls', section: 'wear', slot: 'collar' },
+  { id: 'bell', name: 'Bell collar', blurb: 'A teal collar with a little gold bell', section: 'wear', slot: 'collar' },
+  { id: 'medal', name: 'Medal', blurb: 'Gold, on a striped ribbon', section: 'wear', slot: 'collar' },
+  { id: 'locket', name: 'Heart locket', blurb: 'A gold heart on a fine chain', section: 'wear', slot: 'collar' },
   { id: 'cloudbed', name: 'Cloud bed', blurb: 'A fluffy cloud to nap on', section: 'yard', slot: 'bed' },
   { id: 'heartbed', name: 'Heart bed', blurb: 'A heart-shaped cushion', section: 'yard', slot: 'bed' },
   { id: 'beanbag', name: 'Beanbag', blurb: 'A squashy lilac beanbag to sink into', section: 'yard', slot: 'bed' },
+  { id: 'donut', name: 'Donut bed', blurb: 'Pink icing and sprinkles, with a dip to curl up in', section: 'yard', slot: 'bed' },
+  { id: 'royal', name: 'Royal cushion', blurb: 'Purple velvet with gold tassels', section: 'yard', slot: 'bed' },
   { id: 'flowerbed', name: 'Flower beds', blurb: 'Roses and daisies in a raised bed', section: 'yard', slot: 'fun' },
   { id: 'pond', name: 'Pond', blurb: 'Lily pads, bulrushes and a frog', section: 'yard', slot: 'fun' },
   { id: 'trampoline', name: 'Trampoline', blurb: 'A bouncy one, with a padded rim', section: 'yard', slot: 'fun' },
@@ -112,6 +122,9 @@ export const SHOP: ShopThing[] = [
   { id: 'pinata', name: 'Piñata', blurb: 'A star piñata with streamers', section: 'party', slot: 'party' },
   { id: 'paper-lanterns', name: 'Paper lanterns', blurb: 'Round lanterns that glow after dark', section: 'party', slot: 'party' },
   { id: 'fairy-lights', name: 'Fairy lights', blurb: 'Coloured bulbs that twinkle after dark', section: 'party', slot: 'party' },
+  { id: 'balloons', name: 'Balloons', blurb: 'A bunch of five, swaying on their strings', section: 'party', slot: 'party' },
+  { id: 'streamers', name: 'Streamers', blurb: 'Curly paper streamers across the yard', section: 'party', slot: 'party' },
+  { id: 'star-garland', name: 'Star garland', blurb: 'Gold and silver stars that glow after dark', section: 'party', slot: 'party' },
   { id: 'flag-ussr', name: 'USSR flag', blurb: 'Red, with the hammer and sickle', section: 'flags', slot: 'flag' },
   { id: 'flag-pirate', name: 'Pirate flag', blurb: 'The Jolly Roger', section: 'flags', slot: 'flag' },
   { id: 'flag-rainbow', name: 'Rainbow flag', blurb: 'Six bright stripes', section: 'flags', slot: 'flag' },
@@ -128,6 +141,10 @@ export const SHOP: ShopThing[] = [
   { id: 'festive-tree', name: 'Festive tree', blurb: 'Baubles by day, fairy lights by night', section: 'season', slot: 'season' },
   { id: 'tulips', name: 'Tulips', blurb: 'A clump of spring colours', section: 'season', slot: 'season' },
   { id: 'sunflowers', name: 'Sunflowers', blurb: 'Taller than your pet, nearly', section: 'season', slot: 'season' },
+  { id: 'snowman', name: 'Snowman', blurb: 'A top hat, a red scarf and a carrot nose', section: 'season', slot: 'season' },
+  { id: 'eggs', name: 'Easter eggs', blurb: 'A basket of painted eggs', section: 'season', slot: 'season' },
+  { id: 'parasol', name: 'Beach parasol', blurb: 'Red and white stripes over a towel', section: 'season', slot: 'season' },
+  { id: 'leaves', name: 'Autumn leaves', blurb: 'A heap of red and gold leaves', section: 'season', slot: 'season' },
   {
     id: 'hedgehog',
     name: 'Hedgehog',
@@ -135,17 +152,45 @@ export const SHOP: ShopThing[] = [
     section: 'buddy',
     slot: 'buddy',
   },
+  { id: 'tortoise', name: 'Tortoise', blurb: 'A slow, steady friend that plods along', section: 'buddy', slot: 'buddy' },
+  { id: 'bunny', name: 'Bunny', blurb: 'A white bunny that hops along when your pet plays', section: 'buddy', slot: 'buddy' },
 ];
+
+/** The shop's menu, in order. */
+export const SECTIONS: ShopSection[] = ['wear', 'yard', 'toys', 'party', 'flags', 'season', 'buddy'];
 
 export const SECTION_TITLES: Record<ShopSection, string> = {
   toys: 'Toys',
-  wear: 'To wear',
-  yard: 'For the yard',
+  wear: 'Clothes',
+  yard: 'Yard',
   party: 'Party',
   flags: 'Flags',
   season: 'Seasonal',
   buddy: 'Something to save for',
 };
+
+/**
+ * A section's things split by the pet's slot they go in, where it sells more than one kind (Clothes:
+ * outfits, hats, accessories). These open as a second layer of the menu.
+ */
+const SUB_TITLES: Record<string, string> = {
+  outfit: 'Outfits',
+  hat: 'Hats',
+  collar: 'Accessories',
+  house: 'Houses',
+  bed: 'Beds',
+  fun: 'Garden & play',
+};
+
+export type ShopSub = { slot: string; title: string; things: ShopThing[] };
+
+/** A section's things by slot, in the order of SUB_TITLES; one entry when it only sells one kind. */
+export function subsections(things: readonly ShopThing[]): ShopSub[] {
+  const slots = [...new Set(things.map((t) => t.slot))];
+  const order = Object.keys(SUB_TITLES);
+  slots.sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
+  return slots.map((slot) => ({ slot, title: SUB_TITLES[slot] ?? slot, things: things.filter((t) => t.slot === slot) }));
+}
 
 /** Whether it's on sale this month (things without months always are). */
 export function onSale(price: ShopPrice, now = new Date()): boolean {

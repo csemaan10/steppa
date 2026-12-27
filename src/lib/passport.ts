@@ -21,7 +21,7 @@ export type Page = {
 };
 
 /** Each country's keepsake, for a full page. */
-export function keepsakeFor(country: Destination): Souvenir | undefined {
+function keepsakeFor(country: Destination): Souvenir | undefined {
   return WORLDS.pet.souvenirs?.find((s) => s.full && s.from === country.key);
 }
 

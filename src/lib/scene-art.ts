@@ -170,7 +170,7 @@ export function poly(...pts: number[]): string {
 }
 
 /** A window with a round top, like a church or a palazzo. */
-export function arch(x: number, y: number, w: number, h: number): string {
+function arch(x: number, y: number, w: number, h: number): string {
   const r = w / 2;
   return `M${n(x)} ${n(y + h)}V${n(y + r)}a${n(r)} ${n(r)} 0 0 1 ${n(w)} 0V${n(y + h)}Z`;
 }

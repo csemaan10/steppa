@@ -12,7 +12,6 @@
 // greens). Shapes of one colour are joined into one path, so even a fully grown world stays cheap to draw.
 
 import {
-  arch,
   circle,
   ellipse,
   hash,
@@ -30,7 +29,7 @@ import {
 import { baseOf, itemColour, recolour, type ColourBase } from '@/lib/world/colours';
 import type { Mood } from '@/lib/world/mood';
 
-export { arch, circle, ellipse, hash, mix, n, poly, rect, ring, seeded, type Shape, type TimeOfDay };
+export { circle, ellipse, mix, n, poly, rect, ring, type Shape, type TimeOfDay };
 
 export const WORLD_WIDTH = 360;
 export const WORLD_HEIGHT = 270;
@@ -80,7 +79,18 @@ export type Choice = { id: string; label: string; emoji?: string; color?: string
  * is the default, so the world gains it the moment it unlocks. Decorations end with a 'none' choice.
  * A `shop` slot only holds things from the shop (the seasonal ones), so it shows once you own one.
  */
-export type Slot = { id: string; title: string; level: number; choices: Choice[]; shop?: boolean };
+export type Slot = {
+  id: string;
+  title: string;
+  level: number;
+  choices: Choice[];
+  shop?: boolean;
+  /**
+   * Choices that were the same thing in another colour, before things could be worn in any colour:
+   * a pet saved wearing one wears `into` in `colour` (an ITEM_COLOURS id) instead.
+   */
+  merged?: Record<string, { into: string; colour: string }>;
+};
 
 /** Chosen option id for each unlocked slot. Draw functions only ever see complete, valid picks. */
 export type Picks = Record<string, string>;
@@ -421,7 +431,7 @@ export function drawSky(art: Art) {
   art.startTint();
 }
 
-export function cloud(cx: number, cy: number, s: number): string {
+function cloud(cx: number, cy: number, s: number): string {
   return ellipse(cx, cy, 24 * s, 8 * s) + circle(cx - 9 * s, cy - 5 * s, 9 * s) + circle(cx + 7 * s, cy - 8 * s, 11 * s);
 }
 

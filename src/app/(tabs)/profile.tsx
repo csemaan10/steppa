@@ -12,9 +12,12 @@ import { LifetimeCard, StepsOverviewCard, StreakCard } from '@/components/profil
 import { TrophyCase } from '@/components/trophy-case';
 import { WeekChart } from '@/components/week-chart';
 import { WeekdayChart } from '@/components/weekday-chart';
+import { WrappedProfileCard } from '@/components/wrapped/wrapped-preview';
 import { useLoader } from '@/hooks/use-loader';
 import { getProfile, getProfileStats, getStepHistory } from '@/lib/api';
 import { formatSteps } from '@/lib/dates';
+import { wrappedYear } from '@/lib/wrapped';
+import { useWrappedDismissed } from '@/lib/wrapped-dismiss';
 import { useUserId } from '@/providers/auth-provider';
 import { glassCard, screenBackground, transparentHeader, useAppTheme } from '@/theme';
 import { enter } from '@/theme/motion';
@@ -47,6 +50,8 @@ export default function ProfileScreen() {
   }, userId);
 
   const lifetime = data?.lifetime;
+  const wrapped = wrappedYear();
+  const wrappedDismissed = useWrappedDismissed(wrapped);
 
   return (
     <View style={[styles.flex, screenBackground(theme)]}>
@@ -70,6 +75,13 @@ export default function ProfileScreen() {
                 @{data.profile.username} · Goal {formatSteps(data.profile.daily_goal)}/day
               </Text>
             </Block>
+
+            {/* Steppa Wrapped, once its Today card is dismissed, until it closes on January 2. */}
+            {wrappedDismissed && wrapped !== null ? (
+              <Block index={1}>
+                <WrappedProfileCard year={wrapped} />
+              </Block>
+            ) : null}
 
             <Block index={1}>
               <StepsOverviewCard history={data.history} previous={data.previous} goal={data.profile.daily_goal} />

@@ -7,10 +7,8 @@ import { formatSteps } from '@/lib/dates';
 import { getRoute } from '@/lib/journeys';
 import { STAGE_LEVELS } from '@/lib/world/common';
 
-/** The few treats every new pet starts with. */
-export const STARTING_TREATS = 5;
 /** A goal day counts for bonuses only with at least this many steps, however low the goal. */
-export const BONUS_GOAL_FLOOR = 5000;
+const BONUS_GOAL_FLOOR = 5000;
 
 /** Treats for reaching a pet milestone: more when it grows into its next stage. */
 export function milestoneTreats(level: number): number {

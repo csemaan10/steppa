@@ -2,6 +2,7 @@ import type { CharacterLook } from '@/lib/character';
 import { addDays, lastNDays, startOfDay, toDayKey } from '@/lib/dates';
 import { healthSourceName, readDailySteps } from '@/lib/health';
 import { getRoute, progressOn, type Route } from '@/lib/journeys';
+import type { MedalDay } from '@/lib/medal-periods';
 import { supabase } from '@/lib/supabase';
 import { updateWidgets } from '@/lib/widgets';
 import type { SavedPicks, WorldKind } from '@/lib/world';
@@ -228,7 +229,7 @@ export function summarize(history: DaySteps[]) {
   };
 }
 
-export function periodRange(period: Period): { from: string; to: string } {
+function periodRange(period: Period): { from: string; to: string } {
   const today = startOfDay(new Date());
   if (period === 'yesterday') {
     const day = toDayKey(addDays(today, -1));
@@ -284,12 +285,32 @@ export type ProfileStats = {
   silver: number;
   bronze: number;
   groups_count: number;
+  /** The medals by year (gold, silver and bronze above are all time). Null before migration 032. */
+  medals_by_year: YearMedals[] | null;
 };
 
+/** Medals won in one calendar year. */
+export type YearMedals = { year: number; gold: number; silver: number; bronze: number };
+
+/** A player's medals across their groups, per year. Null before migration 032. */
+async function getProfileMedals(id: string): Promise<YearMedals[] | null> {
+  const { data, error } = await supabase.rpc('profile_medals', { uid: id });
+  return error ? null : (data as YearMedals[]);
+}
+
+/** Every medal members have won in a group, with its day. Null before migration 032. */
+export async function getGroupMedals(groupId: string): Promise<MedalDay[] | null> {
+  const { data, error } = await supabase.rpc('group_medal_days', { gid: groupId });
+  return error ? null : (data as MedalDay[]);
+}
+
 export async function getProfileStats(id: string): Promise<ProfileStats> {
-  const rows = unwrap<ProfileStats[]>(await supabase.rpc('profile_stats', { uid: id }));
-  const row = rows[0]!;
-  return { ...row, lifetime_steps: Number(row.lifetime_steps) };
+  const [stats, medals_by_year] = await Promise.all([
+    supabase.rpc('profile_stats', { uid: id }),
+    getProfileMedals(id).catch(() => null),
+  ]);
+  const row = unwrap<Omit<ProfileStats, 'medals_by_year'>[]>(stats)[0]!;
+  return { ...row, lifetime_steps: Number(row.lifetime_steps), medals_by_year };
 }
 
 // ---------- Groups ----------
@@ -773,11 +794,6 @@ export async function getTreats(): Promise<Treats | null> {
   const row = (data as { earned: number; fed: number; spent: number; to_next: number }[] | null)?.[0];
   if (error || !row) return null;
   return { earned: row.earned, fed: row.fed, spent: row.spent, toNext: row.to_next };
-}
-
-/** Gives your pet a treat. Returns how many it has eaten now, or null if there was none to give. */
-export async function feedPet(): Promise<number | null> {
-  return unwrap<number | null>(await supabase.rpc('feed_pet'));
 }
 
 /** A reward paid in treats (migration 021); see src/lib/treats.ts for what each reason means. */

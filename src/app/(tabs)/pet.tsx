@@ -616,7 +616,7 @@ function PetHome({
           level={level}
           saved={saved}
           name={name}
-          onCustomize={() => router.push({ pathname: '/shop', params: { tab: 'looks' } })}
+          onCustomize={() => router.push({ pathname: '/shop', params: { tab: 'wardrobe' } })}
         />
       </Appear>
       <Appear index={5}>
@@ -655,7 +655,7 @@ function PetHome({
           onShop={() => {
             editor.celebrate(level);
             const fresh = freshParam({ from: celebrateFrom, to: level });
-            router.push({ pathname: '/shop', params: { tab: 'looks', fresh } });
+            router.push({ pathname: '/shop', params: { tab: 'wardrobe', fresh } });
           }}
           onLater={() => editor.celebrate(level)}
         />
