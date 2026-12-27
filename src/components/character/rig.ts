@@ -153,7 +153,7 @@ const WEB_ANCHOR = { x: 43, y: -20 };
 /** Where the web power's shot splats: out to the right, in view. */
 const WEB_SPLAT = { x: 77, y: 25 };
 /** Walk cycles per second (two steps each). */
-export const WALK_HZ = 1;
+const WALK_HZ = 1;
 /** Seconds per hop of the podium cheer. */
 export const CHEER_HOP = 0.8;
 
@@ -289,7 +289,7 @@ function limb(from: Pt, side: number, angle: number, len: number): Pt {
   return { x: from.x + side * Math.sin(angle) * len, y: from.y + Math.cos(angle) * len };
 }
 
-export function blink(t: number, seed: number): number {
+function blink(t: number, seed: number): number {
   'worklet';
   const period = 3.4;
   const phase = ((t + seed * 1.7) % period) / period;
@@ -1132,7 +1132,7 @@ function pose(idle: Motion, t: number, seed: number): Pose {
 // ---------- Power moves ----------
 
 /** Where a power move is in its loop, 0 → 1, counted from its start at t = 0. */
-export function powerPhase(m: PowerMotion, t: number): number {
+function powerPhase(m: PowerMotion, t: number): number {
   'worklet';
   const per = POWER_SECONDS[m];
   return (((t % per) + per) % per) / per;

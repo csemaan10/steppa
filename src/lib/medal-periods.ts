@@ -33,7 +33,7 @@ function weekOf(day: string): string {
 }
 
 /** Which period of a scope a day falls in: "2026", "2026-12", or the week's Monday. */
-export function periodOf(scope: Exclude<MedalScope, 'all'>, day: string): string {
+function periodOf(scope: Exclude<MedalScope, 'all'>, day: string): string {
   return scope === 'year' ? day.slice(0, 4) : scope === 'month' ? day.slice(0, 7) : weekOf(day);
 }
 

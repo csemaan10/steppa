@@ -32,7 +32,7 @@ export type WardrobeGroup = { id: string; title: string; icon: string; slots: st
  * The wardrobe's tabs. A slot not listed here goes on the last one, so a new slot never goes missing;
  * Souvenirs comes after them when there are souvenirs to show.
  */
-export const WARDROBE_GROUPS: WardrobeGroup[] = [
+const WARDROBE_GROUPS: WardrobeGroup[] = [
   { id: 'pet', title: 'Pet', icon: 'paw', slots: ['coat', 'pattern', 'eyes', 'aura'] },
   { id: 'clothes', title: 'Clothes', icon: 'tshirt-crew', slots: ['hat', 'glasses', 'collar', 'outfit', 'kicks'] },
   { id: 'home', title: 'Home', icon: 'home-variant', slots: ['house', 'bed', 'bowl', 'yard', 'sky'] },

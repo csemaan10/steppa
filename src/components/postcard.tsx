@@ -139,7 +139,7 @@ type PostcardProps = {
  * lands with a little tilt, the stamp thunks down, the postmark inks in, and a tap flips it over
  * to read the back.
  */
-export function Postcard({ route, stop, people, you, recipient, width }: PostcardProps) {
+function Postcard({ route, stop, people, you, recipient, width }: PostcardProps) {
   const index = route.stops.indexOf(stop);
   const start = route.stops[0]!;
   return (

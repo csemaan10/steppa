@@ -1,6 +1,6 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { createContext, useContext, useEffect, type ReactNode } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
+import { createContext, useContext, useEffect } from 'react';
+import { ActivityIndicator, StyleSheet, Text, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { PressableScale } from '@/components/pressable-scale';
@@ -115,23 +115,7 @@ export function makePageDot(chrome: Chrome) {
   };
 }
 
-export function makeFrame(chrome: Chrome) {
-  return function Frame({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
-    return (
-      <View
-        style={[
-          styles.frame,
-          { backgroundColor: chrome.frameFill, borderColor: chrome.frameBorder, borderRadius: chrome.frameRadius },
-          style,
-        ]}>
-        {children}
-      </View>
-    );
-  };
-}
-
 const styles = StyleSheet.create({
   button: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 24 },
   round: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  frame: { borderWidth: 1, overflow: 'hidden' },
 });

@@ -9,7 +9,7 @@ const STORAGE_KEY = 'steppa:theme';
 const MODE_KEY = 'steppa:appearance';
 
 export type AppearanceMode = 'system' | 'light' | 'dark';
-export const APPEARANCE_MODES: AppearanceMode[] = ['system', 'light', 'dark'];
+const APPEARANCE_MODES: AppearanceMode[] = ['system', 'light', 'dark'];
 
 type ThemeChoice = {
   themeName: ThemeName;

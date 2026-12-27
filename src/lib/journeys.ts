@@ -1,7 +1,7 @@
 import type { Scene } from '@/lib/scene-art';
 
 /** About 1,300 steps make a kilometre (a ~77 cm stride). */
-export const STEPS_PER_KM = 1300;
+const STEPS_PER_KM = 1300;
 
 /** Postcard skies: a top-to-bottom gradient behind each stop's art. */
 export const SKIES = {

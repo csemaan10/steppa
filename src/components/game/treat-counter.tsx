@@ -13,7 +13,7 @@ import { glass, useAppTheme, withAlpha } from '@/theme';
 import { TreatIcon } from '@/components/treat-icon';
 
 /** Counts from where it was to `target`, easing out, so a change rolls rather than jumps. */
-export function useRollingNumber(target: number, duration = 450): number {
+function useRollingNumber(target: number, duration = 450): number {
   const [shown, setShown] = useState(target);
   const from = useRef(target);
 

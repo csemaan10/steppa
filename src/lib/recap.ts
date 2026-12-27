@@ -8,7 +8,7 @@ import { getDayLeaderboard, getMyGroups, isRecapReleased, type GroupWithCount, t
 import { addDays, startOfDay, toDayKey } from '@/lib/dates';
 
 /** Local hour the new recap day starts (results then come out group by group). */
-export const RECAP_HOUR = 5;
+const RECAP_HOUR = 5;
 const SEEN_KEY = 'steppa:recap-seen';
 /** Before groups were tracked one by one: the day whose recap was seen in full. */
 const LEGACY_SEEN_KEY = 'steppa:recap-seen-day';

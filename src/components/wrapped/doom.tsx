@@ -146,7 +146,7 @@ function clamp01(v: number): number {
 }
 
 /** The eyes: two stutters, then on. */
-export function doomEyes(s: number): number {
+function doomEyes(s: number): number {
   'worklet';
   if (s < 0) return 0;
   if (s < 0.06) return 0.7;

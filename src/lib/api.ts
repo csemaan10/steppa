@@ -229,7 +229,7 @@ export function summarize(history: DaySteps[]) {
   };
 }
 
-export function periodRange(period: Period): { from: string; to: string } {
+function periodRange(period: Period): { from: string; to: string } {
   const today = startOfDay(new Date());
   if (period === 'yesterday') {
     const day = toDayKey(addDays(today, -1));
@@ -794,11 +794,6 @@ export async function getTreats(): Promise<Treats | null> {
   const row = (data as { earned: number; fed: number; spent: number; to_next: number }[] | null)?.[0];
   if (error || !row) return null;
   return { earned: row.earned, fed: row.fed, spent: row.spent, toNext: row.to_next };
-}
-
-/** Gives your pet a treat. Returns how many it has eaten now, or null if there was none to give. */
-export async function feedPet(): Promise<number | null> {
-  return unwrap<number | null>(await supabase.rpc('feed_pet'));
 }
 
 /** A reward paid in treats (migration 021); see src/lib/treats.ts for what each reason means. */

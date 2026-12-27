@@ -12,7 +12,6 @@
 // greens). Shapes of one colour are joined into one path, so even a fully grown world stays cheap to draw.
 
 import {
-  arch,
   circle,
   ellipse,
   hash,
@@ -30,7 +29,7 @@ import {
 import { baseOf, itemColour, recolour, type ColourBase } from '@/lib/world/colours';
 import type { Mood } from '@/lib/world/mood';
 
-export { arch, circle, ellipse, hash, mix, n, poly, rect, ring, seeded, type Shape, type TimeOfDay };
+export { circle, ellipse, mix, n, poly, rect, ring, type Shape, type TimeOfDay };
 
 export const WORLD_WIDTH = 360;
 export const WORLD_HEIGHT = 270;
@@ -432,7 +431,7 @@ export function drawSky(art: Art) {
   art.startTint();
 }
 
-export function cloud(cx: number, cy: number, s: number): string {
+function cloud(cx: number, cy: number, s: number): string {
   return ellipse(cx, cy, 24 * s, 8 * s) + circle(cx - 9 * s, cy - 5 * s, 9 * s) + circle(cx + 7 * s, cy - 8 * s, 11 * s);
 }
 

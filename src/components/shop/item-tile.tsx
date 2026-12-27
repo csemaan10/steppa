@@ -13,7 +13,7 @@ import { LEVELS, type Choice } from '@/lib/world';
 import { glass, useAppTheme, withAlpha, type AppTheme } from '@/theme';
 
 /** Tiles in a row on a shelf. */
-export const COLUMNS = 3;
+const COLUMNS = 3;
 /** The space between tiles. */
 export const GAP = 10;
 
