@@ -1,14 +1,7 @@
 import { useEffect } from 'react';
 import { Modal, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Text } from 'react-native-paper';
-import Animated, {
-  Easing,
-  FadeIn,
-  useAnimatedStyle,
-  useSharedValue,
-  withDelay,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
 import { Button } from '@/components/button';
@@ -77,13 +70,7 @@ export function LevelUp({ def, from, level, name, onShop, onLater }: Props) {
   }));
 
   return (
-    <Modal
-      transparent
-      visible
-      statusBarTranslucent
-      navigationBarTranslucent
-      animationType="none"
-      onRequestClose={onLater}>
+    <Modal transparent visible statusBarTranslucent navigationBarTranslucent animationType="none" onRequestClose={onLater}>
       <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, backdrop]} />
       <View style={styles.page}>
         <View style={styles.hero}>
@@ -98,11 +85,7 @@ export function LevelUp({ def, from, level, name, onShop, onLater }: Props) {
         </View>
 
         <View style={styles.ribbon}>
-          <Ribbon
-            text={count > 1 ? `${count} LEVELS UP!` : 'LEVEL UP!'}
-            width={Math.min(panel, 300)}
-            delay={RIBBON_AT}
-          />
+          <Ribbon text={count > 1 ? `${count} LEVELS UP!` : 'LEVEL UP!'} width={Math.min(panel, 300)} delay={RIBBON_AT} />
         </View>
         <Animated.Text entering={riseIn(HEADLINE_AT)} style={styles.headline}>
           {name} reached {formatSteps(LEVELS[level]!)} steps
@@ -121,9 +104,7 @@ export function LevelUp({ def, from, level, name, onShop, onLater }: Props) {
           </Animated.Text>
         ) : null}
 
-        <Animated.View
-          entering={riseIn(buttonsAt)}
-          style={[styles.buttons, { width: panel }]}>
+        <Animated.View entering={riseIn(buttonsAt)} style={[styles.buttons, { width: panel }]}>
           <Button mode="contained" icon="storefront" onPress={onShop}>
             Open shop
           </Button>
@@ -164,11 +145,7 @@ function RewardCard({ reward, index, width }: { reward: Reward; index: number; w
   }, [flip, index]);
   const style = useAnimatedStyle(() => ({
     opacity: flip.value > 0.04 ? 1 : 0,
-    transform: [
-      { perspective: 600 },
-      { rotateY: `${(1 - flip.value) * 90}deg` },
-      { translateY: (1 - flip.value) * 18 },
-    ],
+    transform: [{ perspective: 600 }, { rotateY: `${(1 - flip.value) * 90}deg` }, { translateY: (1 - flip.value) * 18 }],
   }));
 
   return (

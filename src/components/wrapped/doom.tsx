@@ -35,7 +35,14 @@ const MASK_NOSE = 'M0 -3.85V-0.7';
 const MASK_MOUTH = 'M-1 1.2H1Q1.4 1.2 1.4 1.6V2.85Q1.4 3.25 1 3.25H-1Q-1.4 3.25 -1.4 2.85V1.6Q-1.4 1.2 -1 1.2Z';
 const MASK_BARS = 'M-0.7 1.4V3.05M0 1.4V3.05M0.7 1.4V3.05';
 const rivet = ([x, y]: number[]) => `M${x! + 0.3} ${y}A0.3 0.3 0 1 0 ${x! - 0.3} ${y}A0.3 0.3 0 1 0 ${x! + 0.3} ${y}Z`;
-const MASK_RIVETS = [[2.45, -2.5], [-2.45, -2.5], [2.2, 1.6], [-2.2, 1.6]].map(rivet).join('');
+const MASK_RIVETS = [
+  [2.45, -2.5],
+  [-2.45, -2.5],
+  [2.2, 1.6],
+  [-2.2, 1.6],
+]
+  .map(rivet)
+  .join('');
 /** Mask units to head units, and how far down the face it sits. */
 export const MASK_SCALE = 0.155;
 export const MASK_Y = 0.04;
@@ -186,10 +193,7 @@ export function DoomFigure({ size, play, delay = 0, settled = false }: Props) {
     t.set(withDelay(delay, withTiming(END, { duration: END * 1000, easing: Easing.linear, reduceMotion: ReduceMotion.Never })));
     breath.set(0);
     breath.set(
-      withDelay(
-        delay + END * 1000,
-        withRepeat(withTiming(1, { duration: BREATH_MS, easing: Easing.inOut(Easing.sin) }), -1, true)
-      )
+      withDelay(delay + END * 1000, withRepeat(withTiming(1, { duration: BREATH_MS, easing: Easing.inOut(Easing.sin) }), -1, true))
     );
     return () => cancelAnimation(breath);
   }, [play, delay, reduceMotion, t, breath]);

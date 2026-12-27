@@ -121,9 +121,7 @@ export function ExpandingCard({ origin, title, subtitle, onClose, children }: Pr
               </View>
               <GlassAction icon="close" onPress={close} accessibilityLabel="Close" />
             </View>
-            <ScrollView
-              contentContainerStyle={styles.body}
-              onContentSizeChange={(_w, h) => setBodyHeight((b) => b || h)}>
+            <ScrollView contentContainerStyle={styles.body} onContentSizeChange={(_w, h) => setBodyHeight((b) => b || h)}>
               {children}
             </ScrollView>
           </Animated.View>

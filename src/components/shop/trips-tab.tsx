@@ -123,9 +123,7 @@ export function TripsTab({
           </View>
         </View>
         {[COUNTRIES, FANTASY_DESTINATIONS].map((row, r) => (
-          <View
-            key={r}
-            style={[styles.stamps, r > 0 && [styles.magicStamps, { borderColor: theme.colors.outlineVariant }]]}>
+          <View key={r} style={[styles.stamps, r > 0 && [styles.magicStamps, { borderColor: theme.colors.outlineVariant }]]}>
             {row.map((destination, i) => (
               <DestinationStamp
                 key={destination.flag}
@@ -176,8 +174,8 @@ export function TripsTab({
         <>
           <SectionHeader title="Visit a friend" note={`${visitPrice} treats a day`} />
           <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-            {name} spends the day with a group mate&apos;s pet and sends you a postcard of the two of them. It&apos;s one
-            outing a day, a visit or trips, and your friend gets 2 treats for having {name} over.
+            {name} spends the day with a group mate&apos;s pet and sends you a postcard of the two of them. It&apos;s one outing a day,
+            a visit or trips, and your friend gets 2 treats for having {name} over.
           </Text>
           {outing ? (
             <Text variant="bodyMedium" style={[styles.bold, { color: theme.colors.onSurfaceVariant }]}>
@@ -364,9 +362,7 @@ function DestinationCard({
           {name}
         </Text>
         <View style={[styles.track, { backgroundColor: withAlpha(color, 0.14) }]}>
-          <View
-            style={[styles.fill, { backgroundColor: color, width: `${Math.max(seen / places.length, 0.03) * 100}%` }]}
-          />
+          <View style={[styles.fill, { backgroundColor: color, width: `${Math.max(seen / places.length, 0.03) * 100}%` }]} />
         </View>
         <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
           {left > 0 ? `${seen} of ${places.length} places · +1 point` : 'Seen it all · a postcard, no points'}

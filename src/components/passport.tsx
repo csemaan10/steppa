@@ -25,7 +25,10 @@ function Stamp({ stamp }: { stamp: PageStamp }) {
   const ink = TRIP_COLOR;
   const tilt = (hashString(place.key) % 25) - 12;
   return (
-    <View style={styles.cell} accessible accessibilityLabel={day ? `${place.stop.name}, stamped ${stampDate(day)}` : `${place.stop.name}, not yet`}>
+    <View
+      style={styles.cell}
+      accessible
+      accessibilityLabel={day ? `${place.stop.name}, stamped ${stampDate(day)}` : `${place.stop.name}, not yet`}>
       {day ? (
         <View style={[styles.stamp, { borderColor: ink, transform: [{ rotate: `${tilt}deg` }] }]}>
           <View style={[styles.inner, { borderColor: withAlpha(ink, 0.6) }]}>

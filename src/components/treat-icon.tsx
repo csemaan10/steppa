@@ -27,6 +27,4 @@ export function TreatIcon({ size = 20, color }: { size?: number; color?: string 
 }
 
 /** The treat icon as a button's icon, in the button's own colour. */
-export const treatButtonIcon = ({ size, color }: { size: number; color: string }) => (
-  <TreatIcon size={size + 2} color={color} />
-);
+export const treatButtonIcon = ({ size, color }: { size: number; color: string }) => <TreatIcon size={size + 2} color={color} />;

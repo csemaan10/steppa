@@ -22,7 +22,16 @@ import {
 import { useMemo } from 'react';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
-import { BIRD_COATS, CAT_COATS, DOG_COATS, HORSE_COAT, MEDAL_COLORS, shade, useSceneClock, useSteppedClock } from '@/components/character/scene-common';
+import {
+  BIRD_COATS,
+  CAT_COATS,
+  DOG_COATS,
+  HORSE_COAT,
+  MEDAL_COLORS,
+  shade,
+  useSceneClock,
+  useSteppedClock,
+} from '@/components/character/scene-common';
 import {
   CAT_X,
   DOG_X,
@@ -130,7 +139,8 @@ const STATIC = {
   catInnerL: 'M-3.5 -15L-3.3 -17.9L-1.8 -16.3Z',
   catInnerR: 'M3.5 -15L3.3 -17.9L1.8 -16.3Z',
   catNose: 'M-0.55 -11.9L0.55 -11.9L0 -11.3Z',
-  catStripes: 'M-1.2 -17.1L-0.9 -15.6M0 -17.4L0 -15.8M1.2 -17.1L0.9 -15.6M-4 -6L-2.3 -6.3M-4.3 -3.6L-2.6 -3.8M4 -6L2.3 -6.3M4.3 -3.6L2.6 -3.8',
+  catStripes:
+    'M-1.2 -17.1L-0.9 -15.6M0 -17.4L0 -15.8M1.2 -17.1L0.9 -15.6M-4 -6L-2.3 -6.3M-4.3 -3.6L-2.6 -3.8M4 -6L2.3 -6.3M4.3 -3.6L2.6 -3.8',
   dogBody: 'M-5.2 0Q-7.2 -8.5 0 -12.2Q7.2 -8.5 5.2 0Z',
   dogBlaze: 'M-0.9 -20.4Q0 -21 0.9 -20.4L1.5 -15.2L-1.5 -15.2Z',
   horseBody: HORSE_BODY,
@@ -191,7 +201,16 @@ const STATIC = {
   goatee: 'M-3.4 2.7Q-1.6 1.5 0 2.3Q1.6 1.5 3.4 2.7Q3.7 6.1 2.4 8.1Q0 9.5 -2.4 8.1Q-3.7 6.1 -3.4 2.7Z',
   // A separate tuft on the chin, under the mouth (worn with the moustache).
   chinTuft: 'M-2.76 6.85Q0 6.09 2.76 6.85Q2.5 8.15 0 8.5Q-2.5 8.15 -2.76 6.85Z',
-  freckles: [[-5, 2.2], [-4, 2.8], [-5.3, 3.4], [5, 2.2], [4, 2.8], [5.3, 3.4]].map(([x, y]) => circle(x!, y!, 0.3)).join(''),
+  freckles: [
+    [-5, 2.2],
+    [-4, 2.8],
+    [-5.3, 3.4],
+    [5, 2.2],
+    [4, 2.8],
+    [5.3, 3.4],
+  ]
+    .map(([x, y]) => circle(x!, y!, 0.3))
+    .join(''),
   oh: circle(0, 4.7, 1.1),
   // Chest patterns, centred on the chest.
   stripes: 'M-5 -2H5M-5 1.4H5',
@@ -309,16 +328,37 @@ function luminance(hex: string): number {
   return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
 }
 
-type CatPaints = { base: SkPaint; tail: SkPaint; light: SkPaint; chest: SkPaint; inner: SkPaint; eye: SkPaint; pupil: SkPaint; nose: SkPaint; stripes: SkPaint | null };
+type CatPaints = {
+  base: SkPaint;
+  tail: SkPaint;
+  light: SkPaint;
+  chest: SkPaint;
+  inner: SkPaint;
+  eye: SkPaint;
+  pupil: SkPaint;
+  nose: SkPaint;
+  stripes: SkPaint | null;
+};
 type SmallPet =
   | { kind: 'cat'; cat: CatPaints }
   | { kind: 'bunny' | 'hamster'; base: SkPaint; light: SkPaint; inner: SkPaint; eye: SkPaint; nose: SkPaint };
 
 /** Each style's own colour: its frame, or its lenses for tinted glasses (see TINTED_GLASSES). */
 const GLASSES_DEFAULT: Record<Glasses, string> = {
-  none: '#000000', round: '#263238', wire: '#C9A227', square: '#212121', oversized: '#5D4037', cateye: '#AD1457',
-  browline: '#1B1B1B', aviator: '#C9A227', shades: '#1B1B1B', sport: '#1565C0', visor: '#00E5FF', heart: '#FF4D8D',
-  star: '#FDD835', monocle: '#C9A227',
+  none: '#000000',
+  round: '#263238',
+  wire: '#C9A227',
+  square: '#212121',
+  oversized: '#5D4037',
+  cateye: '#AD1457',
+  browline: '#1B1B1B',
+  aviator: '#C9A227',
+  shades: '#1B1B1B',
+  sport: '#1565C0',
+  visor: '#00E5FF',
+  heart: '#FF4D8D',
+  star: '#FDD835',
+  monocle: '#C9A227',
 };
 /** How thick each style's frame is drawn. */
 const FRAME_WIDTH: Partial<Record<Glasses, number>> = { wire: 0.35, oversized: 0.75, aviator: 0.4, monocle: 0.6 };
@@ -405,9 +445,18 @@ function makeKit(look: CharacterLook, motion: Motion, medal?: number, costume?: 
     bald: look.hair === 'bald',
     // Every move whose pose sets armsFront must be here, or its arms are never drawn.
     frontArms:
-      idle === 'vbset' || idle === 'basket' || idle === 'yoga' || idle === 'boxing' ||
-      idle === 'claws' || idle === 'spell' || idle === 'eyebeam' || idle === 'e-web' ||
-      idle === 'p-peace' || idle === 'p-salute' || idle === 'p-crossed' || idle === 'pw-thunder' ||
+      idle === 'vbset' ||
+      idle === 'basket' ||
+      idle === 'yoga' ||
+      idle === 'boxing' ||
+      idle === 'claws' ||
+      idle === 'spell' ||
+      idle === 'eyebeam' ||
+      idle === 'e-web' ||
+      idle === 'p-peace' ||
+      idle === 'p-salute' ||
+      idle === 'p-crossed' ||
+      idle === 'pw-thunder' ||
       idle === 'unmask',
     ball: ballRadius(idle),
     horse: look.pets.includes('horse'),
@@ -597,8 +646,7 @@ function staticShapes(): Pick<Kit, 'paths' | 'stubble'> {
   shapes ??= {
     paths: Object.fromEntries(Object.entries(STATIC).map(([k, d]) => [k, parse(d)])) as Record<keyof typeof STATIC, SkPath>,
     // Stubble is the beard's shape trimmed to the face, so it never hangs below the chin.
-    stubble:
-      Skia.Path.MakeFromOp(parse(STATIC.beard), parse(circle(0, 0, 8.4)), PathOp.Intersect) ?? parse(STATIC.beard),
+    stubble: Skia.Path.MakeFromOp(parse(STATIC.beard), parse(circle(0, 0, 8.4)), PathOp.Intersect) ?? parse(STATIC.beard),
   };
   return shapes;
 }
@@ -633,7 +681,16 @@ type Kit = {
   face: boolean;
   paint: Record<string, SkPaint>;
   smalls: SmallPet[];
-  dog: { coat: SkPaint; tail: SkPaint; light: SkPaint; dark: SkPaint; tongue: SkPaint; nose: SkPaint; eye: SkPaint; blaze: boolean } | null;
+  dog: {
+    coat: SkPaint;
+    tail: SkPaint;
+    light: SkPaint;
+    dark: SkPaint;
+    tongue: SkPaint;
+    nose: SkPaint;
+    eye: SkPaint;
+    blaze: boolean;
+  } | null;
   horsePaint: Record<string, SkPaint>;
   paths: Record<keyof typeof STATIC, SkPath>;
   stubble: SkPath;

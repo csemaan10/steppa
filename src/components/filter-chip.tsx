@@ -94,11 +94,7 @@ export function YearFilter({
   contentStyle?: StyleProp<ViewStyle>;
 }) {
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      style={style}
-      contentContainerStyle={[styles.row, contentStyle]}>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={style} contentContainerStyle={[styles.row, contentStyle]}>
       <FilterChip label="All time" small={small} selected={value === null} onPress={() => onChange(null)} />
       {years.map((y) => (
         <FilterChip key={y} label={String(y)} small={small} selected={value === y} onPress={() => onChange(y)} />

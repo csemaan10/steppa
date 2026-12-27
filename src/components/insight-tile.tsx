@@ -78,12 +78,7 @@ export function GoalSegments({ hits, labels }: { hits: boolean[]; labels: string
     <View style={styles.segments}>
       {hits.map((hit, i) => (
         <View key={i} style={styles.segmentColumn}>
-          <View
-            style={[
-              styles.segment,
-              { backgroundColor: hit ? theme.colors.primary : theme.colors.surfaceVariant },
-            ]}
-          />
+          <View style={[styles.segment, { backgroundColor: hit ? theme.colors.primary : theme.colors.surfaceVariant }]} />
           <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
             {labels[i]}
           </Text>

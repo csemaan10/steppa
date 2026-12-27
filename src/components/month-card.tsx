@@ -220,14 +220,8 @@ export function MonthCard({ userId, goal }: Props) {
                   onPress={() => setSelected(isSelected ? null : day.day)}
                   accessibilityLabel={`${day.day}: ${formatSteps(day.steps)} steps`}>
                   {/* Border width is constant so selecting never changes layout. */}
-                  <View
-                    style={[
-                      styles.cellInner,
-                      { borderColor: isSelected || isToday ? theme.colors.primary : 'transparent' },
-                    ]}>
-                    <View
-                      style={[StyleSheet.absoluteFill, styles.cellBg, { backgroundColor: c.bg, opacity: c.opacity }]}
-                    />
+                  <View style={[styles.cellInner, { borderColor: isSelected || isToday ? theme.colors.primary : 'transparent' }]}>
+                    <View style={[StyleSheet.absoluteFill, styles.cellBg, { backgroundColor: c.bg, opacity: c.opacity }]} />
                     <Text variant="labelSmall" style={{ color: c.fg, opacity: 0.8 }}>
                       {Number(day.day.slice(8))}
                     </Text>

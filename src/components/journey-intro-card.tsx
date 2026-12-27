@@ -60,8 +60,7 @@ export function JourneyIntroCard({ profile }: { profile: Profile }) {
         <Card.Content style={styles.text}>
           <Text variant="titleMedium">Go on a journey</Text>
           <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-            Walk a real route like Hadrian&apos;s Wall or the Camino with your daily steps, and collect a postcard
-            at every stop.
+            Walk a real route like Hadrian&apos;s Wall or the Camino with your daily steps, and collect a postcard at every stop.
           </Text>
         </Card.Content>
         <Card.Actions>

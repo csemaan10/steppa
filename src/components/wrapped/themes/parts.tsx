@@ -107,10 +107,7 @@ export function makePageDot(chrome: Chrome) {
       backgroundColor: interpolateColor(on.value, [0, 1], [chrome.dot, chrome.dotActive]),
     }));
     return (
-      <Animated.View
-        layout={layoutMove}
-        style={[{ width: active ? activeWidth : width, height, borderRadius: radius }, colour]}
-      />
+      <Animated.View layout={layoutMove} style={[{ width: active ? activeWidth : width, height, borderRadius: radius }, colour]} />
     );
   };
 }

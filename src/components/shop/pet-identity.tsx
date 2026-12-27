@@ -95,13 +95,7 @@ export function PetIdentity({
                 {name.trim() || placeholder}
               </Text>
             </Pressable>
-            <IconButton
-              icon="pencil"
-              size={16}
-              onPress={startEditing}
-              accessibilityLabel="Rename"
-              style={styles.pencil}
-            />
+            <IconButton icon="pencil" size={16} onPress={startEditing} accessibilityLabel="Rename" style={styles.pencil} />
           </View>
         )}
         {trying ? (

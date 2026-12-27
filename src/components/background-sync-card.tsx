@@ -21,7 +21,9 @@ export function BackgroundSyncCard() {
   // Re-check on focus: the user may have changed the permission in Health Connect meanwhile.
   useFocusEffect(
     useCallback(() => {
-      backgroundAccess().then(setAccess).catch(() => setAccess('unavailable'));
+      backgroundAccess()
+        .then(setAccess)
+        .catch(() => setAccess('unavailable'));
     }, [])
   );
 

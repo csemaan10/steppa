@@ -86,11 +86,7 @@ function PostcardArt({ stop, iconSize }: { stop: PostcardPlace; iconSize: number
         <Path d="M0 166 C 70 144, 130 162, 200 152 S 270 144, 300 158 L 300 192 L 0 192 Z" fill="rgba(0,0,0,0.12)" />
       </Svg>
       {/* Centred on the sun. */}
-      <View
-        style={[
-          styles.iconSpot,
-          { width: iconSize, height: iconSize, marginLeft: -iconSize / 2, marginTop: -iconSize / 2 },
-        ]}>
+      <View style={[styles.iconSpot, { width: iconSize, height: iconSize, marginLeft: -iconSize / 2, marginTop: -iconSize / 2 }]}>
         <PlaceIcon emoji={stop.emoji} size={iconSize} color="#FFFFFF" />
       </View>
     </View>
@@ -378,7 +374,15 @@ export function PostcardModal({ open, route, stops, people, you, recipient, titl
         <Animated.Text key={`title-${stop.name}`} entering={FadeInDown.duration(300)} style={styles.modalTitle}>
           {finale ? `🏁 You made it to ${stop.name}!` : title}
         </Animated.Text>
-        <Postcard key={`card-${stop.name}`} route={route} stop={stop} people={people} you={you} recipient={recipient} width={Math.min(width - 32, 400)} />
+        <Postcard
+          key={`card-${stop.name}`}
+          route={route}
+          stop={stop}
+          people={people}
+          you={you}
+          recipient={recipient}
+          width={Math.min(width - 32, 400)}
+        />
         <Animated.Text entering={FadeIn.delay(1400)} style={styles.hint}>
           Tap the postcard to turn it over
         </Animated.Text>

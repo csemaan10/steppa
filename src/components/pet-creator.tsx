@@ -38,18 +38,11 @@ export function PetCreator({
   return (
     <>
       <Text variant="bodyLarge" style={{ color: theme.colors.onSurfaceVariant }}>
-        Adopt a pet that grows with every step you take from today. Reach milestones to watch it grow up and unlock
-        hats, toys and more.
+        Adopt a pet that grows with every step you take from today. Reach milestones to watch it grow up and unlock hats, toys and
+        more.
       </Text>
       <View style={styles.scene}>
-        <WorldScene
-          art={art}
-          width={sceneWidth}
-          animate={animate}
-          version={JSON.stringify(picks)}
-          play={play}
-          radius={24}
-        />
+        <WorldScene art={art} width={sceneWidth} animate={animate} version={JSON.stringify(picks)} play={play} radius={24} />
       </View>
       <Text variant="labelMedium" style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}>
         Tap your pet to say hi

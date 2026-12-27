@@ -50,18 +50,7 @@ type Frame = { art: WorldArt; version: string | undefined; id: number };
  * moving layer is an SVG in a view moved by Reanimated on the UI thread, so nothing re-renders while
  * fish swim and clouds drift. When `version` changes, the new world fades in over the old one.
  */
-export function WorldScene({
-  art,
-  width,
-  animate = true,
-  version,
-  play,
-  guestPlay,
-  guestName,
-  cropTo,
-  radius = 20,
-  style,
-}: Props) {
+export function WorldScene({ art, width, animate = true, version, play, guestPlay, guestName, cropTo, radius = 20, style }: Props) {
   const reduceMotion = useReducedMotion();
   const height = Math.round((width * WORLD_HEIGHT) / WORLD_WIDTH);
   const shown = cropTo ? Math.min(cropTo, height) : height;
@@ -256,10 +245,7 @@ function useBlink(moving: boolean, enabled: boolean): SharedValue<number> {
       return;
     }
     shown.set(
-      withRepeat(
-        withSequence(withDelay(3400, withTiming(1, { duration: 40 })), withDelay(120, withTiming(0, { duration: 60 }))),
-        -1
-      )
+      withRepeat(withSequence(withDelay(3400, withTiming(1, { duration: 40 })), withDelay(120, withTiming(0, { duration: 60 }))), -1)
     );
     return () => cancelAnimation(shown);
   }, [shown, moving, enabled]);
@@ -345,9 +331,7 @@ function MovingLayer({
   // The clip box stays put while the layer moves inside it.
   const [x, y, w, h] = layer.clip;
   return (
-    <View
-      pointerEvents="none"
-      style={[styles.clip, { left: x * scale, top: y * scale, width: w * scale, height: h * scale }]}>
+    <View pointerEvents="none" style={[styles.clip, { left: x * scale, top: y * scale, width: w * scale, height: h * scale }]}>
       <View style={{ position: 'absolute', left: -x * scale, top: -y * scale }}>{moved}</View>
     </View>
   );

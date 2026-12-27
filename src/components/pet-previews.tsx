@@ -342,7 +342,9 @@ export function MilestonesPreview({
       title="Milestones"
       note={`Level ${level} of ${MAX_LEVEL}`}
       summary={
-        next ? `${formatSteps(toGo)} steps to ${shortSteps(next.steps)}${days ? `, ${days} at your pace` : ''}` : 'Fully grown, every last milestone'
+        next
+          ? `${formatSteps(toGo)} steps to ${shortSteps(next.steps)}${days ? `, ${days} at your pace` : ''}`
+          : 'Fully grown, every last milestone'
       }
       below={next ? <ProgressBar fraction={levelProgress(steps)} /> : undefined}
       expanded={expanded}
@@ -381,7 +383,16 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 8 },
   group: { gap: 6 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 32, maxWidth: '100%', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 16 },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    minHeight: 32,
+    maxWidth: '100%',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 16,
+  },
   chipEmoji: { fontSize: 15, lineHeight: 20 },
   swatch: { width: 16, height: 16, borderRadius: 8, borderWidth: 2, borderColor: '#FFFFFF' },
 });

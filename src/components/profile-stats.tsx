@@ -11,8 +11,7 @@ import { glassCard, ringTrack, useAppTheme } from '@/theme';
 
 const MARATHON_KM = 42.195;
 
-const dayLabel = (day: string, opts: Intl.DateTimeFormatOptions) =>
-  new Date(`${day}T12:00:00`).toLocaleDateString(undefined, opts);
+const dayLabel = (day: string, opts: Intl.DateTimeFormatOptions) => new Date(`${day}T12:00:00`).toLocaleDateString(undefined, opts);
 
 type OverviewProps = { history: DaySteps[]; previous: DaySteps[]; goal: number };
 
@@ -96,11 +95,7 @@ export function StepsOverviewCard({ history, previous, goal }: OverviewProps) {
             <View
               style={[styles.chip, { borderColor: theme.colors.outlineVariant }]}
               accessibilityLabel={`${up ? 'Up' : down ? 'Down' : 'Level'} ${Math.abs(trend)}% vs the 30 days before`}>
-              <Icon
-                source={up ? 'trending-up' : down ? 'trending-down' : 'trending-neutral'}
-                size={16}
-                color={trendColor}
-              />
+              <Icon source={up ? 'trending-up' : down ? 'trending-down' : 'trending-neutral'} size={16} color={trendColor} />
               <Text variant="labelMedium" style={{ color: trendColor }}>
                 {Math.abs(trend)}% vs prior
               </Text>
@@ -109,7 +104,11 @@ export function StepsOverviewCard({ history, previous, goal }: OverviewProps) {
         </View>
 
         <View style={styles.metrics}>
-          <Metric label="Daily avg" value={formatSteps(stats.average)} supporting={`${Math.round((stats.average / goal) * 100)}% of goal`} />
+          <Metric
+            label="Daily avg"
+            value={formatSteps(stats.average)}
+            supporting={`${Math.round((stats.average / goal) * 100)}% of goal`}
+          />
           <Metric label="Goal days" value={`${goalDays}/30`} progress={goalDays / 30} />
           <Metric
             label="Best day"
@@ -129,17 +128,7 @@ export function StepsOverviewCard({ history, previous, goal }: OverviewProps) {
   );
 }
 
-function Metric({
-  label,
-  value,
-  supporting,
-  progress,
-}: {
-  label: string;
-  value: string;
-  supporting?: string;
-  progress?: number;
-}) {
+function Metric({ label, value, supporting, progress }: { label: string; value: string; supporting?: string; progress?: number }) {
   const theme = useAppTheme();
   return (
     <View style={styles.metric}>

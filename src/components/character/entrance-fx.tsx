@@ -3,16 +3,7 @@
 // than the character and floats over its surroundings. All of it is a function of the entrance
 // clock, like the character's own pose.
 
-import {
-  Canvas,
-  ClipOp,
-  PaintStyle,
-  Picture,
-  Skia,
-  StrokeCap,
-  type SkCanvas,
-  type SkPaint,
-} from '@shopify/react-native-skia';
+import { Canvas, ClipOp, PaintStyle, Picture, Skia, StrokeCap, type SkCanvas, type SkPaint } from '@shopify/react-native-skia';
 import { useMemo } from 'react';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
@@ -120,10 +111,7 @@ export function EntranceFx({ kind, clock: smooth, width, ground }: Props) {
   });
 
   return (
-    <Canvas
-      pointerEvents="none"
-      style={{ position: 'absolute', left: width / 2 - w / 2, top: FOOT * H - up, width: w, height: h }}
-    >
+    <Canvas pointerEvents="none" style={{ position: 'absolute', left: width / 2 - w / 2, top: FOOT * H - up, width: w, height: h }}>
       <Picture picture={picture} />
     </Canvas>
   );
@@ -368,9 +356,7 @@ function drawUfo(canvas: SkCanvas, P: Paints, t: number, H: number, ux: number, 
     cone(0.07, 0.28, P.beamCore);
     for (let i = 0; i < 3; i++) {
       const f = (t * 0.9 + i / 3) % 1;
-      faded(P.beamRing, beam * (1 - f) * 0.8, () =>
-        oval(ux, uy + (0 - uy) * f, (0.16 + 0.34 * f) * H, 0.035 * H, P.beamRing)
-      );
+      faded(P.beamRing, beam * (1 - f) * 0.8, () => oval(ux, uy + (0 - uy) * f, (0.16 + 0.34 * f) * H, 0.035 * H, P.beamRing));
     }
   }
   const tilt = -12 * (1 - Math.min(1, t / UFO.hover)) - 12 * sm((t - UFO.beamOff) / 0.25);
@@ -401,9 +387,7 @@ function drawUfo(canvas: SkCanvas, P: Paints, t: number, H: number, ux: number, 
 function drawZipline(canvas: SkCanvas, P: Paints, t: number, H: number) {
   'worklet';
   const alpha = 1 - sm((t - (ZIP.land + 0.05)) / 0.4);
-  faded(P.zipLine, alpha, () =>
-    canvas.drawLine(ZIP.from.x * H, ZIP.from.y * H, ZIP.to.x * H, ZIP.to.y * H, P.zipLine)
-  );
+  faded(P.zipLine, alpha, () => canvas.drawLine(ZIP.from.x * H, ZIP.from.y * H, ZIP.to.x * H, ZIP.to.y * H, P.zipLine));
   const px = zipX(t, H);
   if (px > ZIP.to.x * H) return;
   const py = zipY(px, H);
@@ -431,12 +415,7 @@ function draw(canvas: SkCanvas, P: Paints, kind: EntranceKind, t: number, H: num
       const dir = i < 3 ? -1 : 1;
       const k = (i % 3) + 1;
       faded(P.dust, 1 - u, () =>
-        circle(
-          x + dir * (0.12 + 0.2 * k * u) * size,
-          y - (0.04 + 0.06 * k * u) * size,
-          (0.05 + 0.06 * u) * size,
-          P.dust
-        )
+        circle(x + dir * (0.12 + 0.2 * k * u) * size, y - (0.04 + 0.06 * k * u) * size, (0.05 + 0.06 * u) * size, P.dust)
       );
     }
   };
@@ -480,9 +459,7 @@ function draw(canvas: SkCanvas, P: Paints, kind: EntranceKind, t: number, H: num
         );
       }
       for (let i = 0; i < 5; i++) {
-        faded(P.green, fade * (1.1 + 0.4 * i), () =>
-          circle(0, body, (0.9 - 0.12 * i) * H * (0.9 + 0.1 * Math.sin(t * 8)), P.green)
-        );
+        faded(P.green, fade * (1.1 + 0.4 * i), () => circle(0, body, (0.9 - 0.12 * i) * H * (0.9 + 0.1 * Math.sin(t * 8)), P.green));
       }
       for (let i = 0; i < 12; i++) {
         const span = Math.max(1, g - st.y);
@@ -580,13 +557,7 @@ function draw(canvas: SkCanvas, P: Paints, kind: EntranceKind, t: number, H: num
           const r0 = (0.2 + 0.5 * flashU) * H;
           const r1 = r0 + (0.25 + 0.2 * hash(i)) * H * (1 - flashU);
           faded(P.cardEdge, 1 - flashU, () =>
-            canvas.drawLine(
-              tx + Math.cos(a) * r0,
-              ty + Math.sin(a) * r0,
-              tx + Math.cos(a) * r1,
-              ty + Math.sin(a) * r1,
-              P.cardEdge
-            )
+            canvas.drawLine(tx + Math.cos(a) * r0, ty + Math.sin(a) * r0, tx + Math.cos(a) * r1, ty + Math.sin(a) * r1, P.cardEdge)
           );
         }
         faded(P.cardRing, 1 - flashU, () => circle(tx, ty, (0.2 + 1.1 * flashU) * H, P.cardRing));
@@ -678,13 +649,7 @@ function draw(canvas: SkCanvas, P: Paints, kind: EntranceKind, t: number, H: num
         const r0 = (0.3 + 0.2 * hash(i)) * H;
         const r1 = r0 + 0.14 * H;
         faded(P.zapLine, 1 - (t - 0.38) / 0.72, () =>
-          canvas.drawLine(
-            Math.cos(a) * r0,
-            -0.4 * H + Math.sin(a) * r0,
-            Math.cos(a) * r1,
-            -0.4 * H + Math.sin(a) * r1,
-            P.zapLine
-          )
+          canvas.drawLine(Math.cos(a) * r0, -0.4 * H + Math.sin(a) * r0, Math.cos(a) * r1, -0.4 * H + Math.sin(a) * r1, P.zapLine)
         );
       }
     }
@@ -697,9 +662,7 @@ function draw(canvas: SkCanvas, P: Paints, kind: EntranceKind, t: number, H: num
         if (te < 0.25) continue;
         const past = entranceState(kind, te, H, g);
         const age = (t - te) / 1.0;
-        faded(P.smoke, 1 - age, () =>
-          circle(past.x + (hash(i) - 0.5) * 0.1 * H, past.y - 0.25 * H, (0.06 + 0.1 * age) * H, P.smoke)
-        );
+        faded(P.smoke, 1 - age, () => circle(past.x + (hash(i) - 0.5) * 0.1 * H, past.y - 0.25 * H, (0.06 + 0.1 * age) * H, P.smoke));
       }
       for (const sx of [-1, 1]) {
         const fx = st.x + sx * 0.1 * H;
@@ -807,12 +770,7 @@ function draw(canvas: SkCanvas, P: Paints, kind: EntranceKind, t: number, H: num
       const seed = i * 7.3 + Math.floor(t * 20);
       const fade = 1 - i / 8;
       faded(P.sparkle, fade, () =>
-        circle(
-          c.x + (hash(seed) - 0.5) * CARPET_LENGTH * H,
-          c.y + (0.06 + 0.08 * hash(seed + 1.7)) * H,
-          0.02 * H * fade,
-          P.sparkle
-        )
+        circle(c.x + (hash(seed) - 0.5) * CARPET_LENGTH * H, c.y + (0.06 + 0.08 * hash(seed + 1.7)) * H, 0.02 * H * fade, P.sparkle)
       );
     }
     drawCarpet(canvas, P, t, H, c.x, c.y);

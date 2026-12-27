@@ -133,10 +133,7 @@ function Disc({ pressed, children }: { pressed: SharedValue<number>; children: R
 
   return (
     <Animated.View style={[styles.disc, glass(theme, 'small'), shape]}>
-      <Animated.View
-        pointerEvents="none"
-        style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.onSurface }, stateLayer]}
-      />
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.onSurface }, stateLayer]} />
       {children}
     </Animated.View>
   );

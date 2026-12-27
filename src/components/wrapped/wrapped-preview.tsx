@@ -68,7 +68,12 @@ export function WrappedPreview({ year }: { year: number }) {
             <Button mode="contained" icon="play" onPress={open} compact>
               Watch
             </Button>
-            <Button mode="text" onPress={() => dismissWrapped(year)} textColor={ink} compact accessibilityLabel="Dismiss Steppa Wrapped">
+            <Button
+              mode="text"
+              onPress={() => dismissWrapped(year)}
+              textColor={ink}
+              compact
+              accessibilityLabel="Dismiss Steppa Wrapped">
               Dismiss
             </Button>
           </View>
@@ -121,7 +126,11 @@ export function WrappedProfileCard({ year }: { year: number }) {
           <Svg width={MINI} height={MINI} style={StyleSheet.absoluteFill}>
             <Path d={shapePath('cookie', MINI)} fill={theme.colors.primary} />
           </Svg>
-          <Text variant="labelLarge" numberOfLines={1} adjustsFontSizeToFit style={[styles.miniYear, styles.heavy, { color: theme.colors.onPrimary }]}>
+          <Text
+            variant="labelLarge"
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            style={[styles.miniYear, styles.heavy, { color: theme.colors.onPrimary }]}>
             {year}
           </Text>
         </View>

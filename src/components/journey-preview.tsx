@@ -122,12 +122,7 @@ function StartCard() {
     <TapCard mode="contained" style={glassCard(theme)} onPress={() => router.push('/journey')}>
       <View style={[styles.map, styles.startMap]}>
         {/* Preview: no traveller, so the whole route draws itself in. */}
-        <RouteMap
-          route={FEATURED}
-          km={FEATURED.totalKm}
-          height={mapHeightFor(FEATURED, width - MAP_INSET, 130, 170)}
-          delay={400}
-        />
+        <RouteMap route={FEATURED} km={FEATURED.totalKm} height={mapHeightFor(FEATURED, width - MAP_INSET, 130, 170)} delay={400} />
       </View>
       <Card.Content style={styles.start}>
         <View style={styles.flags}>
@@ -139,8 +134,8 @@ function StartCard() {
         </View>
         <Text variant="titleMedium">Go on a journey</Text>
         <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-          Walk from Toronto to Ottawa, follow the Camino or cross Italy. Your steps carry you along the route,
-          with a postcard from every stop.
+          Walk from Toronto to Ottawa, follow the Camino or cross Italy. Your steps carry you along the route, with a postcard from
+          every stop.
         </Text>
         <Button mode="contained-tonal" icon="map-marker-path" onPress={() => router.push('/journey')} style={styles.startButton}>
           Choose a route

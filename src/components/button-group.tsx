@@ -55,7 +55,10 @@ export function ButtonGroup<T extends string>({ value, onChange, options, floati
   const thumbHeight = height - pad * 2;
   const rim = floating ? StyleSheet.hairlineWidth : 0;
   const reduceMotion = useReducedMotion();
-  const index = Math.max(0, options.findIndex((o) => o.value === value));
+  const index = Math.max(
+    0,
+    options.findIndex((o) => o.value === value)
+  );
   // The options share the track's inside equally; known once it's laid out.
   const [rowWidth, setRowWidth] = useState(0);
   const segment = rowWidth / options.length;
@@ -163,7 +166,9 @@ export function ButtonGroup<T extends string>({ value, onChange, options, floati
             width: segment,
             backgroundColor: theme.colors.primary,
             borderColor: withAlpha('#FFFFFF', theme.dark ? 0.12 : 0.5),
-            boxShadow: theme.dark ? '0px 1px 3px rgba(0, 0, 0, 0.35)' : '0px 1px 2px rgba(0, 0, 0, 0.06), 0px 3px 10px rgba(0, 0, 0, 0.1)',
+            boxShadow: theme.dark
+              ? '0px 1px 3px rgba(0, 0, 0, 0.35)'
+              : '0px 1px 2px rgba(0, 0, 0, 0.06), 0px 3px 10px rgba(0, 0, 0, 0.1)',
           },
           thumb,
         ]}

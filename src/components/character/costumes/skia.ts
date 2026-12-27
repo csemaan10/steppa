@@ -53,10 +53,9 @@ function parsed(key: CostumeKey): Record<Slot, Parsed[]> {
   let p = parsedCache.get(key);
   if (!p) {
     const spec = COSTUME_SPECS[key];
-    p = Object.fromEntries(SLOTS.map((slot) => [slot, (spec.layers[slot] ?? []).map((layer) => ({ layer, path: parse(layer.d) }))])) as Record<
-      Slot,
-      Parsed[]
-    >;
+    p = Object.fromEntries(
+      SLOTS.map((slot) => [slot, (spec.layers[slot] ?? []).map((layer) => ({ layer, path: parse(layer.d) }))])
+    ) as Record<Slot, Parsed[]>;
     parsedCache.set(key, p);
   }
   return p;

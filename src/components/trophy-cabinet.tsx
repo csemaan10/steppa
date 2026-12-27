@@ -12,14 +12,7 @@ import { SwapText } from '@/components/swap-text';
 import { TapCard } from '@/components/tap-card';
 import { getGroupMedals, type LeaderboardRow } from '@/lib/api';
 import { DOGS, hashString, isSmallPet, normalizeLook, type CharacterLook, type Pet } from '@/lib/character';
-import {
-  countMedals,
-  periodLabel,
-  periodsFor,
-  type MedalCount,
-  type MedalDay,
-  type MedalScope,
-} from '@/lib/medal-periods';
+import { countMedals, periodLabel, periodsFor, type MedalCount, type MedalDay, type MedalScope } from '@/lib/medal-periods';
 import { glass, glassCard } from '@/theme';
 import { enter, layoutMove, leave } from '@/theme/motion';
 

@@ -10,8 +10,19 @@ import type { Entrance } from '@/lib/character';
 export type EntranceKind = Exclude<Entrance, 'rise'>;
 /** Motions the rig has for entrances. */
 export type EntrancePose =
-  | 'e-jump' | 'e-fly' | 'e-lantern' | 'e-web' | 'e-cards' | 'e-cars' | 'e-pop' | 'e-jet' | 'e-chute' | 'e-horse'
-  | 'e-carpet' | 'e-ufo' | 'e-zip';
+  | 'e-jump'
+  | 'e-fly'
+  | 'e-lantern'
+  | 'e-web'
+  | 'e-cards'
+  | 'e-cars'
+  | 'e-pop'
+  | 'e-jet'
+  | 'e-chute'
+  | 'e-horse'
+  | 'e-carpet'
+  | 'e-ufo'
+  | 'e-zip';
 
 export const ENTRANCE_SECONDS: Record<EntranceKind, number> = {
   bigjump: 1.5,
@@ -89,16 +100,39 @@ type Jumper = 'bigjump' | 'cards' | 'cars' | 'horseride' | 'carpet' | 'ufo' | 'z
 const JUMPERS: readonly string[] = ['bigjump', 'cards', 'cars', 'horseride', 'carpet', 'ufo', 'zipline'] satisfies Jumper[];
 
 const SEGMENTS: Record<Jumper, [number, number, 'wind' | 'air' | 'land'][]> = {
-  bigjump: [[0, 0.3, 'wind'], [0.3, 1.15, 'air'], [1.15, 1.5, 'land']],
-  cards: [[0.7, 0.78, 'wind'], [0.78, 1.65, 'air'], [1.65, 2.0, 'land']],
-  cars: [
-    [0.55, 1.05, 'air'], [1.05, 1.2, 'land'], [1.2, 1.5, 'air'], [1.5, 1.62, 'wind'],
-    [1.62, 2.35, 'air'], [2.35, 2.6, 'land'],
+  bigjump: [
+    [0, 0.3, 'wind'],
+    [0.3, 1.15, 'air'],
+    [1.15, 1.5, 'land'],
   ],
-  horseride: [[1.42, 1.52, 'wind'], [1.52, 2.28, 'air'], [2.28, 2.58, 'land']],
-  carpet: [[1.5, 1.6, 'wind'], [1.6, 1.95, 'air'], [1.95, 2.25, 'land']],
+  cards: [
+    [0.7, 0.78, 'wind'],
+    [0.78, 1.65, 'air'],
+    [1.65, 2.0, 'land'],
+  ],
+  cars: [
+    [0.55, 1.05, 'air'],
+    [1.05, 1.2, 'land'],
+    [1.2, 1.5, 'air'],
+    [1.5, 1.62, 'wind'],
+    [1.62, 2.35, 'air'],
+    [2.35, 2.6, 'land'],
+  ],
+  horseride: [
+    [1.42, 1.52, 'wind'],
+    [1.52, 2.28, 'air'],
+    [2.28, 2.58, 'land'],
+  ],
+  carpet: [
+    [1.5, 1.6, 'wind'],
+    [1.6, 1.95, 'air'],
+    [1.95, 2.25, 'land'],
+  ],
   ufo: [[1.9, 2.15, 'land']],
-  zipline: [[1.8, 2.25, 'air'], [2.25, 2.55, 'land']],
+  zipline: [
+    [1.8, 2.25, 'air'],
+    [2.25, 2.55, 'land'],
+  ],
 };
 
 /** For the jumping entrances: how airborne (0 or 1) and how crouched (0 → 1) the character is. */

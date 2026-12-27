@@ -139,9 +139,7 @@ export function usePetPlay(spot: PetSpot | undefined, { tricks = [], says = [] }
   }
 
   function jump(height: number) {
-    hop.set(
-      withSequence(withTiming(height, { duration: LEAP_UP, easing: UP }), withTiming(0, { duration: 210, easing: DOWN }))
-    );
+    hop.set(withSequence(withTiming(height, { duration: LEAP_UP, easing: UP }), withTiming(0, { duration: 210, easing: DOWN })));
   }
 
   /** Something's happening for about `ms`: idle moments wait until well after. */
@@ -261,10 +259,7 @@ export function usePetPlay(spot: PetSpot | undefined, { tricks = [], says = [] }
     switch (trick) {
       case 'sit':
         squish.set(
-          withSequence(
-            withTiming(1.8 * k, { duration: 180, ...ease }),
-            withDelay(600, withTiming(0, { duration: 220, ...ease }))
-          )
+          withSequence(withTiming(1.8 * k, { duration: 180, ...ease }), withDelay(600, withTiming(0, { duration: 220, ...ease })))
         );
         return 1000;
       case 'spin': {
@@ -311,9 +306,7 @@ export function usePetPlay(spot: PetSpot | undefined, { tricks = [], says = [] }
       }
       case 'backflip': {
         const height = h * 0.45 * k * (spot.bowl ? 0.2 : 1);
-        hop.set(
-          withSequence(withTiming(height, { duration: 300, easing: UP }), withTiming(0, { duration: 300, easing: DOWN }))
-        );
+        hop.set(withSequence(withTiming(height, { duration: 300, easing: UP }), withTiming(0, { duration: 300, easing: DOWN })));
         roll.set(
           withSequence(
             withTiming(-dir * 360 * k, { duration: 600, ...ease }),
@@ -331,12 +324,7 @@ export function usePetPlay(spot: PetSpot | undefined, { tricks = [], says = [] }
             withTiming(0, { duration: 340, ...ease })
           )
         );
-        turn.set(
-          withSequence(
-            withDelay(300, withTiming(-1, { duration: 80 })),
-            withDelay(560, withTiming(1, { duration: 80 }))
-          )
-        );
+        turn.set(withSequence(withDelay(300, withTiming(-1, { duration: 80 })), withDelay(560, withTiming(1, { duration: 80 }))));
         for (let i = 0; i < 6; i++) later(i * 210, () => jump(h * 0.05 * (spot.bowl ? 0.5 : 1)));
         return 1350;
       }
@@ -409,9 +397,7 @@ export function usePetPlay(spot: PetSpot | undefined, { tricks = [], says = [] }
       )
     );
     later(flight - LEAP_UP - 150, () =>
-      squish.set(
-        withSequence(withTiming(0.8, { duration: 150, easing: STANDARD }), withTiming(0, { duration: 110, easing: UP }))
-      )
+      squish.set(withSequence(withTiming(0.8, { duration: 150, easing: STANDARD }), withTiming(0, { duration: 110, easing: UP })))
     );
     later(flight - LEAP_UP, () => jump(spot.box[3] * leap));
   }
@@ -602,7 +588,10 @@ export function usePetPlay(spot: PetSpot | undefined, { tricks = [], says = [] }
           )
         );
         squish.set(
-          withSequence(withTiming(0.5, { duration: 200, easing: STANDARD }), withDelay(720, withTiming(0, { duration: 240, easing: STANDARD })))
+          withSequence(
+            withTiming(0.5, { duration: 200, easing: STANDARD }),
+            withDelay(720, withTiming(0, { duration: 240, easing: STANDARD }))
+          )
         );
         for (let i = 0; i < 4; i++) later(220 + i * 180, () => add({ kind: 'dirt', dir: -dir }));
         later(1250, () => {
@@ -614,7 +603,10 @@ export function usePetPlay(spot: PetSpot | undefined, { tricks = [], says = [] }
         // Crouches, wiggles, and springs at nothing at all.
         const far = 34 * (spot.bowl ? 0.15 : 1);
         squish.set(
-          withSequence(withTiming(0.9, { duration: 260, easing: STANDARD }), withDelay(440, withTiming(0, { duration: 120, easing: UP })))
+          withSequence(
+            withTiming(0.9, { duration: 260, easing: STANDARD }),
+            withDelay(440, withTiming(0, { duration: 120, easing: UP }))
+          )
         );
         tilt.set(
           withSequence(
@@ -639,7 +631,14 @@ export function usePetPlay(spot: PetSpot | undefined, { tricks = [], says = [] }
       case 'butterfly':
         // It flutters round its head; the pet looks up and tries to catch it.
         add({ kind: 'butterfly' });
-        later(900, () => tilt.set(withSequence(withTiming(-dir * 6, { duration: 300, easing: SWING }), withDelay(900, withTiming(0, { duration: 300, easing: SWING })))));
+        later(900, () =>
+          tilt.set(
+            withSequence(
+              withTiming(-dir * 6, { duration: 300, easing: SWING }),
+              withDelay(900, withTiming(0, { duration: 300, easing: SWING }))
+            )
+          )
+        );
         later(1300, () => jump(h * 0.12 * small));
         later(1900, () => jump(h * 0.16 * small));
         later(2300, () => {
@@ -683,17 +682,7 @@ export function usePetPlay(spot: PetSpot | undefined, { tricks = [], says = [] }
  * Wraps one of the pet's layers so it moves with the play: hops, slides, wiggles, turns and squishes
  * about its feet, and rolls about its middle.
  */
-export function PetBody({
-  play,
-  spot,
-  scale,
-  children,
-}: {
-  play: PetPlay;
-  spot: PetSpot;
-  scale: number;
-  children: ReactNode;
-}) {
+export function PetBody({ play, spot, scale, children }: { play: PetPlay; spot: PetSpot; scale: number; children: ReactNode }) {
   const [x, y, w, h] = spot.box;
   const feet = [(x + w / 2) * scale, (y + h) * scale, 0];
   const middle = [(x + w / 2) * scale, (y + h / 2) * scale, 0];
@@ -782,9 +771,7 @@ export function PetEffects({ play, spot, scale }: { play: PetPlay; spot: PetSpot
           case 'rope':
             return <TugRope key={effect.id} spot={spot} dir={effect.dir} slide={play.slide} scale={scale} onDone={done} />;
           case 'soap':
-            return (
-              <SoapBubble key={effect.id} spot={spot} dx={effect.dx} delay={effect.delay} scale={scale} onDone={done} />
-            );
+            return <SoapBubble key={effect.id} spot={spot} dx={effect.dx} delay={effect.delay} scale={scale} onDone={done} />;
           case 'sparkles':
             return <CatchSparkles key={effect.id} spot={spot} at={effect.at} scale={scale} onDone={done} />;
           case 'dust':
@@ -853,17 +840,7 @@ function FloatingHeart({ spot, dx, scale, onDone }: { spot: PetSpot; dx: number;
   );
 }
 
-function SpeechBubble({
-  spot,
-  text,
-  scale,
-  onDone,
-}: {
-  spot: PetSpot;
-  text: string;
-  scale: number;
-  onDone: () => void;
-}) {
+function SpeechBubble({ spot, text, scale, onDone }: { spot: PetSpot; text: string; scale: number; onDone: () => void }) {
   const p = useProgress(1400, onDone);
   const style = useAnimatedStyle(() => {
     const v = p.get();
@@ -893,17 +870,7 @@ function SpeechBubble({
 /** How long a treat takes to drop into the pet's mouth. */
 const TREAT_FALL = 520;
 
-function FallingTreat({
-  spot,
-  emoji,
-  scale,
-  onDone,
-}: {
-  spot: PetSpot;
-  emoji: string;
-  scale: number;
-  onDone: () => void;
-}) {
+function FallingTreat({ spot, emoji, scale, onDone }: { spot: PetSpot; emoji: string; scale: number; onDone: () => void }) {
   const total = TREAT_FALL + 200;
   const p = useProgress(total, onDone);
   const land = TREAT_FALL / total;
@@ -1080,7 +1047,11 @@ function Dust({ spot, x, scale, onDone }: { spot: PetSpot; x: number; scale: num
   });
   return (
     <Animated.View
-      style={[styles.effect, { left: x * scale - size / 2, top: groundOf(spot) * scale - size * 0.6, width: size, height: size * 0.6 }, style]}>
+      style={[
+        styles.effect,
+        { left: x * scale - size / 2, top: groundOf(spot) * scale - size * 0.6, width: size, height: size * 0.6 },
+        style,
+      ]}>
       <Svg width={size} height={size * 0.6} viewBox="0 0 30 18">
         <Path
           d="M2 12a6 6 0 1 0 12 0a6 6 0 1 0 -12 0ZM9 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM19 12a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z"
@@ -1134,7 +1105,9 @@ function Clod({
       ],
     };
   });
-  return <Animated.View style={[styles.effect, styles.origin, styles.clod, { width: size, height: size, borderRadius: size / 2 }, style]} />;
+  return (
+    <Animated.View style={[styles.effect, styles.origin, styles.clod, { width: size, height: size, borderRadius: size / 2 }, style]} />
+  );
 }
 
 const BUTTERFLY = 2600;
@@ -1215,7 +1188,9 @@ function Bubble({ p, index, spot, scale }: { p: SharedValue<number>; index: numb
     };
   });
   return (
-    <Animated.View style={[styles.effect, styles.origin, styles.bubbleRing, { width: size, height: size, borderRadius: size / 2 }, style]} />
+    <Animated.View
+      style={[styles.effect, styles.origin, styles.bubbleRing, { width: size, height: size, borderRadius: size / 2 }, style]}
+    />
   );
 }
 

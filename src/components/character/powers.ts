@@ -358,7 +358,6 @@ function fieldAt(x0: number, y0: number, cx: number, cy: number, x1: number, y1:
   out[1] = k * k * y0 + 2 * k * s * cy + s * s * y1;
 }
 
-
 /** Power effects behind the figure (drawn right after its shadow). */
 export function drawPowerBack(canvas: SkCanvas, F: Frame, K: PowerKit, C: CostumeKit | null) {
   'worklet';

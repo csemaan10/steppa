@@ -159,10 +159,7 @@ function PodiumSpot({ row, place, showAverage, isMe, animate, replayKey, onPress
   const blockStyle = useAnimatedStyle(() => ({ transform: [{ translateY: HEIGHTS[place]! - height.value }] }));
   const headStyle = useAnimatedStyle(() => ({
     opacity: reveal.value,
-    transform: [
-      { translateY: (1 - reveal.value) * 12 + HEIGHTS[place]! - height.value },
-      { scale: 0.85 + reveal.value * 0.15 },
-    ],
+    transform: [{ translateY: (1 - reveal.value) * 12 + HEIGHTS[place]! - height.value }, { scale: 0.85 + reveal.value * 0.15 }],
   }));
 
   // The whole spot dips while held, like the app's cards.
@@ -207,12 +204,7 @@ function PodiumSpot({ row, place, showAverage, isMe, animate, replayKey, onPress
         {/* The character stands on the block: 88 × 44 pt stage, same scale as the design preview. */}
         <View style={styles.character}>
           {entrance ? (
-            <EntranceStage
-              kind={entrance}
-              clock={clock}
-              width={CHARACTER_WIDTH}
-              ground={HEIGHTS[place]!}
-              fx={entering}>
+            <EntranceStage kind={entrance} clock={clock} width={CHARACTER_WIDTH} ground={HEIGHTS[place]!} fx={entering}>
               <CharacterCanvas
                 look={look}
                 seed={seed}

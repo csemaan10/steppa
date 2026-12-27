@@ -470,17 +470,12 @@ export function GroupChat({ groupId, userId, members, onRead, active = true }: P
                           ? { backgroundColor: theme.colors.primary, borderBottomRightRadius: 6 }
                           : { backgroundColor: theme.colors.surfaceVariant, borderBottomLeftRadius: 6 },
                       ]}>
-                      <Text
-                        variant="bodyLarge"
-                        style={{ color: mine ? theme.colors.onPrimary : theme.colors.onSurfaceVariant }}>
+                      <Text variant="bodyLarge" style={{ color: mine ? theme.colors.onPrimary : theme.colors.onSurfaceVariant }}>
                         {item.body}
                       </Text>
                       <Text
                         variant="labelSmall"
-                        style={[
-                          styles.time,
-                          { color: mine ? theme.colors.onPrimary : theme.colors.onSurfaceVariant },
-                        ]}>
+                        style={[styles.time, { color: mine ? theme.colors.onPrimary : theme.colors.onSurfaceVariant }]}>
                         {item.edited_at ? 'edited · ' : ''}
                         {formatTime(item.created_at)}
                       </Text>

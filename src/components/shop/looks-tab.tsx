@@ -357,10 +357,7 @@ function LockedRow({ slot, open, onPress }: { slot: Slot; open: boolean; onPress
       accessibilityRole="button"
       accessibilityState={{ expanded: open }}
       accessibilityLabel={`${slot.title}, unlocks at ${steps} steps`}
-      style={({ pressed }) => [
-        styles.lockedRow,
-        { backgroundColor: withAlpha(theme.colors.onSurface, pressed ? 0.08 : 0.04) },
-      ]}>
+      style={({ pressed }) => [styles.lockedRow, { backgroundColor: withAlpha(theme.colors.onSurface, pressed ? 0.08 : 0.04) }]}>
       <Icon source="lock" size={16} color={muted} />
       <Text variant="bodyLarge" numberOfLines={2} style={[styles.flex, { color: muted }]}>
         {slot.title}

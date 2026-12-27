@@ -33,14 +33,7 @@ export function WeekChart({ series, goal, height = 140, highlight }: Props) {
   return (
     <View style={{ paddingTop: series.length > 1 ? 52 : 36 }}>
       <View style={[styles.chart, { height }]}>
-        {goal ? (
-          <View
-            style={[
-              styles.goalLine,
-              { bottom: (goal / max) * height, borderColor: theme.colors.outline },
-            ]}
-          />
-        ) : null}
+        {goal ? <View style={[styles.goalLine, { bottom: (goal / max) * height, borderColor: theme.colors.outline }]} /> : null}
         {days.map((day, i) => {
           const isSelected = selected === i;
           const tallest = Math.max(...series.map((s) => Math.max(4, (s.data[i]!.steps / max) * height)));
@@ -84,10 +77,7 @@ export function WeekChart({ series, goal, height = 140, highlight }: Props) {
       </View>
       <View style={styles.labels}>
         {days.map((day) => (
-          <Text
-            key={day.day}
-            variant="labelSmall"
-            style={[styles.label, { color: theme.colors.onSurfaceVariant }]}>
+          <Text key={day.day} variant="labelSmall" style={[styles.label, { color: theme.colors.onSurfaceVariant }]}>
             {shortWeekday(new Date(`${day.day}T12:00:00`))}
           </Text>
         ))}

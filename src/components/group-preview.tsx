@@ -67,9 +67,7 @@ export function GroupPreview({ group, rows, userId, latestMessageId, showOwner }
                 <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
                   {group.member_count} · Today
                 </Text>
-                <View
-                  style={styles.chat}
-                  accessibilityLabel={unreadChat ? 'Unread chat messages' : 'Chat'}>
+                <View style={styles.chat} accessibilityLabel={unreadChat ? 'Unread chat messages' : 'Chat'}>
                   <Icon source="chat-outline" size={14} color={theme.colors.onSurfaceVariant} />
                   {unreadChat ? <View style={[styles.chatDot, { backgroundColor: theme.colors.error }]} /> : null}
                 </View>
@@ -119,23 +117,12 @@ function Row({ row, isMe }: { row: LeaderboardRow; isMe: boolean }) {
           borderColor: withAlpha(theme.colors.primary, 0.35),
         },
       ]}>
-      <View
-        style={[
-          styles.rank,
-          medal ? { backgroundColor: medal } : { backgroundColor: theme.colors.surfaceVariant },
-        ]}>
-        <Text
-          variant="labelMedium"
-          style={{ color: medal ? '#fff' : theme.colors.onSurfaceVariant, fontWeight: '800' }}>
+      <View style={[styles.rank, medal ? { backgroundColor: medal } : { backgroundColor: theme.colors.surfaceVariant }]}>
+        <Text variant="labelMedium" style={{ color: medal ? '#fff' : theme.colors.onSurfaceVariant, fontWeight: '800' }}>
           {row.rank}
         </Text>
       </View>
-      <UserAvatar
-        name={row.display_name}
-        color={row.avatar_color}
-        icon={row.avatar_icon}
-        size={34}
-      />
+      <UserAvatar name={row.display_name} color={row.avatar_color} icon={row.avatar_icon} size={34} />
       <View style={styles.name}>
         <Text variant="bodyLarge" numberOfLines={1} style={[styles.nameText, isMe && { fontWeight: '700' }]}>
           {isMe ? 'You' : row.display_name}

@@ -36,8 +36,7 @@ export type PageProps = { w: Wrapped; play: boolean; width: number; height: numb
 
 const dateOf = (day: string) => new Date(`${day}T12:00:00`);
 const monthDay = (day: string) => dateOf(day).toLocaleDateString(undefined, { month: 'long', day: 'numeric' });
-const longDate = (day: string) =>
-  dateOf(day).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+const longDate = (day: string) => dateOf(day).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
 
 /** A Wrapped page: its parts stacked in the middle of the screen, scrolling if a small phone needs it. */
 export function Page({ children }: { children: ReactNode }) {
@@ -276,9 +275,7 @@ export function GoalPage({ w, play }: PageProps) {
       </Reveal>
       <Reveal play={play} delay={BEAT * 6}>
         <WText kind="body" style={styles.centerText}>
-          {w.goalDays
-            ? `That's ${Math.round(share * 100)}% of your days.`
-            : "Not this year. Next year, maybe?"}
+          {w.goalDays ? `That's ${Math.round(share * 100)}% of your days.` : 'Not this year. Next year, maybe?'}
         </WText>
       </Reveal>
       {w.bestMargin && w.bestMargin.over > 0 ? (
@@ -410,10 +407,7 @@ function RivalUnmasking({ look, seed, width, play }: { look: CharacterLook; seed
       setOff(false);
     };
   }, [play, reduceMotion, scene, start]);
-  const clock = useDerivedValue(
-    () => Math.max(0, scene.get() - start.get() - (off ? UNMASK_SECONDS : 0)),
-    [off]
-  );
+  const clock = useDerivedValue(() => Math.max(0, scene.get() - start.get() - (off ? UNMASK_SECONDS : 0)), [off]);
   return (
     <CharacterCanvas
       look={look}
@@ -469,7 +463,19 @@ export function MedalsPage({ w, play }: PageProps) {
   );
 }
 
-function MedalCount({ count, play, delay, place, label }: { count: number; play: boolean; delay: number; place: number; label: string }) {
+function MedalCount({
+  count,
+  play,
+  delay,
+  place,
+  label,
+}: {
+  count: number;
+  play: boolean;
+  delay: number;
+  place: number;
+  label: string;
+}) {
   const shown = useCountUp(play ? count : 0, 900, delay);
   return (
     <View style={[styles.center, { opacity: count ? 1 : 0.45 }]} accessible accessibilityLabel={`${count} ${label}`}>

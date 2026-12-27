@@ -23,8 +23,7 @@ const TITLES: Record<WeekDetailKind, string> = {
 const WEEKDAY_NAMES = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'];
 const SHORT_DATE = { month: 'short', day: 'numeric' } as const;
 
-const dayLabel = (day: string, opts: Intl.DateTimeFormatOptions) =>
-  new Date(`${day}T12:00:00`).toLocaleDateString(undefined, opts);
+const dayLabel = (day: string, opts: Intl.DateTimeFormatOptions) => new Date(`${day}T12:00:00`).toLocaleDateString(undefined, opts);
 const dayOfWeek = (day: string) => new Date(`${day}T12:00:00`).getDay();
 
 /** "Today", "Yesterday", else the weekday. */
@@ -94,7 +93,10 @@ function AverageDetail({ week, before, history, goal }: DetailProps) {
   // Weekdays against weekends, over every day walked in the 8 weeks.
   const split = (weekend: boolean) => {
     const days = history.filter((d) => d.steps > 0 && [0, 6].includes(dayOfWeek(d.day)) === weekend);
-    return activeAverage(days.reduce((s, d) => s + d.steps, 0), days.length);
+    return activeAverage(
+      days.reduce((s, d) => s + d.steps, 0),
+      days.length
+    );
   };
   const weekdays = split(false);
   const weekends = split(true);
@@ -139,7 +141,9 @@ function TotalDetail({ week, before, history, goal }: DetailProps) {
 
   return (
     <>
-      <Hero value={formatSteps(total)} caption={`steps, ${Math.round((total / weekly) * 100)}% of ${formatSteps(weekly)} for the week`}>
+      <Hero
+        value={formatSteps(total)}
+        caption={`steps, ${Math.round((total / weekly) * 100)}% of ${formatSteps(weekly)} for the week`}>
         <View style={styles.barWrap}>
           <ProgressBar
             progress={Math.min(total / weekly, 1)}
@@ -190,7 +194,10 @@ function WeekBar(props: { label: string; total: number; share: number; goalAt: n
   return (
     <View style={styles.weekRow} accessibilityLabel={`${label}: ${formatSteps(total)} steps${met ? ', weekly goal met' : ''}`}>
       <View style={styles.weekLabels}>
-        <Text variant="bodySmall" numberOfLines={1} style={[current && styles.bold, { color: current ? theme.colors.onSurface : theme.colors.onSurfaceVariant }]}>
+        <Text
+          variant="bodySmall"
+          numberOfLines={1}
+          style={[current && styles.bold, { color: current ? theme.colors.onSurface : theme.colors.onSurfaceVariant }]}>
           {label}
         </Text>
         <Text variant="labelLarge" style={[styles.bold, styles.tabular]}>
@@ -233,18 +240,20 @@ function BestDetail({ week, history, goal }: DetailProps) {
           ) : null}
         </View>
       </Hero>
-      <WeekChart
-        series={[{ name: 'Steps', color: theme.colors.primary, data: week }]}
-        goal={goal}
-        highlight={week.indexOf(best)}
-      />
+      <WeekChart series={[{ name: 'Steps', color: theme.colors.primary, data: week }]} goal={goal} highlight={week.indexOf(best)} />
       <Tiles
         items={[
-          { label: 'Above your average', value: `+${formatSteps(best.steps - average)}`, supporting: `average ${formatSteps(average)}` },
+          {
+            label: 'Above your average',
+            value: `+${formatSteps(best.steps - average)}`,
+            supporting: `average ${formatSteps(average)}`,
+          },
           {
             label: `Best in ${plural(weeks, 'week')}`,
             value: longBest ? formatSteps(longBest.steps) : '–',
-            supporting: longBest ? `${dayLabel(longBest.day, { weekday: 'short' })}, ${dayLabel(longBest.day, SHORT_DATE)}` : 'No steps',
+            supporting: longBest
+              ? `${dayLabel(longBest.day, { weekday: 'short' })}, ${dayLabel(longBest.day, SHORT_DATE)}`
+              : 'No steps',
           },
         ]}
       />
@@ -280,9 +289,7 @@ function GoalDetail({ week, before, history, goal, streak }: DetailProps & { str
       <Hero value={`${hits} of 7 days`} caption={`at your goal of ${formatSteps(goal)} steps`}>
         <View style={styles.pills}>
           {streak > 0 ? <Pill color={theme.colors.primary} text={`${streak}-day streak`} /> : null}
-          {before.length ? (
-            <Pill color={theme.colors.onSurfaceVariant} text={`${previousHits} of 7 the week before`} />
-          ) : null}
+          {before.length ? <Pill color={theme.colors.onSurfaceVariant} text={`${previousHits} of 7 the week before`} /> : null}
         </View>
       </Hero>
       {blocks.length > 1 ? (
@@ -370,7 +377,12 @@ function GoalCalendar({ blocks, goal }: { blocks: DaySteps[][]; goal: number }) 
                       : d.steps > 0
                         ? { backgroundColor: withAlpha(theme.colors.primary, 0.22) }
                         : { borderWidth: 1.5, borderColor: theme.colors.outlineVariant },
-                    d.day === today && { outlineWidth: 2, outlineOffset: 2, outlineColor: theme.colors.onSurface, outlineStyle: 'solid' },
+                    d.day === today && {
+                      outlineWidth: 2,
+                      outlineOffset: 2,
+                      outlineColor: theme.colors.onSurface,
+                      outlineStyle: 'solid',
+                    },
                   ]}
                 />
               </View>
@@ -441,9 +453,7 @@ function Tiles({ items }: { items: Tile[] }) {
   return (
     <View style={styles.tiles}>
       {items.map((tile) => (
-        <View
-          key={tile.label}
-          style={[styles.tile, { backgroundColor: withAlpha(theme.colors.onSurface, theme.dark ? 0.06 : 0.04) }]}>
+        <View key={tile.label} style={[styles.tile, { backgroundColor: withAlpha(theme.colors.onSurface, theme.dark ? 0.06 : 0.04) }]}>
           <Text variant="labelMedium" numberOfLines={1} style={muted}>
             {tile.label}
           </Text>
@@ -465,11 +475,7 @@ type DayRowProps = { day: string; first: boolean; lead?: ReactNode; trail?: Reac
 function DayRow({ day, first, lead, trail, children }: DayRowProps) {
   const theme = useAppTheme();
   return (
-    <View
-      style={[
-        styles.dayRow,
-        !first && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.colors.outlineVariant },
-      ]}>
+    <View style={[styles.dayRow, !first && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.colors.outlineVariant }]}>
       {lead}
       <View style={styles.flex}>
         <Text variant="bodyLarge">{dayName(day)}</Text>

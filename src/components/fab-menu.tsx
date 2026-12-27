@@ -31,19 +31,13 @@ export function FabMenu({ actions, bottom }: Props) {
   const reduceMotion = useReducedMotion();
   // With reduced motion the menu fades in and out (quicker out) instead of unfolding.
   const progress = useDerivedValue<number>(() =>
-    reduceMotion
-      ? withTiming(open ? 1 : 0, open ? motion.fade : motion.fadeOut)
-      : withSpring(open ? 1 : 0, motion.spatial)
+    reduceMotion ? withTiming(open ? 1 : 0, open ? motion.fade : motion.fadeOut) : withSpring(open ? 1 : 0, motion.spatial)
   );
   // Held, the FAB tightens its corners and dips (M3 Expressive), on top of the open/close morph.
   const { pressed, onPressIn, onPressOut } = usePressed();
 
   const fabStyle = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(
-      progress.value,
-      [0, 1],
-      [theme.colors.primaryContainer, theme.colors.primary]
-    ),
+    backgroundColor: interpolateColor(progress.value, [0, 1], [theme.colors.primaryContainer, theme.colors.primary]),
     borderRadius: interpolate(progress.value, [0, 1], [16, 28]) - pressed.value * 6,
     transform: [{ scale: 1 - pressed.value * 0.06 }],
   }));
@@ -89,11 +83,7 @@ export function FabMenu({ actions, bottom }: Props) {
           accessibilityState={{ expanded: open }}>
           <Animated.View style={[styles.fab, fabStyle]}>
             <Animated.View style={iconStyle}>
-              <MaterialCommunityIcons
-                name="plus"
-                size={24}
-                color={open ? theme.colors.onPrimary : theme.colors.onPrimaryContainer}
-              />
+              <MaterialCommunityIcons name="plus" size={24} color={open ? theme.colors.onPrimary : theme.colors.onPrimaryContainer} />
             </Animated.View>
           </Animated.View>
         </Pressable>

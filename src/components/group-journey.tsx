@@ -97,8 +97,7 @@ export function GroupJourney({ group, userId, members, active }: Props) {
 
   // New postcards open by themselves (on this tab, once per batch), as on a solo journey.
   const seen = status ? seenCount(status.journey.id) : 0;
-  const batch =
-    active && status && progress && progress.reached > seen ? `${status.journey.id}:${progress.reached}` : null;
+  const batch = active && status && progress && progress.reached > seen ? `${status.journey.id}:${progress.reached}` : null;
   const [openedBatch, setOpenedBatch] = useState<string | null>(null);
   if (batch && batch !== openedBatch && status && progress) {
     setOpenedBatch(batch);
@@ -161,11 +160,7 @@ export function GroupJourney({ group, userId, members, active }: Props) {
   }
 
   if (!data) {
-    return (
-      <View style={styles.center}>
-        {error ? <Text>{error}</Text> : <ActivityIndicator />}
-      </View>
-    );
+    return <View style={styles.center}>{error ? <Text>{error}</Text> : <ActivityIndicator />}</View>;
   }
 
   const owner = members.find((m) => m.user_id === group.owner_id);
@@ -210,7 +205,7 @@ export function GroupJourney({ group, userId, members, active }: Props) {
                 people={people}
                 you={userId}
                 stop={status.route.stops[status.route.stops.length - 1]!}
-                motion={(i) => groupPose(people[i]!.id, "finish")}
+                motion={(i) => groupPose(people[i]!.id, 'finish')}
                 greeting="We made it!"
                 height={230}
                 animate={active}
@@ -408,10 +403,7 @@ function Underway({ status, group, people, members, userId, groupDaily, active, 
               ) : null}
               {foldable ? (
                 <Animated.View layout={layoutMove} style={styles.showAll}>
-                  <Button
-                    icon={expanded ? 'chevron-up' : 'chevron-down'}
-                    compact
-                    onPress={() => setExpanded(!expanded)}>
+                  <Button icon={expanded ? 'chevron-up' : 'chevron-down'} compact onPress={() => setExpanded(!expanded)}>
                     {expanded ? 'Show less' : `Show all ${status.members.length}`}
                   </Button>
                 </Animated.View>
@@ -472,9 +464,7 @@ function Walker({ rank, steps, groupSteps, top, row, mine }: WalkerProps) {
           {mine ? 'You' : (row?.display_name ?? 'Member')}
         </Text>
         <View style={[styles.meter, { backgroundColor: withAlpha(theme.colors.onSurface, 0.1) }]}>
-          <View
-            style={[styles.meterFill, { width: `${Math.max(meter, 0.03) * 100}%`, backgroundColor: theme.colors.primary }]}
-          />
+          <View style={[styles.meterFill, { width: `${Math.max(meter, 0.03) * 100}%`, backgroundColor: theme.colors.primary }]} />
         </View>
       </View>
       <View style={styles.end}>
@@ -509,20 +499,14 @@ function RouteChoice({ title, groupDaily, canStart, ownerName, busy, onStart }: 
         {title}
       </Text>
       <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-        Everyone&apos;s steps add up to move the whole group along one long route, with a group photo postcard
-        from every stop.{' '}
+        Everyone&apos;s steps add up to move the whole group along one long route, with a group photo postcard from every stop.{' '}
         {canStart ? 'Pick one to start today.' : `${ownerName ?? 'The group owner'} can start one.`}
       </Text>
       {GROUP_ROUTES.map((route, i) => (
         <Appear key={route.key} index={i + 1}>
           <Card mode="contained" style={glassCard(theme)}>
             <View style={styles.pickerMap}>
-              <RouteMap
-                route={route}
-                km={route.totalKm}
-                height={mapHeightFor(route, width - 56, 130, 170)}
-                delay={300 + i * 200}
-              />
+              <RouteMap route={route} km={route.totalKm} height={mapHeightFor(route, width - 56, 130, 170)} delay={300 + i * 200} />
             </View>
             <Card.Content style={styles.pickerContent}>
               <View style={styles.pickerTitle}>
@@ -539,9 +523,7 @@ function RouteChoice({ title, groupDaily, canStart, ownerName, busy, onStart }: 
               <View style={styles.chips}>
                 <Chip text={`${formatKm(route.totalKm)} km`} />
                 <Chip text={`${route.stops.length} postcards`} />
-                {groupDaily > 0 ? (
-                  <Chip text={`${formatDuration(stepsForKm(route.totalKm) / groupDaily)} together`} />
-                ) : null}
+                {groupDaily > 0 ? <Chip text={`${formatDuration(stepsForKm(route.totalKm) / groupDaily)} together`} /> : null}
               </View>
               {canStart ? (
                 <Button mode="contained" disabled={busy} onPress={() => onStart(route)} style={styles.startButton}>

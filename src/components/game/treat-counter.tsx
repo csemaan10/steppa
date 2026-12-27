@@ -119,9 +119,7 @@ export function TreatCounter({ count, toNext, onPress, targetRef }: Props) {
         </View>
       )}
       <View>
-        <Text style={[styles.count, toNext !== undefined && styles.countTight, { color: theme.colors.onSurface }]}>
-          {shown}
-        </Text>
+        <Text style={[styles.count, toNext !== undefined && styles.countTight, { color: theme.colors.onSurface }]}>{shown}</Text>
         {toNext !== undefined ? (
           <View style={styles.countdown}>
             <Icon source="shoe-print" size={10} color={theme.colors.onSurfaceVariant} />

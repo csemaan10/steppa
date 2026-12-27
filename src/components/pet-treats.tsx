@@ -63,9 +63,7 @@ export function TreatsSheet({
     <Portal>
       <Modal visible={open} onDismiss={onClose} contentContainerStyle={styles.modal}>
         <Animated.View style={[styles.fromCounter, riseStyle]}>
-          <Card
-            mode="contained"
-            style={[frostPane(theme), { borderRadius: glassCard(theme).borderRadius, maxHeight: height * 0.8 }]}>
+          <Card mode="contained" style={[frostPane(theme), { borderRadius: glassCard(theme).borderRadius, maxHeight: height * 0.8 }]}>
             <Frost target={blurTarget} />
             <ScrollView contentContainerStyle={styles.sheet}>
               <View style={styles.head}>
@@ -141,15 +139,7 @@ function BonusRow({ bonus, name }: { bonus: TreatBonus; name: string }) {
 }
 
 /** The bonus treats that just came in, each with what it was for, until you've seen them. */
-export function NewTreatsCard({
-  bonuses,
-  name,
-  onDone,
-}: {
-  bonuses: TreatBonus[];
-  name: string;
-  onDone: () => void;
-}) {
+export function NewTreatsCard({ bonuses, name, onDone }: { bonuses: TreatBonus[]; name: string; onDone: () => void }) {
   const theme = useAppTheme();
   const total = bonuses.reduce((sum, b) => sum + b.treats, 0);
   // The few biggest, then a count of the rest.

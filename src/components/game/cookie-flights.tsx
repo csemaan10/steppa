@@ -30,9 +30,7 @@ function centreOf(ref: RefObject<View | null>): Promise<Point | null> {
   return new Promise((resolve) => {
     const node = ref.current;
     if (!node) return resolve(null);
-    node.measureInWindow((x, y, width, height) =>
-      resolve(width || height ? { x: x + width / 2, y: y + height / 2 } : null)
-    );
+    node.measureInWindow((x, y, width, height) => resolve(width || height ? { x: x + width / 2, y: y + height / 2 } : null));
   });
 }
 
@@ -48,12 +46,7 @@ export function useCookieFlights(): {
   const [all, setAll] = useState<Flight[]>([]);
   const nextId = useRef(0);
 
-  async function fly(
-    from: RefObject<View | null>,
-    to: RefObject<View | null>,
-    count: number,
-    options: FlyOptions = {}
-  ) {
+  async function fly(from: RefObject<View | null>, to: RefObject<View | null>, count: number, options: FlyOptions = {}) {
     const [a, b] = await Promise.all([centreOf(from), centreOf(to)]);
     if (!a || !b || count < 1) {
       options.onDone?.();

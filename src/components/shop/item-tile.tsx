@@ -174,11 +174,7 @@ export function ItemTile({
           numberOfLines={2}
           adjustsFontSizeToFit
           minimumFontScale={0.8}
-          style={[
-            styles.tileLabel,
-            { color: worn ? theme.colors.onPrimaryContainer : theme.colors.onSurface },
-            locked && styles.dim,
-          ]}>
+          style={[styles.tileLabel, { color: worn ? theme.colors.onPrimaryContainer : theme.colors.onSurface }, locked && styles.dim]}>
           {choice.label}
         </Text>
         {lock ? (

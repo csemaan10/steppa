@@ -96,7 +96,9 @@ export function ThemePicker({ initial, initialCostume, me, onPick, onClose }: Pr
                 Suit up
               </Text>
             ) : null}
-            <Text variant="bodyMedium" style={[styles.inset, !choosingLook && styles.center, { color: theme.colors.onSurfaceVariant }]}>
+            <Text
+              variant="bodyMedium"
+              style={[styles.inset, !choosingLook && styles.center, { color: theme.colors.onSurfaceVariant }]}>
               Your character wears it on every page
             </Text>
             {me ? (

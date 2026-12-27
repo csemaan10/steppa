@@ -6,14 +6,7 @@
 import { Canvas, PaintStyle, Picture, Skia } from '@shopify/react-native-skia';
 import { useEffect, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import {
-  Easing,
-  useDerivedValue,
-  useReducedMotion,
-  useSharedValue,
-  withDelay,
-  withTiming,
-} from 'react-native-reanimated';
+import { Easing, useDerivedValue, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
 import { WText } from '@/components/wrapped/themes/parts';
 import type { Wrapped } from '@/lib/wrapped';

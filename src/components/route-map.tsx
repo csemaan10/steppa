@@ -124,10 +124,7 @@ function layoutRoute(route: Route, width: number, height: number, pad: number, s
   const scaleY = Math.min(fitY, uniform * stretch);
   const ox = (width - spanX * scaleX) / 2;
   const oy = (height - spanY * scaleY) / 2;
-  const toXY = (lat: number, lng: number): [number, number] => [
-    ox + (lng * k - minX) * scaleX,
-    oy + (-lat - minY) * scaleY,
-  ];
+  const toXY = (lat: number, lng: number): [number, number] => [ox + (lng * k - minX) * scaleX, oy + (-lat - minY) * scaleY];
   const xs = px.map((x) => ox + (x - minX) * scaleX);
   const ys = py.map((y) => oy + (y - minY) * scaleY);
 
@@ -261,7 +258,12 @@ function MapCanvas({ geo, route, km, width, height, traveller, detailed, delay }
   const shown = [start, finish, ...(next && next !== finish ? [next] : [])];
   const reserved: Box[] = [
     ...shown.map(({ stop, x, y }) => labelBox(x, y, width, next?.stop === stop ? `Next: ${stop.name}` : stop.name)),
-    ...(detailed ? [{ x0: 6, y0: 6, x1: 42, y1: 50 }, { x0: 10, y0: height - 36, x1: 100, y1: height - 6 }] : []),
+    ...(detailed
+      ? [
+          { x0: 6, y0: 6, x1: 42, y1: 50 },
+          { x0: 10, y0: height - 36, x1: 100, y1: height - 6 },
+        ]
+      : []),
   ];
 
   return (
@@ -304,31 +306,33 @@ function MapCanvas({ geo, route, km, width, height, traveller, detailed, delay }
         />
 
         {/* Previews (several per screen) keep their dots static; animating them isn't worth the cost. */}
-        {stops.slice(0, -1).map(({ stop, x, y }) =>
-          traveller ? (
-            <StopDot
-              key={stop.name}
-              x={x}
-              y={y}
-              km={stop.km}
-              popKm={popKm}
-              progress={progress}
-              fill={theme.colors.primary}
-              ring={theme.colors.surface}
-              idle={theme.colors.outline}
-            />
-          ) : (
-            <Circle
-              key={stop.name}
-              cx={x}
-              cy={y}
-              r={DOT_R}
-              fill={theme.colors.primary}
-              stroke={theme.colors.surface}
-              strokeWidth={2}
-            />
-          )
-        )}
+        {stops
+          .slice(0, -1)
+          .map(({ stop, x, y }) =>
+            traveller ? (
+              <StopDot
+                key={stop.name}
+                x={x}
+                y={y}
+                km={stop.km}
+                popKm={popKm}
+                progress={progress}
+                fill={theme.colors.primary}
+                ring={theme.colors.surface}
+                idle={theme.colors.outline}
+              />
+            ) : (
+              <Circle
+                key={stop.name}
+                cx={x}
+                cy={y}
+                r={DOT_R}
+                fill={theme.colors.primary}
+                stroke={theme.colors.surface}
+                strokeWidth={2}
+              />
+            )
+          )}
       </Svg>
 
       {/* Finish line. */}
@@ -342,11 +346,7 @@ function MapCanvas({ geo, route, km, width, height, traveller, detailed, delay }
             borderColor: done ? theme.colors.surface : theme.colors.outline,
           },
         ]}>
-        <MaterialCommunityIcons
-          name="flag-checkered"
-          size={13}
-          color={done ? theme.colors.onPrimary : theme.colors.onSurface}
-        />
+        <MaterialCommunityIcons name="flag-checkered" size={13} color={done ? theme.colors.onPrimary : theme.colors.onSurface} />
       </View>
 
       <Label x={start.x} y={start.y} width={width} text={start.stop.name} />
@@ -380,8 +380,7 @@ function MapCanvas({ geo, route, km, width, height, traveller, detailed, delay }
 /** A rectangle on the map, for keeping names from landing on each other. */
 type Box = { x0: number; y0: number; x1: number; y1: number };
 
-const overlaps = (a: Box, b: Box, gap: number) =>
-  a.x0 < b.x1 + gap && b.x0 < a.x1 + gap && a.y0 < b.y1 + gap && b.y0 < a.y1 + gap;
+const overlaps = (a: Box, b: Box, gap: number) => a.x0 < b.x1 + gap && b.x0 < a.x1 + gap && a.y0 < b.y1 + gap && b.y0 < a.y1 + gap;
 
 /** Roughly where a stop's name pill sits: centred over its dot, above it if there's room (see Label). */
 function labelBox(x: number, y: number, width: number, text: string): Box {
@@ -490,7 +489,14 @@ function Scenery({ geo, routeKey, width, height, detailed, reserved }: SceneryPr
 
       {/* Coastlines: a soft wash first, then the water with a crisp shore. */}
       {art.water.map((d, i) => (
-        <Path key={`wash-${i}`} d={d} fill="none" stroke={withAlpha(colors.water, 0.45)} strokeWidth={detailed ? 7 : 5} strokeLinejoin="round" />
+        <Path
+          key={`wash-${i}`}
+          d={d}
+          fill="none"
+          stroke={withAlpha(colors.water, 0.45)}
+          strokeWidth={detailed ? 7 : 5}
+          strokeLinejoin="round"
+        />
       ))}
       {art.water.map((d, i) => (
         <Path key={`water-${i}`} d={d} fill={colors.water} stroke={colors.shore} strokeWidth={1} strokeLinejoin="round" />
@@ -519,14 +525,7 @@ function Scenery({ geo, routeKey, width, height, detailed, reserved }: SceneryPr
 
       {art.labels.map((l) =>
         l.kind === 'water' ? (
-          <SvgText
-            key={l.text}
-            x={l.x}
-            y={l.y}
-            textAnchor="middle"
-            fontSize={labelSize}
-            fontStyle="italic"
-            fill={colors.waterText}>
+          <SvgText key={l.text} x={l.x} y={l.y} textAnchor="middle" fontSize={labelSize} fontStyle="italic" fill={colors.waterText}>
             {l.text}
           </SvgText>
         ) : (

@@ -45,8 +45,22 @@ function cracksPath(width: number, height: number): string {
  * A CSS `radial-gradient(ellipse at 50% <at>, colour 0%, transparent <reach>)` over a box: the
  * ellipse reaches the farthest corner (√2 × the distance to the far sides), cut to `reach` of that.
  */
-function Ellipse({ id, width, height, at, reach, rgb, alpha }: {
-  id: string; width: number; height: number; at: number; reach: number; rgb: string; alpha: number;
+function Ellipse({
+  id,
+  width,
+  height,
+  at,
+  reach,
+  rgb,
+  alpha,
+}: {
+  id: string;
+  width: number;
+  height: number;
+  at: number;
+  reach: number;
+  rgb: string;
+  alpha: number;
 }) {
   const cy = at * height;
   const rx = Math.SQRT2 * (width / 2) * reach;

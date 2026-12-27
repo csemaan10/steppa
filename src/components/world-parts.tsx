@@ -14,17 +14,7 @@ import Animated, {
 
 import { Button } from '@/components/button';
 import { usePressed } from '@/hooks/use-pressed';
-import {
-  choiceLevel,
-  LEVELS,
-  MAX_LEVEL,
-  stageOf,
-  unlockAt,
-  type Choice,
-  type Slot,
-  type Unlock,
-  type WorldDef,
-} from '@/lib/world';
+import { choiceLevel, LEVELS, MAX_LEVEL, stageOf, unlockAt, type Choice, type Slot, type Unlock, type WorldDef } from '@/lib/world';
 import { glass, glassCard, useAppTheme, withAlpha } from '@/theme';
 
 /** Material's standard easing, for things appearing and leaving. */
@@ -61,18 +51,20 @@ export function ChoiceChips({
 }) {
   return (
     <View style={styles.chips}>
-      {slot.choices.filter((c) => !c.shop || owned?.has(c.id)).map((choice) => {
-        const unlocksAt = choice.shop ? 0 : choiceLevel(slot, choice);
-        return (
-          <ChoiceChip
-            key={choice.id}
-            choice={choice}
-            selected={choice.id === selected}
-            lockedUntil={unlocksAt > level ? LEVELS[unlocksAt]! : null}
-            onPress={() => onPick(choice.id)}
-          />
-        );
-      })}
+      {slot.choices
+        .filter((c) => !c.shop || owned?.has(c.id))
+        .map((choice) => {
+          const unlocksAt = choice.shop ? 0 : choiceLevel(slot, choice);
+          return (
+            <ChoiceChip
+              key={choice.id}
+              choice={choice}
+              selected={choice.id === selected}
+              lockedUntil={unlocksAt > level ? LEVELS[unlocksAt]! : null}
+              onPress={() => onPick(choice.id)}
+            />
+          );
+        })}
     </View>
   );
 }
@@ -170,11 +162,7 @@ export function MilestoneList({ def, level, bare }: { def: WorldDef; level: numb
           appear={!folded(l)}
         />
       ))}
-      <Button
-        icon={expanded ? 'chevron-up' : 'chevron-down'}
-        compact
-        onPress={() => setExpanded(!expanded)}
-        style={styles.showAll}>
+      <Button icon={expanded ? 'chevron-up' : 'chevron-down'} compact onPress={() => setExpanded(!expanded)} style={styles.showAll}>
         {expanded ? 'Show less' : `Show all ${MAX_LEVEL}`}
       </Button>
     </>

@@ -37,7 +37,6 @@ export const UNMASK_SECONDS = 1.6;
 const UNMASK_HOLD = 0.45;
 const UNMASK_PULL = 1.25;
 
-
 /** Each hero costume's own power move: a loop with its effects, drawn in the scene. */
 export const POWER_MOTION: Record<CostumeKey, PowerMotion> = {
   armour: 'pw-armour',
@@ -197,7 +196,17 @@ type Pose = {
   /** Web swing: how far the web has shot from the right hand toward its anchor (0 → 1), and its opacity. */
   web?: { reach: number; o: number };
   /** Card throw: the glowing card (in the hand until thrown) and its burst at the end. */
-  card?: { spring: number; held: boolean; charge: number; x: number; y: number; deg: number; o: number; burstR: number; burstO: number };
+  card?: {
+    spring: number;
+    held: boolean;
+    charge: number;
+    x: number;
+    y: number;
+    deg: number;
+    o: number;
+    burstR: number;
+    burstO: number;
+  };
   /** Hero pose: the cape's flutter time. */
   cape?: number;
   /** Power construct: the glowing hammer's angle and opacity, and the shockwave where it lands. */
@@ -318,11 +327,18 @@ function pose(idle: Motion, t: number, seed: number): Pose {
     const up = Math.max(0, w);
     const down = Math.max(0, -w);
     return {
-      angle: 0.035 * w, pivot: { x: 30, y: 57 }, bob: -0.8 * Math.abs(w), tilt: -0.04 * w,
+      angle: 0.035 * w,
+      pivot: { x: 30, y: 57 },
+      bob: -0.8 * Math.abs(w),
+      tilt: -0.04 * w,
       armL: { a: 0.2 + 0.22 * down, f: 0.25 + 0.5 * down },
       armR: { a: 0.2 + 0.22 * up, f: 0.25 + 0.5 * up },
-      legL: 0.07 + 0.05 * up, legR: 0.07 + 0.05 * down, liftL: 3 * up, liftR: 3 * down,
-      eyes: blink(t, seed), mouth: { w: 4.2, curve: 2.2 },
+      legL: 0.07 + 0.05 * up,
+      legR: 0.07 + 0.05 * down,
+      liftL: 3 * up,
+      liftR: 3 * down,
+      eyes: blink(t, seed),
+      mouth: { w: 4.2, curve: 2.2 },
     };
   }
   if (idle === 'archery') {
@@ -336,10 +352,15 @@ function pose(idle: Motion, t: number, seed: number): Pose {
     // hair (which turns with the head) twitch.
     const shake = u >= 0.35 && u < 0.6 ? 0.012 * Math.sin(t * 22) : 0;
     return {
-      angle: 0, bob: 0, tilt: -0.08,
+      angle: 0,
+      bob: 0,
+      tilt: -0.08,
       armL: { a: 1.52 + shake, f: 1.55 + shake },
       armR: { a: mix(0.6, 1.6, pull) + 0.35 * flick, f: mix(-1.4, -1.6, pull) - 0.3 * flick },
-      legL: 0.18, legR: 0.18, eyes: pull > 0.5 ? 0.45 : blink(t, seed), mouth: { w: 3.6, curve: pull > 0.5 ? 0.6 : 2 },
+      legL: 0.18,
+      legR: 0.18,
+      eyes: pull > 0.5 ? 0.45 : blink(t, seed),
+      mouth: { w: 3.6, curve: pull > 0.5 ? 0.6 : 2 },
       bow: {
         drawn: u < 0.6 ? 1 : 0,
         fly: u < 0.6 ? 0 : ((u - 0.6) / 0.4) * 110,
@@ -352,10 +373,15 @@ function pose(idle: Motion, t: number, seed: number): Pose {
     // behind the guitar; the strumming forearm and hand are drawn again in front of it.
     const strum = Math.sin(TAU * 2.2 * (t + seed));
     return {
-      angle: 0, bob: 0.5 * Math.abs(s(1.1)), tilt: 0.08 * s(0.55),
+      angle: 0,
+      bob: 0.5 * Math.abs(s(1.1)),
+      tilt: 0.08 * s(0.55),
       armL: { a: 1.0, f: 1.4 + 0.05 * s(0.55) },
       armR: { a: 0.35, f: -0.9 + 0.3 * strum },
-      legL: 0.1, legR: 0.1, eyes: blink(t, seed), mouth: { w: 4.2, curve: 2.2 },
+      legL: 0.1,
+      legR: 0.1,
+      eyes: blink(t, seed),
+      mouth: { w: 4.2, curve: 2.2 },
       guitar: ((t + seed) * 0.55) % 1,
     };
   }
@@ -366,10 +392,19 @@ function pose(idle: Motion, t: number, seed: number): Pose {
     const hop = under * under;
     const turn = 0.12 * Math.sin(phi);
     return {
-      angle: 0, bob: -3.6 * hop, tilt: 0, shadow: 1 - 0.3 * hop,
-      armL: { a: 0.55 + turn, f: 0.25 + turn }, armR: { a: 0.55 - turn, f: 0.25 - turn },
-      legL: 0.05, legR: 0.05, kneeL: 0.4 * hop, kneeR: 0.4 * hop,
-      eyes: blink(t, seed), mouth: { w: 4.4, curve: 2.4 }, rope: phi,
+      angle: 0,
+      bob: -3.6 * hop,
+      tilt: 0,
+      shadow: 1 - 0.3 * hop,
+      armL: { a: 0.55 + turn, f: 0.25 + turn },
+      armR: { a: 0.55 - turn, f: 0.25 - turn },
+      legL: 0.05,
+      legR: 0.05,
+      kneeL: 0.4 * hop,
+      kneeR: 0.4 * hop,
+      eyes: blink(t, seed),
+      mouth: { w: 4.4, curve: 2.4 },
+      rope: phi,
     };
   }
   if (idle === 'yoga') {
@@ -377,9 +412,18 @@ function pose(idle: Motion, t: number, seed: number): Pose {
     // a slow sway to keep balance.
     const breathe = s(0.2);
     return {
-      angle: 0.03 * s(0.27), pivot: { x: 27.5, y: 57 }, bob: 0.2 * breathe, tilt: 0.02 * breathe, armsFront: true,
-      armL: { a: 0.5 + 0.02 * breathe, f: -1.2 }, armR: { a: 0.5 + 0.02 * breathe, f: -1.2 },
-      legL: 0.04, legR: 1.3, kneeR: -2.5, eyes: 0.12, mouth: { w: 3.2, curve: 1.4 },
+      angle: 0.03 * s(0.27),
+      pivot: { x: 27.5, y: 57 },
+      bob: 0.2 * breathe,
+      tilt: 0.02 * breathe,
+      armsFront: true,
+      armL: { a: 0.5 + 0.02 * breathe, f: -1.2 },
+      armR: { a: 0.5 + 0.02 * breathe, f: -1.2 },
+      legL: 0.04,
+      legR: 1.3,
+      kneeR: -2.5,
+      eyes: 0.12,
+      mouth: { w: 3.2, curve: 1.4 },
     };
   }
   if (idle === 'run') {
@@ -388,10 +432,18 @@ function pose(idle: Motion, t: number, seed: number): Pose {
     const up = Math.max(0, w);
     const down = Math.max(0, -w);
     return {
-      angle: 0.03 * w, pivot: { x: 30, y: 57 }, bob: -1.4 * Math.abs(w), tilt: -0.05 * w,
-      armL: { a: 0.3 + 0.35 * down, f: -1 + 0.6 * down }, armR: { a: 0.3 + 0.35 * up, f: -1 + 0.6 * up },
-      legL: 0.06 + 0.08 * up, legR: 0.06 + 0.08 * down, liftL: 5 * up, liftR: 5 * down,
-      eyes: blink(t, seed), mouth: { w: 4.6, curve: 2.4 },
+      angle: 0.03 * w,
+      pivot: { x: 30, y: 57 },
+      bob: -1.4 * Math.abs(w),
+      tilt: -0.05 * w,
+      armL: { a: 0.3 + 0.35 * down, f: -1 + 0.6 * down },
+      armR: { a: 0.3 + 0.35 * up, f: -1 + 0.6 * up },
+      legL: 0.06 + 0.08 * up,
+      legR: 0.06 + 0.08 * down,
+      liftL: 5 * up,
+      liftR: 5 * down,
+      eyes: blink(t, seed),
+      mouth: { w: 4.6, curve: 2.4 },
     };
   }
   if (idle === 'skate') {
@@ -401,11 +453,18 @@ function pose(idle: Motion, t: number, seed: number): Pose {
     const air = k >= 0 ? Math.sin(Math.PI * k) : 0;
     const pop = k >= 0 ? Math.sin(TAU * k) : 0;
     return {
-      angle: 0.04 * s(0.33), pivot: { x: 30, y: 57 }, bob: -4.8 - 8 * air, tilt: -0.04 * s(0.33),
+      angle: 0.04 * s(0.33),
+      pivot: { x: 30, y: 57 },
+      bob: -4.8 - 8 * air,
+      tilt: -0.04 * s(0.33),
       armL: { a: 1.05 + 0.15 * s(0.5) + 0.4 * air, f: 1.3 + 0.3 * air },
       armR: { a: 1.05 - 0.15 * s(0.5) + 0.4 * air, f: 1.3 + 0.3 * air },
-      legL: 0.16, legR: 0.16, shadow: 1.6 - 0.6 * air,
-      eyes: blink(t, seed), mouth: { w: 4.8, curve: 2.6 }, board: { lift: 8 * air, deg: -16 * pop },
+      legL: 0.16,
+      legR: 0.16,
+      shadow: 1.6 - 0.6 * air,
+      eyes: blink(t, seed),
+      mouth: { w: 4.8, curve: 2.6 },
+      board: { lift: 8 * air, deg: -16 * pop },
     };
   }
   if (idle === 'boxing') {
@@ -415,9 +474,16 @@ function pose(idle: Motion, t: number, seed: number): Pose {
     const pl = jab(u);
     const pr = jab(u - 0.5);
     return {
-      angle: 0, bob: -0.8 * Math.abs(s(1.7)), tilt: 0.06 * (pr - pl), armsFront: true,
-      armL: { a: mix(0.35, 1.5, pl), f: mix(-2.3, 1.55, pl) }, armR: { a: mix(0.35, 1.5, pr), f: mix(-2.3, 1.55, pr) },
-      legL: 0.2, legR: 0.2, eyes: blink(t, seed), mouth: { w: 3.8, curve: 1.2 },
+      angle: 0,
+      bob: -0.8 * Math.abs(s(1.7)),
+      tilt: 0.06 * (pr - pl),
+      armsFront: true,
+      armL: { a: mix(0.35, 1.5, pl), f: mix(-2.3, 1.55, pl) },
+      armR: { a: mix(0.35, 1.5, pr), f: mix(-2.3, 1.55, pr) },
+      legL: 0.2,
+      legR: 0.2,
+      eyes: blink(t, seed),
+      mouth: { w: 3.8, curve: 1.2 },
     };
   }
   if (idle === 'tennis') {
@@ -462,23 +528,46 @@ function pose(idle: Motion, t: number, seed: number): Pose {
       ball = { kind: 'tennis', x: mix(start.x, hit.x, k), y: mix(start.y, hit.y, k) - 20 * Math.sin(Math.PI * k), spin: t * 3 };
     } else {
       const k = clamp01((u - HIT) / 0.25);
-      ball = { kind: 'tennis', x: mix(hit.x, 96, k), y: mix(hit.y, hit.y + 26, k), spin: t * 9, opacity: 1 - clamp01((k - 0.7) / 0.3) };
+      ball = {
+        kind: 'tennis',
+        x: mix(hit.x, 96, k),
+        y: mix(hit.y, hit.y + 26, k),
+        spin: t * 9,
+        opacity: 1 - clamp01((k - 0.7) / 0.3),
+      };
     }
     return {
-      angle: 0, bob: now.bob, tilt: -0.1 * toss + 0.08 * now.swing * (1 - now.back),
+      angle: 0,
+      bob: now.bob,
+      tilt: -0.1 * toss + 0.08 * now.swing * (1 - now.back),
       armL: { a: mix(0.3, 2.8, toss), f: mix(0.3, 2.9, toss) },
       armR: { a: now.a, f: now.f },
-      legL: 0.14, legR: 0.14, eyes: blink(t, seed), mouth: { w: 4, curve: 1.8 }, ball, racket: true,
+      legL: 0.14,
+      legR: 0.14,
+      eyes: blink(t, seed),
+      mouth: { w: 4, curve: 1.8 },
+      ball,
+      racket: true,
     };
   }
   if (idle === 'meditate') {
     // Floating cross-legged, hands on the knees, eyes closed, in a softly pulsing glow.
     const fl = s(0.25);
     return {
-      angle: 0, bob: -5 + 1.2 * fl, tilt: 0.02 * s(0.2), shadow: 0.55 - 0.1 * fl,
-      armL: { a: 0.62, f: 0.05 }, armR: { a: 0.62, f: 0.05 },
-      legL: 1.35, legR: 1.35, kneeL: 2.7, kneeR: -2.7, crossLegged: true,
-      eyes: 0.1, mouth: { w: 3.4, curve: 1.4 }, aura: (fl + 1) / 2,
+      angle: 0,
+      bob: -5 + 1.2 * fl,
+      tilt: 0.02 * s(0.2),
+      shadow: 0.55 - 0.1 * fl,
+      armL: { a: 0.62, f: 0.05 },
+      armR: { a: 0.62, f: 0.05 },
+      legL: 1.35,
+      legR: 1.35,
+      kneeL: 2.7,
+      kneeR: -2.7,
+      crossLegged: true,
+      eyes: 0.1,
+      mouth: { w: 3.4, curve: 1.4 },
+      aura: (fl + 1) / 2,
     };
   }
   if (idle === 'webswing') {
@@ -495,11 +584,19 @@ function pose(idle: Motion, t: number, seed: number): Pose {
     const lift = ease(clamp01(k / 0.12)) * (1 - ease(clamp01((k - 0.88) / 0.12)));
     const sw = Math.sin(TAU * 1.5 * k) * Math.sin(Math.PI * k);
     return {
-      angle: 0.32 * sw, pivot: WEB_PIVOT, bob: -6 * lift, tilt: -0.15 * sw, shadow: 1 - 0.5 * lift,
+      angle: 0.32 * sw,
+      pivot: WEB_PIVOT,
+      bob: -6 * lift,
+      tilt: -0.15 * sw,
+      shadow: 1 - 0.5 * lift,
       armL: { a: mix(0.3, 1.2 + 0.2 * sw, lift), f: mix(0.4, 1.6, lift) },
       armR: { a: mix(0.35, 2.75, raise), f: mix(0.4, 2.95 - 0.5 * flick, raise) },
-      legL: mix(0.08, 0.25, lift), legR: mix(0.08, 0.1, lift), kneeL: 1.2 * lift, kneeR: 0.6 * lift,
-      eyes: blink(t, seed), mouth: { w: 4.8, curve: 2.6 },
+      legL: mix(0.08, 0.25, lift),
+      legR: mix(0.08, 0.1, lift),
+      kneeL: 1.2 * lift,
+      kneeR: 0.6 * lift,
+      eyes: blink(t, seed),
+      mouth: { w: 4.8, curve: 2.6 },
       web: { reach, o: 1 - clamp01((u - 0.86) / 0.06) },
     };
   }
@@ -515,21 +612,29 @@ function pose(idle: Motion, t: number, seed: number): Pose {
     const fly = clamp01((u - 0.52) / 0.28);
     const burst = clamp01((u - 0.8) / 0.15);
     return {
-      angle: 0, bob: 0, tilt: 0.06 * thr - 0.05 * wind,
+      angle: 0,
+      bob: 0,
+      tilt: 0.06 * thr - 0.05 * wind,
       armL: { a: mix(0.45, 0.9, spread), f: mix(-1.3, 1, spread) },
       armR: {
         a: mix(mix(mix(0.35, 0.9, spread), 0.2, wind), 1.55, thr),
         f: mix(mix(mix(0.5, 1, spread), -1.9, wind), 1.6, thr),
       },
-      legL: 0.18, legR: 0.18, eyes: blink(t, seed), mouth: { w: 4.2, curve: 1.6 },
+      legL: 0.18,
+      legR: 0.18,
+      eyes: blink(t, seed),
+      mouth: { w: 4.2, curve: 1.6 },
       card: {
         // 0 → 1 while the cards stream across (before the throw); -1 otherwise.
         spring: u >= 0.05 && u < 0.3 ? (u - 0.05) / 0.25 : -1,
         held: u < 0.52,
         charge: u < 0.52 ? wind : 1,
-        x: mix(46.8, 84, fly), y: mix(35, 30, fly), deg: fly * 900,
+        x: mix(46.8, 84, fly),
+        y: mix(35, 30, fly),
+        deg: fly * 900,
         o: u < 0.8 ? 1 : 0,
-        burstR: 1 + 7 * burst, burstO: u >= 0.8 && u < 0.95 ? 1 - burst : 0,
+        burstR: 1 + 7 * burst,
+        burstO: u >= 0.8 && u < 0.95 ? 1 - burst : 0,
       },
     };
   }
@@ -537,9 +642,16 @@ function pose(idle: Motion, t: number, seed: number): Pose {
     // Hands on hips, chest out, cape flying behind.
     const br = s(0.3);
     return {
-      angle: 0, bob: 0.3 * br, tilt: 0.05 + 0.02 * s(0.25),
-      armL: { a: 0.75, f: -0.9 }, armR: { a: 0.75, f: -0.9 },
-      legL: 0.22, legR: 0.22, eyes: blink(t, seed), mouth: { w: 4.6, curve: 2.2 }, cape: t + seed * 5,
+      angle: 0,
+      bob: 0.3 * br,
+      tilt: 0.05 + 0.02 * s(0.25),
+      armL: { a: 0.75, f: -0.9 },
+      armR: { a: 0.75, f: -0.9 },
+      legL: 0.22,
+      legR: 0.22,
+      eyes: blink(t, seed),
+      mouth: { w: 4.6, curve: 2.2 },
+      cape: t + seed * 5,
     };
   }
   if (idle === 'construct') {
@@ -555,13 +667,21 @@ function pose(idle: Motion, t: number, seed: number): Pose {
     const fade = clamp01((u - 0.72) / 0.18);
     const ripple = clamp01((u - 0.52) / 0.3);
     return {
-      angle: 0, bob: 0.8 * slam * (1 - fade), tilt: 0.08 * slam * (1 - fade),
+      angle: 0,
+      bob: 0.8 * slam * (1 - fade),
+      tilt: 0.08 * slam * (1 - fade),
       armL: { a: 0.3, f: 0.4 },
       armR: { a: mix(0.3, 1.5 - 0.25 * slam, raise), f: mix(0.4, 1.55 - 0.2 * slam, raise) },
-      legL: 0.2, legR: 0.2, eyes: blink(t, seed), mouth: { w: 4.4, curve: 1.8 },
+      legL: 0.2,
+      legR: 0.2,
+      eyes: blink(t, seed),
+      mouth: { w: 4.4, curve: 1.8 },
       construct: {
-        deg: mix(-90, 48, slam), o: form * (1 - fade), rise,
-        rippleR: 2 + 14 * ripple, rippleO: u >= 0.52 && u < 0.82 ? 1 - ripple : 0,
+        deg: mix(-90, 48, slam),
+        o: form * (1 - fade),
+        rise,
+        rippleR: 2 + 14 * ripple,
+        rippleO: u >= 0.52 && u < 0.82 ? 1 - ripple : 0,
       },
     };
   }
@@ -569,9 +689,18 @@ function pose(idle: Motion, t: number, seed: number): Pose {
     // Hovering off the ground, one fist up, ready to take off, cape streaming below.
     const h = s(0.5);
     return {
-      angle: 0, bob: -8 + 1.6 * h, tilt: 0.04 * s(0.3), shadow: 0.45 + 0.08 * h,
-      armL: { a: 0.35, f: 0.3 }, armR: { a: 2.9, f: 3.05 },
-      legL: 0.03, legR: 0.08, liftR: 1.5, eyes: blink(t, seed), mouth: { w: 4.6, curve: 2.4 }, cape: t * 1.6 + seed * 5,
+      angle: 0,
+      bob: -8 + 1.6 * h,
+      tilt: 0.04 * s(0.3),
+      shadow: 0.45 + 0.08 * h,
+      armL: { a: 0.35, f: 0.3 },
+      armR: { a: 2.9, f: 3.05 },
+      legL: 0.03,
+      legR: 0.08,
+      liftR: 1.5,
+      eyes: blink(t, seed),
+      mouth: { w: 4.6, curve: 2.4 },
+      cape: t * 1.6 + seed * 5,
     };
   }
   if (idle === 'shield') {
@@ -584,10 +713,15 @@ function pose(idle: Motion, t: number, seed: number): Pose {
     // Out and back along an arc that rises in the middle; caught where it left the hand.
     const out = Math.sin(Math.PI * k);
     return {
-      angle: 0, bob: 0, tilt: 0.06 * thr - 0.05 * wind,
+      angle: 0,
+      bob: 0,
+      tilt: 0.06 * thr - 0.05 * wind,
       armL: { a: 0.3, f: 0.4 },
       armR: { a: mix(mix(0.35, 0.25, wind), 1.5, thr), f: mix(mix(0.5, -1.9, wind), 1.55, thr) },
-      legL: 0.2, legR: 0.2, eyes: blink(t, seed), mouth: { w: 4.4, curve: 2 },
+      legL: 0.2,
+      legR: 0.2,
+      eyes: blink(t, seed),
+      mouth: { w: 4.4, curve: 2 },
       shield: { held: u < 0.34 || u > 0.8, x: mix(47, 84, out), y: 34 - 9 * out, spin: t * 18 },
     };
   }
@@ -598,9 +732,15 @@ function pose(idle: Motion, t: number, seed: number): Pose {
     const raise = ease(clamp01(u / 0.25)) * (1 - ease(clamp01((u - 0.8) / 0.2)));
     const strike = u > 0.35 && u < 0.6 ? Math.floor(t * 18) % 3 !== 0 : false;
     return {
-      angle: 0, bob: strike ? 0.4 : 0, tilt: -0.05 * raise,
-      armL: { a: 0.45 + 0.2 * raise, f: 0.5 + 0.2 * raise }, armR: { a: mix(0.35, 2.85, raise), f: mix(0.4, 3.1, raise) },
-      legL: 0.22, legR: 0.22, eyes: strike ? 0.6 : blink(t, seed), mouth: { w: 4.8, curve: strike ? 3 : 2 },
+      angle: 0,
+      bob: strike ? 0.4 : 0,
+      tilt: -0.05 * raise,
+      armL: { a: 0.45 + 0.2 * raise, f: 0.5 + 0.2 * raise },
+      armR: { a: mix(0.35, 2.85, raise), f: mix(0.4, 3.1, raise) },
+      legL: 0.22,
+      legR: 0.22,
+      eyes: strike ? 0.6 : blink(t, seed),
+      mouth: { w: 4.8, curve: strike ? 3 : 2 },
       thunder: { bolt: strike ? 1 : 0, seed: Math.floor(t * 18) },
     };
   }
@@ -652,9 +792,17 @@ function pose(idle: Motion, t: number, seed: number): Pose {
     const armL = vX >= 0 ? swingArm(vX, 2.9, -0.9) : swingArm(vL, 2.7, -0.5);
     const sn = u >= 0.18 && u < 0.3 ? (u - 0.18) / 0.12 : -1;
     return {
-      angle: 0, bob: 1.2 * guard + 0.8 * bump(vX), tilt: 0.06 * (bump(vL) - bump(vR)), armsFront: true,
-      armL, armR,
-      legL: 0.28, legR: 0.28, eyes: blink(t, seed), mouth: { w: 3.4, curve: -0.9 }, claws: ext,
+      angle: 0,
+      bob: 1.2 * guard + 0.8 * bump(vX),
+      tilt: 0.06 * (bump(vL) - bump(vR)),
+      armsFront: true,
+      armL,
+      armR,
+      legL: 0.28,
+      legR: 0.28,
+      eyes: blink(t, seed),
+      mouth: { w: 3.4, curve: -0.9 },
+      claws: ext,
       clawFx: { swings, snikt: sn },
     };
   }
@@ -668,10 +816,16 @@ function pose(idle: Motion, t: number, seed: number): Pose {
     const kick = blast ? Math.sin((Math.PI * (u - 0.45)) / 0.21) : 0;
     const charge = u < 0.45 ? clamp01((u - 0.18) / 0.27) : blast ? 1 : Math.max(0, 1 - (u - 0.66) / 0.12);
     return {
-      angle: 0, bob: 0, tilt: -0.1 * kick, armsFront: true,
+      angle: 0,
+      bob: 0,
+      tilt: -0.1 * kick,
+      armsFront: true,
       armL: { a: 0.3, f: 0.4 },
       armR: { a: mix(0.35, 2.4, raise), f: mix(0.4, Math.PI + 0.21, raise) },
-      legL: 0.22, legR: 0.22, eyes: charge > 0.3 ? 0.5 : blink(t, seed), mouth: { w: 3.8, curve: 0.6 },
+      legL: 0.22,
+      legR: 0.22,
+      eyes: charge > 0.3 ? 0.5 : blink(t, seed),
+      mouth: { w: 3.8, curve: 0.6 },
       eyebeam: { charge, beam: blast ? 1 - 0.3 * kick : 0, sweep: blast ? Math.sin(TAU * 2 * (u - 0.45)) : 0 },
     };
   }
@@ -680,9 +834,17 @@ function pose(idle: Motion, t: number, seed: number): Pose {
     const c = Math.cos(TAU * 0.5 * (t + seed));
     const sn = Math.sin(TAU * 0.5 * (t + seed));
     return {
-      angle: 0, bob: 0.3 * sn, tilt: 0.04 * c, armsFront: true,
-      armL: { a: 0.75 + 0.1 * sn, f: -0.95 + 0.15 * c }, armR: { a: 0.75 - 0.1 * sn, f: -0.95 - 0.15 * c },
-      legL: 0.2, legR: 0.2, eyes: blink(t, seed), mouth: { w: 3.6, curve: 1.2 }, spell: 0.75 + 0.25 * sn,
+      angle: 0,
+      bob: 0.3 * sn,
+      tilt: 0.04 * c,
+      armsFront: true,
+      armL: { a: 0.75 + 0.1 * sn, f: -0.95 + 0.15 * c },
+      armR: { a: 0.75 - 0.1 * sn, f: -0.95 - 0.15 * c },
+      legL: 0.2,
+      legR: 0.2,
+      eyes: blink(t, seed),
+      mouth: { w: 3.6, curve: 1.2 },
+      spell: 0.75 + 0.25 * sn,
     };
   }
   if (idle === 'weights') {
@@ -694,9 +856,15 @@ function pose(idle: Motion, t: number, seed: number): Pose {
     const cr = rep(u - 0.5);
     const effort = Math.max(cl, cr);
     return {
-      angle: 0, bob: 0.4 * effort, tilt: 0.04 * (cr - cl),
-      armL: { a: 0.15, f: mix(0.15, Math.PI - 0.1, cl) }, armR: { a: 0.15, f: mix(0.15, Math.PI - 0.1, cr) },
-      legL: 0.2, legR: 0.2, eyes: effort > 0.8 ? 0.45 : blink(t, seed), mouth: { w: 3.8, curve: effort > 0.8 ? 0.4 : 1.6 },
+      angle: 0,
+      bob: 0.4 * effort,
+      tilt: 0.04 * (cr - cl),
+      armL: { a: 0.15, f: mix(0.15, Math.PI - 0.1, cl) },
+      armR: { a: 0.15, f: mix(0.15, Math.PI - 0.1, cr) },
+      legL: 0.2,
+      legR: 0.2,
+      eyes: effort > 0.8 ? 0.45 : blink(t, seed),
+      mouth: { w: 3.8, curve: effort > 0.8 ? 0.4 : 1.6 },
     };
   }
   if (idle === 'speedster') {
@@ -705,41 +873,74 @@ function pose(idle: Motion, t: number, seed: number): Pose {
     const up = Math.max(0, w);
     const down = Math.max(0, -w);
     return {
-      angle: 0.03 * w, pivot: { x: 30, y: 57 }, bob: -1.6 * Math.abs(w), tilt: -0.06 * w,
-      armL: { a: 0.35 + 0.5 * down, f: -1.1 + 0.8 * down }, armR: { a: 0.35 + 0.5 * up, f: -1.1 + 0.8 * up },
-      legL: 0.06 + 0.1 * up, legR: 0.06 + 0.1 * down, liftL: 6 * up, liftR: 6 * down,
-      eyes: blink(t, seed), mouth: { w: 4.8, curve: 2.6 }, sparks: Math.floor(t * 12),
+      angle: 0.03 * w,
+      pivot: { x: 30, y: 57 },
+      bob: -1.6 * Math.abs(w),
+      tilt: -0.06 * w,
+      armL: { a: 0.35 + 0.5 * down, f: -1.1 + 0.8 * down },
+      armR: { a: 0.35 + 0.5 * up, f: -1.1 + 0.8 * up },
+      legL: 0.06 + 0.1 * up,
+      legR: 0.06 + 0.1 * down,
+      liftL: 6 * up,
+      liftR: 6 * down,
+      eyes: blink(t, seed),
+      mouth: { w: 4.8, curve: 2.6 },
+      sparks: Math.floor(t * 12),
     };
   }
   if (idle === 'e-carpet' && t < CARPET.hop) {
     // Flying in cross-legged on the carpet: one hand on a knee, the other waving, a big grin.
     const wave = Math.sin(t * 9);
     return {
-      angle: 0, bob: 0, tilt: 0.03 * Math.sin(t * 3), shadow: 0, crossLegged: true,
+      angle: 0,
+      bob: 0,
+      tilt: 0.03 * Math.sin(t * 3),
+      shadow: 0,
+      crossLegged: true,
       armL: { a: 0.62, f: 0.05 },
       armR: { a: 2.4 + 0.15 * wave, f: 2.9 + 0.3 * wave },
-      legL: 1.35, legR: 1.35, kneeL: 2.7, kneeR: -2.7,
-      eyes: blink(t, seed), mouth: { w: 5.6, curve: 2.8, open: 1 },
+      legL: 1.35,
+      legR: 1.35,
+      kneeL: 2.7,
+      kneeR: -2.7,
+      eyes: blink(t, seed),
+      mouth: { w: 5.6, curve: 2.8, open: 1 },
     };
   }
   if (idle === 'e-ufo' && t < UFO.touchdown) {
     // Floating down the beam: arms out and paddling, legs dangling, mouth open in amazement.
     const f = Math.sin(t * 5);
     return {
-      angle: 0, bob: 0, tilt: 0.04 * f, shadow: 0,
-      armL: { a: 1.25 + 0.15 * f, f: 1.5 + 0.2 * f }, armR: { a: 1.25 - 0.15 * f, f: 1.5 - 0.2 * f },
-      legL: 0.2, legR: 0.2, kneeL: 0.2, kneeR: -0.2,
-      eyes: 1, mouth: { w: 2.6, curve: 0, open: 1 },
+      angle: 0,
+      bob: 0,
+      tilt: 0.04 * f,
+      shadow: 0,
+      armL: { a: 1.25 + 0.15 * f, f: 1.5 + 0.2 * f },
+      armR: { a: 1.25 - 0.15 * f, f: 1.5 - 0.2 * f },
+      legL: 0.2,
+      legR: 0.2,
+      kneeL: 0.2,
+      kneeR: -0.2,
+      eyes: 1,
+      mouth: { w: 2.6, curve: 0, open: 1 },
     };
   }
   if (idle === 'e-zip' && t < ZIP.release) {
     // Hanging from the handle with both hands, legs swinging, grinning all the way down.
     const sw = Math.sin(t * 6);
     return {
-      angle: 0, bob: 0, tilt: 0.03 * sw, shadow: 0,
-      armL: { a: 2.75, f: 2.95 }, armR: { a: 2.75, f: 2.95 },
-      legL: 0.1 + 0.08 * sw, legR: 0.1 - 0.08 * sw, kneeL: 0.4, kneeR: 0.4,
-      eyes: blink(t, seed), mouth: { w: 5.6, curve: 2.8, open: 1 },
+      angle: 0,
+      bob: 0,
+      tilt: 0.03 * sw,
+      shadow: 0,
+      armL: { a: 2.75, f: 2.95 },
+      armR: { a: 2.75, f: 2.95 },
+      legL: 0.1 + 0.08 * sw,
+      legR: 0.1 - 0.08 * sw,
+      kneeL: 0.4,
+      kneeR: 0.4,
+      eyes: blink(t, seed),
+      mouth: { w: 5.6, curve: 2.8, open: 1 },
     };
   }
   if (idle === 'e-horse' && t < HORSE_LAUNCH) {
@@ -748,11 +949,20 @@ function pose(idle: Motion, t: number, seed: number): Pose {
     const g = Math.sin(gallopPhase(t));
     const wave = Math.sin(t * 11);
     return {
-      angle: 0, bob: 0, tilt: 0.03 * g, shadow: 0,
+      angle: 0,
+      bob: 0,
+      tilt: 0.03 * g,
+      shadow: 0,
       armL: { a: 0.45, f: 1.25 },
       armR: { a: 2.45 + 0.2 * wave, f: 2.95 + 0.3 * wave },
-      legL: 0.14 + 0.06 * g, legR: 0.14 - 0.06 * g, kneeL: 0.35, kneeR: 0.35, liftL: 1.2, liftR: 1.2,
-      eyes: blink(t, seed), mouth: { w: 5.6, curve: 2.8, open: 1 },
+      legL: 0.14 + 0.06 * g,
+      legR: 0.14 - 0.06 * g,
+      kneeL: 0.35,
+      kneeR: 0.35,
+      liftL: 1.2,
+      liftR: 1.2,
+      eyes: blink(t, seed),
+      mouth: { w: 5.6, curve: 2.8, open: 1 },
     };
   }
   const kind = JUMP_ENTRANCES[idle];
@@ -766,62 +976,111 @@ function pose(idle: Motion, t: number, seed: number): Pose {
     const a = mix(mix(0.3, 0.9, squat), 2.7, air);
     const fa = mix(mix(0.4, 0.7, squat), 3, air);
     return {
-      angle: 0, bob: 2.2 * squat, tilt: 0, shadow: 0,
+      angle: 0,
+      bob: 2.2 * squat,
+      tilt: 0,
+      shadow: 0,
       armL: { a, f: fa },
       armR: {
         a: mix(mix(a, 2.4, aim), 1.2, flick),
         f: mix(mix(fa, 2.8, aim), 1.5, flick),
       },
-      legL: 0.06 + 0.35 * squat + 0.12 * air, legR: 0.06 + 0.35 * squat + 0.12 * air,
-      kneeL: 0.9 * air, kneeR: 0.9 * air,
-      eyes: air > 0 ? 0.8 : blink(t, seed), mouth: { w: 5.6, curve: 2.8, open: air },
+      legL: 0.06 + 0.35 * squat + 0.12 * air,
+      legR: 0.06 + 0.35 * squat + 0.12 * air,
+      kneeL: 0.9 * air,
+      kneeR: 0.9 * air,
+      eyes: air > 0 ? 0.8 : blink(t, seed),
+      mouth: { w: 5.6, curve: 2.8, open: air },
     };
   }
   if (idle === 'e-fly') {
     // The hovering flight pose, fist up and cape streaming, settling onto the block at the end.
     const land = sm01((t - 1.05) / 0.45);
     return {
-      angle: 0, bob: (-8 + 1.6 * Math.sin(t * 9)) * (1 - land), tilt: 0.04 * Math.sin(t * 5), shadow: 0,
-      armL: { a: 0.35, f: 0.3 }, armR: { a: 2.9, f: 3.05 },
-      legL: 0.03, legR: 0.08, liftR: 1.5 * (1 - land), eyes: blink(t, seed), mouth: { w: 4.6, curve: 2.4 },
+      angle: 0,
+      bob: (-8 + 1.6 * Math.sin(t * 9)) * (1 - land),
+      tilt: 0.04 * Math.sin(t * 5),
+      shadow: 0,
+      armL: { a: 0.35, f: 0.3 },
+      armR: { a: 2.9, f: 3.05 },
+      legL: 0.03,
+      legR: 0.08,
+      liftR: 1.5 * (1 - land),
+      eyes: blink(t, seed),
+      mouth: { w: 4.6, curve: 2.4 },
       cape: t * 1.6 + seed * 5,
     };
   }
   if (idle === 'e-pop') {
     // Arriving in a flash: arms flung out and up, a big grin.
     return {
-      angle: 0, bob: 0, tilt: 0, shadow: 0,
-      armL: { a: 2.3, f: 2.6 }, armR: { a: 2.3, f: 2.6 },
-      legL: 0.12, legR: 0.12, eyes: blink(t, seed), mouth: { w: 5.6, curve: 2.8, open: 1 },
+      angle: 0,
+      bob: 0,
+      tilt: 0,
+      shadow: 0,
+      armL: { a: 2.3, f: 2.6 },
+      armR: { a: 2.3, f: 2.6 },
+      legL: 0.12,
+      legR: 0.12,
+      eyes: blink(t, seed),
+      mouth: { w: 5.6, curve: 2.8, open: 1 },
     };
   }
   if (idle === 'e-jet') {
     // Rocketing up on a pack: arms down and out, legs together, hair-raising grin.
     return {
-      angle: 0, bob: -2, tilt: 0, shadow: 0,
-      armL: { a: 0.55, f: 0.6 }, armR: { a: 0.55, f: 0.6 },
-      legL: 0.05, legR: 0.05, kneeL: 0.25, kneeR: 0.15, liftL: 0.8, liftR: 0.4,
-      eyes: 0.9, mouth: { w: 5, curve: 2.6, open: 1 },
+      angle: 0,
+      bob: -2,
+      tilt: 0,
+      shadow: 0,
+      armL: { a: 0.55, f: 0.6 },
+      armR: { a: 0.55, f: 0.6 },
+      legL: 0.05,
+      legR: 0.05,
+      kneeL: 0.25,
+      kneeR: 0.15,
+      liftL: 0.8,
+      liftR: 0.4,
+      eyes: 0.9,
+      mouth: { w: 5, curve: 2.6, open: 1 },
     };
   }
   if (idle === 'e-chute') {
     // Hanging from the lines overhead, legs swinging.
     const sw = Math.sin(t * 5);
     return {
-      angle: 0, bob: 0, tilt: 0.03 * sw, shadow: 0,
-      armL: { a: 2.75, f: 2.95 }, armR: { a: 2.75, f: 2.95 },
-      legL: 0.14 + 0.1 * sw, legR: 0.14 - 0.1 * sw, kneeL: 0.3, kneeR: 0.3,
-      eyes: blink(t, seed), mouth: { w: 5, curve: 2.4, open: 1 },
+      angle: 0,
+      bob: 0,
+      tilt: 0.03 * sw,
+      shadow: 0,
+      armL: { a: 2.75, f: 2.95 },
+      armR: { a: 2.75, f: 2.95 },
+      legL: 0.14 + 0.1 * sw,
+      legR: 0.14 - 0.1 * sw,
+      kneeL: 0.3,
+      kneeR: 0.3,
+      eyes: blink(t, seed),
+      mouth: { w: 5, curve: 2.4, open: 1 },
     };
   }
   if (idle === 'e-lantern') {
     // Rising on a column of green light: arms straight down and a little out, fists clenched,
     // legs together, chin up.
     return {
-      angle: 0, bob: 0, tilt: -0.03, shadow: 0,
-      armL: { a: 0.22, f: 0.2 }, armR: { a: 0.22, f: 0.2 },
-      legL: 0.02, legR: 0.02, kneeL: 0.12, kneeR: 0.12, liftL: 0.6, liftR: 0.6,
-      eyes: 0.85, mouth: { w: 4.2, curve: 1.6 },
+      angle: 0,
+      bob: 0,
+      tilt: -0.03,
+      shadow: 0,
+      armL: { a: 0.22, f: 0.2 },
+      armR: { a: 0.22, f: 0.2 },
+      legL: 0.02,
+      legR: 0.02,
+      kneeL: 0.12,
+      kneeR: 0.12,
+      liftL: 0.6,
+      liftR: 0.6,
+      eyes: 0.85,
+      mouth: { w: 4.2, curve: 1.6 },
     };
   }
   if (idle === 'e-web') {
@@ -830,11 +1089,19 @@ function pose(idle: Motion, t: number, seed: number): Pose {
     const aim = sm01(t / 0.18);
     const free = sm01((t - 1.45) / 0.12);
     return {
-      angle: 0, bob: 0, tilt: 0, shadow: 0, armsFront: true,
+      angle: 0,
+      bob: 0,
+      tilt: 0,
+      shadow: 0,
+      armsFront: true,
       armL: { a: mix(mix(0.3, 0.5, aim), 1.7, free), f: mix(mix(0.4, 0.9, aim), 1.7, free) },
       armR: { a: mix(mix(0.3, 2.6, aim), 1.7, free), f: mix(mix(0.4, 2.9, aim), 1.7, free) },
-      legL: 0.2 + 0.25 * aim, legR: 0.1, kneeL: 0.5 * aim, kneeR: 0.9 * aim,
-      eyes: 0.9, mouth: { w: 4.6, curve: 2.2, open: free },
+      legL: 0.2 + 0.25 * aim,
+      legR: 0.1,
+      kneeL: 0.5 * aim,
+      kneeR: 0.9 * aim,
+      eyes: 0.9,
+      mouth: { w: 4.6, curve: 2.2, open: free },
     };
   }
   if (idle === 'cheer') {
@@ -844,39 +1111,66 @@ function pose(idle: Motion, t: number, seed: number): Pose {
     const crouch = u >= 0.55 ? Math.sin((Math.PI * (u - 0.55)) / 0.45) : 0;
     const pump = 0.18 * Math.sin(TAU * u);
     return {
-      angle: 0, bob: -6 * air + crouch, tilt: 0.08 * s(0.7), shadow: 1 - 0.4 * air,
-      armL: { a: 2.55 + pump, f: 2.85 + pump }, armR: { a: 2.55 - pump, f: 2.85 - pump },
-      legL: 0.08 + 0.12 * crouch, legR: 0.08 + 0.12 * crouch, kneeL: 0.8 * air, kneeR: 0.8 * air,
-      eyes: blink(t, seed), mouth: { w: 5.6, curve: 2.8, open: 1 }, air,
+      angle: 0,
+      bob: -6 * air + crouch,
+      tilt: 0.08 * s(0.7),
+      shadow: 1 - 0.4 * air,
+      armL: { a: 2.55 + pump, f: 2.85 + pump },
+      armR: { a: 2.55 - pump, f: 2.85 - pump },
+      legL: 0.08 + 0.12 * crouch,
+      legR: 0.08 + 0.12 * crouch,
+      kneeL: 0.8 * air,
+      kneeR: 0.8 * air,
+      eyes: blink(t, seed),
+      mouth: { w: 5.6, curve: 2.8, open: 1 },
+      air,
     };
   }
   if (idle === 'sad') {
     // Slumped and sniffling: head hangs, arms dangle, a tear rolls down now and then.
     const sigh = s(0.22);
     return {
-      angle: 0, bob: 0.3 + 0.2 * sigh, tilt: 0.1 + 0.03 * s(0.15), headDrop: 1.4 + 0.3 * sigh,
-      armL: { a: 0.06, f: 0.02 }, armR: { a: 0.06, f: 0.02 },
-      legL: 0.05, legR: 0.05, eyes: 0.55 * blink(t, seed), mouth: { w: 3.6, curve: -1.4 },
+      angle: 0,
+      bob: 0.3 + 0.2 * sigh,
+      tilt: 0.1 + 0.03 * s(0.15),
+      headDrop: 1.4 + 0.3 * sigh,
+      armL: { a: 0.06, f: 0.02 },
+      armR: { a: 0.06, f: 0.02 },
+      legL: 0.05,
+      legR: 0.05,
+      eyes: 0.55 * blink(t, seed),
+      mouth: { w: 3.6, curve: -1.4 },
       tear: ((t + seed * 2.6) % 2.6) / 2.6,
     };
   }
   if (idle === 'wave') {
     const w = s(1.6);
     return {
-      angle: 0, bob: 0.3 * s(0.6), tilt: 0.12 + 0.04 * s(0.6),
+      angle: 0,
+      bob: 0.3 * s(0.6),
+      tilt: 0.12 + 0.04 * s(0.6),
       armL: { a: 0.18, f: 0.18 },
       armR: { a: 2.2, f: Math.PI - 0.55 + 0.4 * w },
-      legL: 0.07, legR: 0.07, eyes: blink(t, seed), mouth: { w: 4.8, curve: 2.6 },
+      legL: 0.07,
+      legR: 0.07,
+      eyes: blink(t, seed),
+      mouth: { w: 4.8, curve: 2.6 },
     };
   }
   if (idle === 'dance') {
     const p1 = (s(1.2) + 1) / 2;
     const p2 = 1 - p1;
     return {
-      angle: 0.13 * s(0.6), pivot: { x: 30, y: 57 }, bob: -0.9 * Math.abs(s(1.2)), tilt: -0.1 * s(0.6),
+      angle: 0.13 * s(0.6),
+      pivot: { x: 30, y: 57 },
+      bob: -0.9 * Math.abs(s(1.2)),
+      tilt: -0.1 * s(0.6),
       armL: { a: 0.5 + 1.6 * p1, f: 0.5 + 1.6 * p1 + 0.9 },
       armR: { a: 0.5 + 1.6 * p2, f: 0.5 + 1.6 * p2 + 0.9 },
-      legL: 0.08 + 0.2 * p1, legR: 0.08 + 0.2 * p2, eyes: blink(t, seed), mouth: { w: 5, curve: 3 },
+      legL: 0.08 + 0.2 * p1,
+      legR: 0.08 + 0.2 * p2,
+      eyes: blink(t, seed),
+      mouth: { w: 5, curve: 3 },
     };
   }
   if (idle === 'jump') {
@@ -884,19 +1178,31 @@ function pose(idle: Motion, t: number, seed: number): Pose {
     const air = u < 0.45 ? Math.sin((Math.PI * u) / 0.45) : 0;
     const crouch = u >= 0.45 ? Math.sin((Math.PI * (u - 0.45)) / 0.55) : 0;
     return {
-      angle: 0, bob: -9 * air + 1.2 * crouch, tilt: 0, shadow: 1 - 0.45 * air,
+      angle: 0,
+      bob: -9 * air + 1.2 * crouch,
+      tilt: 0,
+      shadow: 1 - 0.45 * air,
       armL: { a: 0.35 + 2.2 * air, f: 0.35 + 2.4 * air },
       armR: { a: 0.35 + 2.2 * air, f: 0.35 + 2.4 * air },
-      legL: 0.06 + 0.18 * crouch, legR: 0.06 + 0.18 * crouch, eyes: blink(t, seed), mouth: { w: 5, curve: 2.8 },
+      legL: 0.06 + 0.18 * crouch,
+      legR: 0.06 + 0.18 * crouch,
+      eyes: blink(t, seed),
+      mouth: { w: 5, curve: 2.8 },
     };
   }
   if (idle === 'sleep') {
     const breathe = s(0.25);
     return {
-      angle: -1.45, lie: true, bob: 0.3 * breathe, tilt: -0.12,
+      angle: -1.45,
+      lie: true,
+      bob: 0.3 * breathe,
+      tilt: -0.12,
       armL: { a: 1.13, f: Math.PI + 0.36 },
       armR: { a: 0.3 + 0.03 * breathe, f: 0.35 },
-      legL: 0.05, legR: 0.14, eyes: 0.08, mouth: { w: 2, curve: 0.5 },
+      legL: 0.05,
+      legR: 0.14,
+      eyes: 0.08,
+      mouth: { w: 2, curve: 0.5 },
       zzz: (t * 0.45 + seed) % 1,
     };
   }
@@ -918,16 +1224,27 @@ function pose(idle: Motion, t: number, seed: number): Pose {
       liftR = 3.5 * (1 - clamp01(u / 0.12)) + 4 * swing;
       const k = clamp01(u / 0.45);
       ball = {
-        kind: 'soccer', x: mix(37, 92, k), y: mix(49.6, 26, k) - 10 * Math.sin(Math.PI * k),
-        spin: t * 14, opacity: 1 - clamp01((k - 0.6) / 0.4),
+        kind: 'soccer',
+        x: mix(37, 92, k),
+        y: mix(49.6, 26, k) - 10 * Math.sin(Math.PI * k),
+        spin: t * 14,
+        opacity: 1 - clamp01((k - 0.6) / 0.4),
       };
     } else {
       ball = { kind: 'soccer', x: 37, y: 49.6 - 13 * 4 * u * (1 - u), spin: t * 6 };
     }
     return {
-      angle: 0, bob: 0.3 * touch, tilt: 0.08,
-      armL: { a: 0.55, f: 0.75 }, armR: { a: 0.55, f: 0.75 },
-      legL: 0.06, legR, liftR, eyes: blink(t, seed), mouth: { w: 4.4, curve: 2.2 }, ball,
+      angle: 0,
+      bob: 0.3 * touch,
+      tilt: 0.08,
+      armL: { a: 0.55, f: 0.75 },
+      armR: { a: 0.55, f: 0.75 },
+      legL: 0.06,
+      legR,
+      liftR,
+      eyes: blink(t, seed),
+      mouth: { w: 4.4, curve: 2.2 },
+      ball,
     };
   }
   if (idle === 'basket') {
@@ -936,9 +1253,15 @@ function pose(idle: Motion, t: number, seed: number): Pose {
     if (cyc < 2.2) {
       const v = Math.abs(Math.sin((Math.PI * cyc) / 0.55));
       return {
-        angle: 0, bob: 0.4 * (1 - v), tilt: 0.06,
-        armL: { a: 0.2, f: 0.25 }, armR: { a: 0.42, f: 0.95 - 0.35 * v },
-        legL: 0.12, legR: 0.12, eyes: blink(t, seed), mouth: { w: 4.4, curve: 2.2 },
+        angle: 0,
+        bob: 0.4 * (1 - v),
+        tilt: 0.06,
+        armL: { a: 0.2, f: 0.25 },
+        armR: { a: 0.42, f: 0.95 - 0.35 * v },
+        legL: 0.12,
+        legR: 0.12,
+        eyes: blink(t, seed),
+        mouth: { w: 4.4, curve: 2.2 },
         ball: { kind: 'basket', x: 42, y: 54.5 - 10.3 * v, spin: t * 4, opacity: clamp01(cyc / 0.3) },
       };
     }
@@ -958,18 +1281,28 @@ function pose(idle: Motion, t: number, seed: number): Pose {
       ball = { kind: 'basket', x: cx, y: mix(cy, 12, lift) - 6 * air, spin: t * 2 };
     } else {
       ball = {
-        kind: 'basket', x: mix(30, 86, release), y: mix(6, 20, release) - 18 * Math.sin(Math.PI * release),
-        spin: t * 5, opacity: 1 - clamp01((release - 0.7) / 0.3),
+        kind: 'basket',
+        x: mix(30, 86, release),
+        y: mix(6, 20, release) - 18 * Math.sin(Math.PI * release),
+        spin: t * 5,
+        opacity: 1 - clamp01((release - 0.7) / 0.3),
       };
     }
     const up = lift * (1 - land);
     return {
-      angle: 0, bob: -6 * air + 0.4 * (1 - settle) + 1.2 * (1 - clamp01(u / 0.1)) * gather, tilt: 0.06 * (1 - settle),
+      angle: 0,
+      bob: -6 * air + 0.4 * (1 - settle) + 1.2 * (1 - clamp01(u / 0.1)) * gather,
+      tilt: 0.06 * (1 - settle),
       armsFront: up > 0.3,
       armL: { a: mix(mix(0.2, 0.28, settle), 2.85, up), f: mix(mix(0.25, -1.1, settle), Math.PI + 0.3 - 0.4 * release, up) },
       armR: { a: mix(mix(0.42, 0.28, settle), 2.85, up), f: mix(mix(0.95, -1.1, settle), Math.PI + 0.3 - 0.4 * release, up) },
-      legL: mix(0.12, 0.1, settle), legR: mix(0.12, 0.1, settle), kneeL: 1.6 * air, kneeR: 1.6 * air,
-      eyes: blink(t, seed), mouth: { w: 4.4, curve: 2.4 }, ball,
+      legL: mix(0.12, 0.1, settle),
+      legR: mix(0.12, 0.1, settle),
+      kneeL: 1.6 * air,
+      kneeR: 1.6 * air,
+      eyes: blink(t, seed),
+      mouth: { w: 4.4, curve: 2.4 },
+      ball,
     };
   }
   if (idle === 'vbset') {
@@ -985,17 +1318,27 @@ function pose(idle: Motion, t: number, seed: number): Pose {
       ball = { kind: 'volley', x: 30, y: -6 + 22 * u * u, spin: t * 2.5, opacity: clamp01(u * 4) };
     } else if (touch === 3) {
       ball = {
-        kind: 'volley', x: 30 + 46 * u, y: 16 - 16 * Math.sin(Math.PI * u) + 10 * u * u,
-        spin: t * 4, opacity: 1 - clamp01((u - 0.6) / 0.4),
+        kind: 'volley',
+        x: 30 + 46 * u,
+        y: 16 - 16 * Math.sin(Math.PI * u) + 10 * u * u,
+        spin: t * 4,
+        opacity: 1 - clamp01((u - 0.6) / 0.4),
       };
     } else {
       ball = { kind: 'volley', x: 30, y: 16 + 0.9 * push - 13 * 4 * u * (1 - u), spin: t * 2.5 };
     }
     return {
-      angle: 0, bob: 0.9 * push, tilt: 0.12 * side, armsFront: true,
+      angle: 0,
+      bob: 0.9 * push,
+      tilt: 0.12 * side,
+      armsFront: true,
       armL: { a: 2.85 + 0.3 * side, f: Math.PI + 0.3 - 0.35 * push + 0.25 * side },
       armR: { a: 2.85 - 0.3 * side, f: Math.PI + 0.3 - 0.35 * push - 0.25 * side },
-      legL: 0.1, legR: 0.1, eyes: blink(t, seed), mouth: { w: 3.6, curve: 1.6 }, ball,
+      legL: 0.1,
+      legR: 0.1,
+      eyes: blink(t, seed),
+      mouth: { w: 3.6, curve: 1.6 },
+      ball,
     };
   }
   if (idle === 'vbbump') {
@@ -1010,11 +1353,17 @@ function pose(idle: Motion, t: number, seed: number): Pose {
     const nextBig = !big && cyc >= 1.2;
     const power = u < 0.5 ? (big ? 1 : 0) : nextBig ? 1 : 0;
     return {
-      angle: 0, bob: (1.5 + 1.2 * power) * hit, tilt: 0,
+      angle: 0,
+      bob: (1.5 + 1.2 * power) * hit,
+      tilt: 0,
       armL: { a: -0.05 + (0.2 + 0.5 * power) * hit, f: -0.55 + 0.2 * power * hit },
       armR: { a: -0.05 + (0.2 + 0.5 * power) * hit, f: -0.55 + 0.2 * power * hit },
-      legL: 0.16, legR: 0.16, kneeL: 0.5 * power * hit, kneeR: 0.5 * power * hit,
-      eyes: blink(t, seed), mouth: { w: 3.8 + power, curve: 1.8 + 0.8 * power },
+      legL: 0.16,
+      legR: 0.16,
+      kneeL: 0.5 * power * hit,
+      kneeR: 0.5 * power * hit,
+      eyes: blink(t, seed),
+      mouth: { w: 3.8 + power, curve: 1.8 + 0.8 * power },
       ball: { kind: 'volley', x: 30, y: 38 + 1.5 * hit - (big ? 90 : 30) * 4 * u * (1 - u), spin: t * (big ? 6 : 3) },
     };
   }
@@ -1036,39 +1385,65 @@ function pose(idle: Motion, t: number, seed: number): Pose {
       ball = { kind: 'volley', x: mix(21.4, -10, k), y: mix(12.3, 44, k), spin: -t * 9, opacity: 1 - k };
     }
     return {
-      angle: 0, bob: -8 * air, tilt: -0.05 * air,
+      angle: 0,
+      bob: -8 * air,
+      tilt: -0.05 * air,
       armL: {
         a: mix(mix(mix(mix(0.3, 2.45, cock), 2.2, swing), 0.95, follow), 0.3, relax),
         f: mix(mix(mix(mix(0.3, Math.PI + 1.35, cock), Math.PI + 0.25, swing), 1.25, follow), 0.3, relax),
       },
       armR: { a: mix(0.25, 2.3, air), f: mix(0.3, Math.PI - 0.25, air) },
-      legL: 0.07 + 0.1 * air, legR: 0.07 + 0.1 * air, kneeL: 1.9 * air, kneeR: 1.7 * air,
-      eyes: blink(t, seed), mouth: { w: 4.6, curve: 2.6 }, ball,
+      legL: 0.07 + 0.1 * air,
+      legR: 0.07 + 0.1 * air,
+      kneeL: 1.9 * air,
+      kneeR: 1.7 * air,
+      eyes: blink(t, seed),
+      mouth: { w: 4.6, curve: 2.6 },
+      ball,
     };
   }
   if (idle === 'knit') {
     return {
-      angle: 0, bob: 0.2 * s(0.4), tilt: 0.05 + 0.03 * s(0.3),
-      armL: { a: 0.28, f: -1.25 + 0.12 * s(1.6) }, armR: { a: 0.28, f: -1.25 + 0.12 * s(1.6, 0.5) },
-      legL: 0.07, legR: 0.07, eyes: blink(t, seed), mouth: { w: 3.4, curve: 1.6 }, knit: true,
+      angle: 0,
+      bob: 0.2 * s(0.4),
+      tilt: 0.05 + 0.03 * s(0.3),
+      armL: { a: 0.28, f: -1.25 + 0.12 * s(1.6) },
+      armR: { a: 0.28, f: -1.25 + 0.12 * s(1.6, 0.5) },
+      legL: 0.07,
+      legR: 0.07,
+      eyes: blink(t, seed),
+      mouth: { w: 3.4, curve: 1.6 },
+      knit: true,
     };
   }
   if (idle === 'flex') {
     const p = (s(0.9) + 1) / 2;
     return {
-      angle: 0, bob: -0.9 * p, tilt: 0.06 * s(0.45),
+      angle: 0,
+      bob: -0.9 * p,
+      tilt: 0.06 * s(0.45),
       armL: { a: 1.5 + 0.1 * p, f: Math.PI - 0.35 + 0.45 * p },
       armR: { a: 1.5 + 0.1 * p, f: Math.PI - 0.35 + 0.45 * p },
-      legL: 0.2, legR: 0.2, eyes: blink(t, seed), mouth: { w: 5.4, curve: 2.8 }, bicep: p,
+      legL: 0.2,
+      legR: 0.2,
+      eyes: blink(t, seed),
+      mouth: { w: 5.4, curve: 2.8 },
+      bicep: p,
     };
   }
   if (idle === 'lounge') {
     const kick = (s(0.5) + 1) / 2;
     return {
-      angle: -1.3, lie: true, bob: 0.25 * s(0.35), tilt: -0.3 + 0.04 * s(0.35),
+      angle: -1.3,
+      lie: true,
+      bob: 0.25 * s(0.35),
+      tilt: -0.3 + 0.04 * s(0.35),
       armL: { a: 1.13, f: Math.PI + 0.36 },
       armR: { a: 0.32 + 0.04 * s(0.35), f: 0.4 },
-      legL: 0.04, legR: 0.12 + 0.32 * kick, eyes: blink(t, seed), mouth: { w: 4, curve: 1.8 },
+      legL: 0.04,
+      legR: 0.12 + 0.32 * kick,
+      eyes: blink(t, seed),
+      mouth: { w: 4, curve: 1.8 },
     };
   }
   // Postcard poses: held for the photo, just breathing.
@@ -1077,17 +1452,32 @@ function pose(idle: Motion, t: number, seed: number): Pose {
     // hand on the hip, head tipped toward it.
     const br = s(0.3);
     return {
-      angle: 0, bob: 0.25 * br, tilt: 0.1 + 0.02 * br, armsFront: true,
-      armL: { a: 0.75, f: -0.9 }, armR: { a: 2.3, f: 2.75 },
-      legL: 0.12, legR: 0.12, eyes: blink(t, seed), mouth: { w: 5.2, curve: 3 }, peace: true,
+      angle: 0,
+      bob: 0.25 * br,
+      tilt: 0.1 + 0.02 * br,
+      armsFront: true,
+      armL: { a: 0.75, f: -0.9 },
+      armR: { a: 2.3, f: 2.75 },
+      legL: 0.12,
+      legR: 0.12,
+      eyes: blink(t, seed),
+      mouth: { w: 5.2, curve: 3 },
+      peace: true,
     };
   }
   if (idle === 'p-salute') {
     // Standing tall, the elbow up and out and the hand at the brow, the other arm straight down.
     return {
-      angle: 0, bob: 0.15 * s(0.3), tilt: -0.02, armsFront: true,
-      armL: { a: 0.08, f: 0.04 }, armR: { a: 2.45, f: 3.53 },
-      legL: 0.05, legR: 0.05, eyes: blink(t, seed), mouth: { w: 3.6, curve: 1.3 },
+      angle: 0,
+      bob: 0.15 * s(0.3),
+      tilt: -0.02,
+      armsFront: true,
+      armL: { a: 0.08, f: 0.04 },
+      armR: { a: 2.45, f: 3.53 },
+      legL: 0.05,
+      legR: 0.05,
+      eyes: blink(t, seed),
+      mouth: { w: 3.6, curve: 1.3 },
     };
   }
   if (idle === 'unmask') {
@@ -1097,35 +1487,61 @@ function pose(idle: Motion, t: number, seed: number): Pose {
     const on = unmaskOn(t);
     const lift = Math.sin(Math.PI * (1 - on)) * (t < UNMASK_PULL ? 1 : 0);
     return {
-      angle: 0, bob: 0.15 * s(0.3), tilt: -0.05 * lift, armsFront: true,
-      armL: { a: mix(0.3, 1.9, on), f: mix(0.6, 3.78, on) }, armR: { a: 0.35, f: 0.4 },
-      legL: 0.22, legR: 0.22, eyes: blink(t, seed), mouth: { w: 3.4, curve: 0.8 },
+      angle: 0,
+      bob: 0.15 * s(0.3),
+      tilt: -0.05 * lift,
+      armsFront: true,
+      armL: { a: mix(0.3, 1.9, on), f: mix(0.6, 3.78, on) },
+      armR: { a: 0.35, f: 0.4 },
+      legL: 0.22,
+      legR: 0.22,
+      eyes: blink(t, seed),
+      mouth: { w: 3.4, curve: 0.8 },
     };
   }
   if (idle === 'p-crossed') {
     // Arms folded across the chest: elbows out, forearms level (the left a little higher), hands
     // tucked away under the arms; feet apart, a smirk.
     return {
-      angle: 0, bob: 0.2 * s(0.3), tilt: -0.06, armsFront: true, tuckHands: true,
-      armL: { a: 0.35, f: -1.62 }, armR: { a: 0.35, f: -1.5 },
-      legL: 0.18, legR: 0.18, eyes: blink(t, seed), mouth: { w: 3.4, curve: 0.9 },
+      angle: 0,
+      bob: 0.2 * s(0.3),
+      tilt: -0.06,
+      armsFront: true,
+      tuckHands: true,
+      armL: { a: 0.35, f: -1.62 },
+      armR: { a: 0.35, f: -1.5 },
+      legL: 0.18,
+      legR: 0.18,
+      eyes: blink(t, seed),
+      mouth: { w: 3.4, curve: 0.9 },
     };
   }
   if (idle === 'p-hips') {
     // Hands on hips, chest out (the hero stance, without the cape).
     return {
-      angle: 0, bob: 0.25 * s(0.3), tilt: 0.04,
-      armL: { a: 0.75, f: -0.9 }, armR: { a: 0.75, f: -0.9 },
-      legL: 0.22, legR: 0.22, eyes: blink(t, seed), mouth: { w: 4.8, curve: 2.4 },
+      angle: 0,
+      bob: 0.25 * s(0.3),
+      tilt: 0.04,
+      armL: { a: 0.75, f: -0.9 },
+      armR: { a: 0.75, f: -0.9 },
+      legL: 0.22,
+      legR: 0.22,
+      eyes: blink(t, seed),
+      mouth: { w: 4.8, curve: 2.4 },
     };
   }
   // smile
   const g = grin(t, seed);
   return {
-    angle: 0, bob: 0.5 * s(0.6), tilt: 0.09 * s(0.3),
+    angle: 0,
+    bob: 0.5 * s(0.6),
+    tilt: 0.09 * s(0.3),
     armL: { a: 0.2 + 0.05 * s(0.6), f: 0.2 + 0.05 * s(0.6) },
     armR: { a: 0.2 + 0.05 * s(0.6, 0.5), f: 0.2 + 0.05 * s(0.6, 0.5) },
-    legL: 0.07, legR: 0.07, eyes: blink(t, seed), mouth: { w: 4.6 + 0.8 * g, curve: 2.4, open: g },
+    legL: 0.07,
+    legR: 0.07,
+    eyes: blink(t, seed),
+    mouth: { w: 4.6 + 0.8 * g, curve: 2.4, open: g },
   };
 }
 
@@ -1184,10 +1600,15 @@ function powerPose(m: PowerMotion, t: number, seed: number): Pose {
     const raise = sm01(win(0, 0.14)) * (1 - sm01(win(0.84, 0.98)));
     const kick = u >= 0.4 && u < 0.52 ? Math.sin(Math.PI * win(0.4, 0.52)) : 0;
     return {
-      angle: 0, bob: 0.5 * kick, tilt: -0.06 * kick,
+      angle: 0,
+      bob: 0.5 * kick,
+      tilt: -0.06 * kick,
       armL: { a: mix(0.3, 0.55, raise), f: mix(0.4, 0.2, raise) },
       armR: { a: mix(0.35, 1.55 - 0.06 * kick, raise), f: mix(0.4, 1.6 + 0.1 * kick, raise) },
-      legL: 0.2, legR: 0.26, eyes, mouth: { w: 3.8, curve: u > 0.36 && u < 0.7 ? 0.6 : 1.8 },
+      legL: 0.2,
+      legR: 0.26,
+      eyes,
+      mouth: { w: 3.8, curve: u > 0.36 && u < 0.7 ? 0.6 : 1.8 },
     };
   }
   if (m === 'pw-thunder') {
@@ -1202,10 +1623,16 @@ function powerPose(m: PowerMotion, t: number, seed: number): Pose {
     const k = (rest: number, high: number, aimed: number) => mix(mix(mix(rest, high, up), aimed, aim), rest, down);
     return {
       // In front, so the raised hammer shows over the hair.
-      angle: 0, bob: strike ? 0.4 : 0.5 * kick, tilt: -0.05 * up * (1 - aim) - 0.05 * kick, armsFront: true,
+      angle: 0,
+      bob: strike ? 0.4 : 0.5 * kick,
+      tilt: -0.05 * up * (1 - aim) - 0.05 * kick,
+      armsFront: true,
       armL: { a: k(0.35, 0.8, 0.6), f: k(0.4, 1, 0.7) },
       armR: { a: k(0.35, 2.3, 1.55), f: k(0.4, 2.75, 1.6 + 0.3 * kick) },
-      legL: 0.24, legR: 0.24, eyes: strike ? 0.6 : eyes, mouth: { w: 4.4, curve: 2.4, open: fire ? 1 : 0 },
+      legL: 0.24,
+      legR: 0.24,
+      eyes: strike ? 0.6 : eyes,
+      mouth: { w: 4.4, curve: 2.4, open: fire ? 1 : 0 },
     };
   }
   if (m === 'pw-ironmask') {
@@ -1214,10 +1641,15 @@ function powerPose(m: PowerMotion, t: number, seed: number): Pose {
     const raise = sm01(win(0, 0.16)) * (1 - sm01(win(0.84, 0.98)));
     const kick = u >= 0.42 && u < 0.54 ? Math.sin(Math.PI * win(0.42, 0.54)) : 0;
     return {
-      angle: 0, bob: 0.4 * kick, tilt: -0.05 * kick + 0.03 * raise,
+      angle: 0,
+      bob: 0.4 * kick,
+      tilt: -0.05 * kick + 0.03 * raise,
       armL: { a: 0.3, f: 0.6 },
       armR: { a: mix(0.35, 1.45 - 0.1 * kick, raise), f: mix(0.4, 1.75 + 0.3 * kick, raise) },
-      legL: 0.22, legR: 0.22, eyes, mouth: { w: 3.4, curve: 0.8 },
+      legL: 0.22,
+      legR: 0.22,
+      eyes,
+      mouth: { w: 3.4, curve: 0.8 },
     };
   }
   if (m === 'pw-panther') {
@@ -1230,11 +1662,19 @@ function powerPose(m: PowerMotion, t: number, seed: number): Pose {
     const cr = crouch(c);
     const arm = (rest: number, low: number, up: number, down: number) => mix(mix(mix(rest, low, c), up, air), down, slam);
     return {
-      angle: 0.55 * air - 0.2 * hop, bob: cr.drop - h, tilt: 0.05 * c, shadow: 1 - 0.05 * h, shiftX: pantherShift(u),
+      angle: 0.55 * air - 0.2 * hop,
+      bob: cr.drop - h,
+      tilt: 0.05 * c,
+      shadow: 1 - 0.05 * h,
+      shiftX: pantherShift(u),
       armL: { a: arm(0.3, 0.75, 2.5, 0.4), f: arm(0.35, 1.9, 2.5, 0.25) },
       armR: { a: arm(0.3, 0.75, 2.5, 0.4), f: arm(0.35, 1.9, 2.3, 0.25) },
-      legL: cr.leg, legR: cr.leg, kneeL: cr.knee, kneeR: -cr.knee,
-      eyes: c > 0.5 ? 0.7 : eyes, mouth: { w: 3.4, curve: c > 0.5 ? 0.4 : 1.6 },
+      legL: cr.leg,
+      legR: cr.leg,
+      kneeL: cr.knee,
+      kneeR: -cr.knee,
+      eyes: c > 0.5 ? 0.7 : eyes,
+      mouth: { w: 3.4, curve: c > 0.5 ? 0.4 : 1.6 },
     };
   }
   if (m === 'pw-wings') {
@@ -1252,12 +1692,20 @@ function powerPose(m: PowerMotion, t: number, seed: number): Pose {
     const lean = swoop ? 0.3 * Math.cos(TAU * k) * sm01(k / 0.12) * (1 - sm01((k - 0.88) / 0.12)) : 0;
     const cr = crouch(0.6 * c);
     return {
-      angle: lean, bob: cr.drop - h, tilt: 0.03 * Math.sin(TAU * 2 * u), shadow: 1 - 0.08 * h,
-      shiftX: swoop ? 14 * Math.sin(TAU * k) : 0, open,
+      angle: lean,
+      bob: cr.drop - h,
+      tilt: 0.03 * Math.sin(TAU * 2 * u),
+      shadow: 1 - 0.08 * h,
+      shiftX: swoop ? 14 * Math.sin(TAU * k) : 0,
+      open,
       armL: { a: mix(0.3, 1.0, fly), f: mix(0.35, 1.2, fly) },
       armR: { a: mix(0.3, 1.0, fly), f: mix(0.35, 1.2, fly) },
-      legL: mix(cr.leg, 0.04, fly), legR: mix(cr.leg, 0.1, fly), kneeL: cr.knee, kneeR: mix(-cr.knee, 0.3, fly),
-      eyes, mouth: { w: 4.6, curve: 2.4 },
+      legL: mix(cr.leg, 0.04, fly),
+      legR: mix(cr.leg, 0.1, fly),
+      kneeL: cr.knee,
+      kneeR: mix(-cr.knee, 0.3, fly),
+      eyes,
+      mouth: { w: 4.6, curve: 2.4 },
     };
   }
   if (m === 'pw-horns') {
@@ -1266,10 +1714,16 @@ function powerPose(m: PowerMotion, t: number, seed: number): Pose {
     const raise = sm01(win(0, 0.16)) * (1 - sm01(win(0.86, 0.98)));
     const sway = Math.sin(TAU * u);
     return {
-      angle: 0.02 * sway, pivot: { x: 30, y: 57 }, bob: 0.3 * sway, tilt: 0.05 * raise,
+      angle: 0.02 * sway,
+      pivot: { x: 30, y: 57 },
+      bob: 0.3 * sway,
+      tilt: 0.05 * raise,
       armL: { a: mix(0.3, 0.9, raise), f: mix(0.35, 1.3, raise) },
       armR: { a: mix(0.35, 2.15, raise), f: mix(0.4, 2.6, raise) },
-      legL: 0.18, legR: 0.18, eyes, mouth: { w: 3.6, curve: 1.2 },
+      legL: 0.18,
+      legR: 0.18,
+      eyes,
+      mouth: { w: 3.6, curve: 1.2 },
     };
   }
   if (m === 'pw-magnet') {
@@ -1277,9 +1731,18 @@ function powerPose(m: PowerMotion, t: number, seed: number): Pose {
     const sw = Math.sin(TAU * u);
     const sw2 = Math.sin(TAU * 2 * u);
     return {
-      angle: 0, bob: -3 + 0.8 * sw, tilt: 0.03 * sw2, shadow: 0.7 - 0.05 * sw,
-      armL: { a: 1.7 + 0.08 * sw2, f: 2 + 0.08 * sw2 }, armR: { a: 1.7 - 0.08 * sw2, f: 2 - 0.08 * sw2 },
-      legL: 0.06, legR: 0.1, kneeR: 0.2, eyes, mouth: { w: 3.6, curve: 1 }, cape: u * 4.8,
+      angle: 0,
+      bob: -3 + 0.8 * sw,
+      tilt: 0.03 * sw2,
+      shadow: 0.7 - 0.05 * sw,
+      armL: { a: 1.7 + 0.08 * sw2, f: 2 + 0.08 * sw2 },
+      armR: { a: 1.7 - 0.08 * sw2, f: 2 - 0.08 * sw2 },
+      legL: 0.06,
+      legR: 0.1,
+      kneeR: 0.2,
+      eyes,
+      mouth: { w: 3.6, curve: 1 },
+      cape: u * 4.8,
     };
   }
   if (m === 'pw-weather') {
@@ -1288,9 +1751,18 @@ function powerPose(m: PowerMotion, t: number, seed: number): Pose {
     const sw = Math.sin(TAU * u);
     const sw2 = Math.sin(TAU * 2 * u);
     return {
-      angle: 0, bob: -4 + 0.8 * sw, tilt: -0.04 + 0.02 * sw2, shadow: 0.65 - 0.05 * sw, open: 0.85 + 0.35 * Math.sin(TAU * 4 * u),
-      armL: { a: 2.05 + 0.08 * sw2, f: 2.45 + 0.1 * sw2 }, armR: { a: 2.05 - 0.08 * sw2, f: 2.45 - 0.1 * sw2 },
-      legL: 0.06, legR: 0.1, kneeR: 0.25, eyes, mouth: { w: 3.8, curve: 1.4, open: 0.4 },
+      angle: 0,
+      bob: -4 + 0.8 * sw,
+      tilt: -0.04 + 0.02 * sw2,
+      shadow: 0.65 - 0.05 * sw,
+      open: 0.85 + 0.35 * Math.sin(TAU * 4 * u),
+      armL: { a: 2.05 + 0.08 * sw2, f: 2.45 + 0.1 * sw2 },
+      armR: { a: 2.05 - 0.08 * sw2, f: 2.45 - 0.1 * sw2 },
+      legL: 0.06,
+      legR: 0.1,
+      kneeR: 0.25,
+      eyes,
+      mouth: { w: 3.8, curve: 1.4, open: 0.4 },
     };
   }
   if (m === 'pw-web') {
@@ -1307,14 +1779,22 @@ function powerPose(m: PowerMotion, t: number, seed: number): Pose {
     const sw = Math.sin(TAU * 1.5 * k) * Math.sin(Math.PI * k);
     return {
       // The arm goes up and out, so the hand clears even big hair, under an anchor above it.
-      angle: 0.32 * sw, pivot: WEB_ANCHOR, bob: -6 * lift, tilt: -0.15 * sw - 0.04 * flick, shadow: 1 - 0.5 * lift,
+      angle: 0.32 * sw,
+      pivot: WEB_ANCHOR,
+      bob: -6 * lift,
+      tilt: -0.15 * sw - 0.04 * flick,
+      shadow: 1 - 0.5 * lift,
       armL: { a: mix(0.3, 1.2 + 0.2 * sw, lift), f: mix(0.6, 1.6, lift) },
       armR: {
         a: mix(mix(mix(0.35, 1.45, aim), 2.4, up), 0.35, down),
         f: mix(mix(mix(0.4, 1.78 - 0.4 * flick, aim), 2.5 - 0.35 * flick2, up), 0.4, down),
       },
-      legL: mix(0.12, 0.25, lift), legR: mix(0.12, 0.1, lift), kneeL: 1.2 * lift, kneeR: 0.6 * lift,
-      eyes, mouth: { w: 4.8, curve: 2.6, open: lift },
+      legL: mix(0.12, 0.25, lift),
+      legR: mix(0.12, 0.1, lift),
+      kneeL: 1.2 * lift,
+      kneeR: 0.6 * lift,
+      eyes,
+      mouth: { w: 4.8, curve: 2.6, open: lift },
     };
   }
   if (m === 'pw-four') {
@@ -1335,18 +1815,26 @@ function powerPose(m: PowerMotion, t: number, seed: number): Pose {
     // A trailing bend on the way out, a wobble after the hit, a drag on the way back.
     const q = win(0.28, 0.5);
     const bow =
-      u < 0.28 ? 0.9 * Math.sin(Math.PI * win(0.19, 0.28)) : u < 0.5 ? 1.5 * Math.sin(TAU * 2.5 * q) * (1 - q) : -1.4 * Math.sin(Math.PI * snap);
+      u < 0.28
+        ? 0.9 * Math.sin(Math.PI * win(0.19, 0.28))
+        : u < 0.5
+          ? 1.5 * Math.sin(TAU * 2.5 * q) * (1 - q)
+          : -1.4 * Math.sin(Math.PI * snap);
     const squash = u >= 0.26 && u < 0.42 ? Math.sin(Math.PI * win(0.26, 0.42)) : 0;
     const guard = wind * (1 - back);
     const jolt = u >= 0.56 && u < 0.7 ? Math.sin(Math.PI * win(0.56, 0.7)) : 0;
     return {
-      angle: 0, bob: 0.5 * jolt, tilt: 0.07 * wind * (1 - out) - 0.05 * out * (1 - back) + 0.05 * jolt,
+      angle: 0,
+      bob: 0.5 * jolt,
+      tilt: 0.07 * wind * (1 - out) - 0.05 * out * (1 - back) + 0.05 * jolt,
       armL: { a: mix(0.3, 0.55, guard), f: mix(0.4, 2.3, guard) },
       armR: { a: mix(mix(mix(0.35, 0.8, wind), 1.5, out), 0.35, back), f: mix(mix(mix(0.4, -0.5, wind), 1.5, out), 0.4, back) },
       // Only while it's off its own length: bent at the elbow it's drawn as usual.
       stretchR: Math.abs(k - 1) > 0.004 || squash > 0 ? { k, bow: k > 1.05 ? bow : 0, squash } : undefined,
-      legL: mix(0.12, 0.26, guard), legR: mix(0.12, 0.22, guard),
-      eyes: squash > 0.3 ? 0.7 : eyes, mouth: { w: 4.2, curve: 2.2, open: ext > 0.5 && snap < 1 ? 1 : 0 },
+      legL: mix(0.12, 0.26, guard),
+      legR: mix(0.12, 0.22, guard),
+      eyes: squash > 0.3 ? 0.7 : eyes,
+      mouth: { w: 4.2, curve: 2.2, open: ext > 0.5 && snap < 1 ? 1 : 0 },
     };
   }
   return pose('smile', t, seed);
@@ -1456,7 +1944,9 @@ function powerFrame(F: Frame, m: PowerMotion, u: number, t: number, B: (x: numbe
     F.pwStrike = strike ? 1 : 0;
     if (strike) {
       const top = { x: head.x + dx * 2.6, y: head.y + dy * 2.6 };
-      F.pwBolt = jagged(top.x + 7, -3, top.x, top.y, 7, 3.4, flash) + jagged(mix(top.x + 7, top.x, 0.45), mix(-3, top.y, 0.45), top.x + 13, mix(-3, top.y, 0.75), 4, 2, flash + 50);
+      F.pwBolt =
+        jagged(top.x + 7, -3, top.x, top.y, 7, 3.4, flash) +
+        jagged(mix(top.x + 7, top.x, 0.45), mix(-3, top.y, 0.45), top.x + 13, mix(-3, top.y, 0.75), 4, 2, flash + 50);
     }
     const glow = u < 0.2 ? 0 : u < 0.8 ? (strike ? 1 : 0.75) : 1 - clamp01((u - 0.8) / 0.06);
     F.pwGlow = glow;
@@ -1466,7 +1956,15 @@ function powerFrame(F: Frame, m: PowerMotion, u: number, t: number, B: (x: numbe
         const a = TAU * hash01(flash * 3 + i);
         const r0 = 3;
         const r1 = 6 + 2 * hash01(flash * 5 + i);
-        crackle += jagged(head.x + Math.cos(a) * r0, head.y + Math.sin(a) * r0, head.x + Math.cos(a) * r1, head.y + Math.sin(a) * r1, 3, 1.2, flash * 7 + i);
+        crackle += jagged(
+          head.x + Math.cos(a) * r0,
+          head.y + Math.sin(a) * r0,
+          head.x + Math.cos(a) * r1,
+          head.y + Math.sin(a) * r1,
+          3,
+          1.2,
+          flash * 7 + i
+        );
       }
     }
     F.pwCrackle = crackle || 'M0 0';
@@ -1477,7 +1975,9 @@ function powerFrame(F: Frame, m: PowerMotion, u: number, t: number, B: (x: numbe
       const sx = head.x + dx * 3;
       const sy = head.y + dy * 3;
       const L = 60 * reach;
-      F.pwBlast = jagged(sx, sy, sx + dx * L, sy + dy * L, 9, 3.2, flash) + jagged(sx, sy, sx + dx * L * 0.8, sy + dy * L * 0.8, 6, 3.6, flash + 99);
+      F.pwBlast =
+        jagged(sx, sy, sx + dx * L, sy + dy * L, 9, 3.2, flash) +
+        jagged(sx, sy, sx + dx * L * 0.8, sy + dy * L * 0.8, 6, 3.6, flash + 99);
       F.pwBlastX = sx;
       F.pwBlastY = sy;
     }
@@ -1625,7 +2125,8 @@ function powerFrame(F: Frame, m: PowerMotion, u: number, t: number, B: (x: numbe
     F.pwX = hx;
     F.pwY = hy;
     F.pwDeg = F.handRDeg as number;
-    F.pwSpeed = u >= 0.19 && u < 0.31 ? Math.sin(Math.PI * win(0.19, 0.31)) : u >= 0.5 && u < 0.62 ? -Math.sin(Math.PI * win(0.5, 0.62)) : 0;
+    F.pwSpeed =
+      u >= 0.19 && u < 0.31 ? Math.sin(Math.PI * win(0.19, 0.31)) : u >= 0.5 && u < 0.62 ? -Math.sin(Math.PI * win(0.5, 0.62)) : 0;
     F.pwHit = u >= 0.26 && u < 0.46 ? win(0.26, 0.46) : -1;
   }
 }
@@ -1685,7 +2186,24 @@ function shapePath(cmds: Cmd[], T: (x: number, y: number) => Pt): string {
       // Clockwise like the hair caps, so overlapping pieces fill instead of cancelling.
       const p = T(c[1] as number, c[2] as number);
       const r = c[3] as number;
-      d += 'M' + f(p.x - r) + ' ' + f(p.y) + 'a' + r + ' ' + r + ' 0 1 1 ' + f(r * 2) + ' 0a' + r + ' ' + r + ' 0 1 1 ' + f(-r * 2) + ' 0';
+      d +=
+        'M' +
+        f(p.x - r) +
+        ' ' +
+        f(p.y) +
+        'a' +
+        r +
+        ' ' +
+        r +
+        ' 0 1 1 ' +
+        f(r * 2) +
+        ' 0a' +
+        r +
+        ' ' +
+        r +
+        ' 0 1 1 ' +
+        f(-r * 2) +
+        ' 0';
     } else if (k === 'Z') {
       d += 'Z';
     }
@@ -1700,28 +2218,51 @@ function hairShape(style: HairStyle): Cmd[] {
   const r = HEAD.r;
   const w = r + 0.9;
   const capH = r + 2.2;
-  const cap: Cmd[] = [['M', x - w, y + 1], ['A', w, capH, x + w, y + 1]];
+  const cap: Cmd[] = [
+    ['M', x - w, y + 1],
+    ['A', w, capH, x + w, y + 1],
+  ];
   const fringe: Cmd[] = [['Q', x + r - 2.2, y - 3.4, x + 3, y - 3.8], ['Q', x - 1.5, y - 2.6, x - w, y + 1], ['Z']];
   if (style === 'short') return cap.concat(fringe);
   if (style === 'buzz') {
-    return [['M', x - r - 0.4, y - 0.5], ['A', r + 0.4, r + 0.9, x + r + 0.4, y - 0.5], ['Q', x + 1, y - 6.2, x - r - 0.4, y - 0.5], ['Z']];
+    return [
+      ['M', x - r - 0.4, y - 0.5],
+      ['A', r + 0.4, r + 0.9, x + r + 0.4, y - 0.5],
+      ['Q', x + 1, y - 6.2, x - r - 0.4, y - 0.5],
+      ['Z'],
+    ];
   }
   // Swept to one side from a part on the right.
-  if (style === 'sidepart') return cap.concat([['Q', x + r - 1.4, y - 4.6, x - 1, y - 5.6], ['Q', x - 5.5, y - 4.6, x - w, y + 1], ['Z']]);
+  if (style === 'sidepart')
+    return cap.concat([['Q', x + r - 1.4, y - 4.6, x - 1, y - 5.6], ['Q', x - 5.5, y - 4.6, x - w, y + 1], ['Z']]);
   if (style === 'quiff') {
-    return cap.concat(fringe, [['O', x - 1.6, y - r - 2.1, 3.3], ['O', x + 2, y - r - 2.8, 3.1], ['O', x + 4.6, y - r - 1.4, 2.4]]);
+    return cap.concat(fringe, [
+      ['O', x - 1.6, y - r - 2.1, 3.3],
+      ['O', x + 2, y - r - 2.8, 3.1],
+      ['O', x + 4.6, y - r - 1.4, 2.4],
+    ]);
   }
   // Shaved sides, a crest down the middle.
   if (style === 'mohawk') {
-    return [['O', x, y - r + 0.6, 2.4], ['O', x, y - r - 1.8, 2.6], ['O', x + 0.4, y - r - 4.3, 2.3], ['O', x + 0.8, y - r - 6.4, 1.6]];
+    return [
+      ['O', x, y - r + 0.6, 2.4],
+      ['O', x, y - r - 1.8, 2.6],
+      ['O', x + 0.4, y - r - 4.3, 2.3],
+      ['O', x + 0.8, y - r - 6.4, 1.6],
+    ];
   }
   // Short afro: a hairline in front; the round mass is drawn behind the head (hairBackShape).
   if (style === 'afro') return [['M', x - w, y - 1], ['A', w, capH - 0.4, x + w, y - 1], ['Q', x, y - 7.4, x - w, y - 1], ['Z']];
   if (style === 'long') {
     return cap.concat([
-      ['L', x + w + 0.4, y + 11], ['Q', x + r, y + 12.4, x + r - 1.3, y + 10.6], ['L', x + r - 1.1, y + 1.5],
-      ['Q', x + r - 2.6, y - 3.4, x + 3, y - 3.8], ['Q', x - 1.5, y - 2.6, x - r + 1.1, y + 1.5],
-      ['L', x - r + 1.3, y + 10.6], ['Q', x - r, y + 12.4, x - w - 0.4, y + 11], ['Z'],
+      ['L', x + w + 0.4, y + 11],
+      ['Q', x + r, y + 12.4, x + r - 1.3, y + 10.6],
+      ['L', x + r - 1.1, y + 1.5],
+      ['Q', x + r - 2.6, y - 3.4, x + 3, y - 3.8],
+      ['Q', x - 1.5, y - 2.6, x - r + 1.1, y + 1.5],
+      ['L', x - r + 1.3, y + 10.6],
+      ['Q', x - r, y + 12.4, x - w - 0.4, y + 11],
+      ['Z'],
     ]);
   }
   if (style === 'bun') return cap.concat(fringe, [['O', x, y - capH - 1.2, 3.5]]);
@@ -1749,7 +2290,13 @@ function hairShape(style: HairStyle): Cmd[] {
       const ang = Math.PI + (i / 12) * Math.PI;
       out.push(['O', x + Math.cos(ang) * (r + 0.3), y - 2.4 + Math.sin(ang) * (r - 0.1), 1.9]);
     }
-    const fringe = [[1.5, -6.6, 1.8], [3.4, -5.8, 1.9], [5.2, -4.6, 1.9], [6.5, -3.3, 1.7], [7.4, -1.4, 1.7]];
+    const fringe = [
+      [1.5, -6.6, 1.8],
+      [3.4, -5.8, 1.9],
+      [5.2, -4.6, 1.9],
+      [6.5, -3.3, 1.7],
+      [7.4, -1.4, 1.7],
+    ];
     for (let sd = -1; sd <= 1; sd += 2) {
       for (let i = 0; i < fringe.length; i++) out.push(['O', x + sd * fringe[i]![0]!, y + fringe[i]![1]!, fringe[i]![2]!]);
     }
@@ -1784,8 +2331,13 @@ function hairBackShape(style: HairStyle): Cmd[] {
   }
   if (style === 'afro') return [['O', x, y - 3.2, r + 4]];
   if (style === 'long') {
-    return [['M', x - r - 2, y], ['A', r + 2, r + 3, x + r + 2, y], ['L', x + r + 2.6, y + 14],
-      ['Q', x, y + 16.5, x - r - 2.6, y + 14], ['Z']];
+    return [
+      ['M', x - r - 2, y],
+      ['A', r + 2, r + 3, x + r + 2, y],
+      ['L', x + r + 2.6, y + 14],
+      ['Q', x, y + 16.5, x - r - 2.6, y + 14],
+      ['Z'],
+    ];
   }
   return [];
 }
@@ -1793,7 +2345,25 @@ function hairBackShape(style: HairStyle): Cmd[] {
 function circlePath(c: Pt, r: number): string {
   'worklet';
   if (r <= 0) return '';
-  return 'M' + f(c.x - r) + ' ' + f(c.y) + 'a' + f(r) + ' ' + f(r) + ' 0 1 1 ' + f(r * 2) + ' 0a' + f(r) + ' ' + f(r) + ' 0 1 1 ' + f(-r * 2) + ' 0';
+  return (
+    'M' +
+    f(c.x - r) +
+    ' ' +
+    f(c.y) +
+    'a' +
+    f(r) +
+    ' ' +
+    f(r) +
+    ' 0 1 1 ' +
+    f(r * 2) +
+    ' 0a' +
+    f(r) +
+    ' ' +
+    f(r) +
+    ' 0 1 1 ' +
+    f(-r * 2) +
+    ' 0'
+  );
 }
 
 /** An ellipse as a path, rotated by angleDeg: for eyes that turn with the head. */
@@ -1805,7 +2375,27 @@ function ellipsePath(c: Pt, rx: number, ry: number, angleDeg: number): string {
   const r2 = Math.max(0.05, ry);
   const p1 = f(c.x - dx) + ' ' + f(c.y - dy);
   const p2 = f(c.x + dx) + ' ' + f(c.y + dy);
-  return 'M' + p1 + 'A' + rx + ' ' + f(r2) + ' ' + f(angleDeg) + ' 1 0 ' + p2 + 'A' + rx + ' ' + f(r2) + ' ' + f(angleDeg) + ' 1 0 ' + p1 + 'Z';
+  return (
+    'M' +
+    p1 +
+    'A' +
+    rx +
+    ' ' +
+    f(r2) +
+    ' ' +
+    f(angleDeg) +
+    ' 1 0 ' +
+    p2 +
+    'A' +
+    rx +
+    ' ' +
+    f(r2) +
+    ' ' +
+    f(angleDeg) +
+    ' 1 0 ' +
+    p1 +
+    'Z'
+  );
 }
 
 function ballSeams(kind: Ball['kind'], b: Ball, r: number): string {
@@ -1829,13 +2419,49 @@ function ballSeams(kind: Ball['kind'], b: Ball, r: number): string {
   }
   if (kind === 'tennis') return 'M' + P(-0.95, -0.35) + 'Q' + P(0, 0.4) + ' ' + P(0.95, -0.35);
   if (kind === 'volley') {
-    return 'M' + P(-0.95, -0.3) + 'Q' + P(0, 0.2) + ' ' + P(0.6, 0.8)
-      + 'M' + P(-0.2, -0.98) + 'Q' + P(0.3, -0.1) + ' ' + P(0.98, -0.2)
-      + 'M' + P(-0.7, 0.7) + 'Q' + P(-0.1, 0.1) + ' ' + P(-0.1, -0.95);
+    return (
+      'M' +
+      P(-0.95, -0.3) +
+      'Q' +
+      P(0, 0.2) +
+      ' ' +
+      P(0.6, 0.8) +
+      'M' +
+      P(-0.2, -0.98) +
+      'Q' +
+      P(0.3, -0.1) +
+      ' ' +
+      P(0.98, -0.2) +
+      'M' +
+      P(-0.7, 0.7) +
+      'Q' +
+      P(-0.1, 0.1) +
+      ' ' +
+      P(-0.1, -0.95)
+    );
   }
-  return 'M' + P(0, -1) + 'L' + P(0, 1) + 'M' + P(-1, 0) + 'L' + P(1, 0)
-    + 'M' + P(-0.7, -0.72) + 'Q' + P(-0.25, 0) + ' ' + P(-0.7, 0.72)
-    + 'M' + P(0.7, -0.72) + 'Q' + P(0.25, 0) + ' ' + P(0.7, 0.72);
+  return (
+    'M' +
+    P(0, -1) +
+    'L' +
+    P(0, 1) +
+    'M' +
+    P(-1, 0) +
+    'L' +
+    P(1, 0) +
+    'M' +
+    P(-0.7, -0.72) +
+    'Q' +
+    P(-0.25, 0) +
+    ' ' +
+    P(-0.7, 0.72) +
+    'M' +
+    P(0.7, -0.72) +
+    'Q' +
+    P(0.25, 0) +
+    ' ' +
+    P(0.7, 0.72)
+  );
 }
 
 /** Ball radius for an idle move's prop (0 when there is no ball). */
@@ -1845,12 +2471,23 @@ export function ballRadius(idle: Motion): number {
 
 // Horse neck + head (rotates for the grazing nod), in the horse's own coordinates.
 const HORSE_NECK_HEAD: Cmd[] = [
-  ['M', -2.6, -15.8], ['C', -6, -18, -8.2, -23.4, -9.8, -25.2], ['C', -11.8, -25.4, -14.6, -23.2, -15.6, -21.2],
-  ['Q', -15.8, -19.4, -13.6, -19.1], ['Q', -11.8, -19.2, -10.4, -19.8], ['C', -9.2, -18.8, -8.5, -16.4, -8.2, -13.6],
-  ['L', -4.5, -12.2], ['Z'],
+  ['M', -2.6, -15.8],
+  ['C', -6, -18, -8.2, -23.4, -9.8, -25.2],
+  ['C', -11.8, -25.4, -14.6, -23.2, -15.6, -21.2],
+  ['Q', -15.8, -19.4, -13.6, -19.1],
+  ['Q', -11.8, -19.2, -10.4, -19.8],
+  ['C', -9.2, -18.8, -8.5, -16.4, -8.2, -13.6],
+  ['L', -4.5, -12.2],
+  ['Z'],
 ];
-const HORSE_MANE: Cmd[] = [['M', -3, -16.6], ['C', -6.2, -18.8, -8, -23, -9.4, -24.9]];
-const HORSE_FORELOCK: Cmd[] = [['M', -9.7, -25.3], ['Q', -11, -25.6, -11.6, -24.4]];
+const HORSE_MANE: Cmd[] = [
+  ['M', -3, -16.6],
+  ['C', -6.2, -18.8, -8, -23, -9.4, -24.9],
+];
+const HORSE_FORELOCK: Cmd[] = [
+  ['M', -9.7, -25.3],
+  ['Q', -11, -25.6, -11.6, -24.4],
+];
 const HORSE_EAR: Cmd[] = [['M', -9.5, -24.9], ['L', -9.1, -27.5], ['L', -8.2, -24.7], ['Z']];
 /** The base of the neck, which the head nods about; and the eye and nostril at rest. */
 export const HORSE_NECK_PIVOT = { x: -5, y: -14 };
@@ -1894,7 +2531,8 @@ export function sceneFrame(look: RigLook, t: number, seed: number): Frame {
   const F: Frame = {};
   // The chosen resting face, except in moves that have their own (eyes closed, crying, cheering).
   const idle = base;
-  const ownFace = idle.startsWith('e-') || idle === 'sleep' || idle === 'sad' || idle === 'yoga' || idle === 'meditate' || idle === 'cheer';
+  const ownFace =
+    idle.startsWith('e-') || idle === 'sleep' || idle === 'sad' || idle === 'yoga' || idle === 'meditate' || idle === 'cheer';
   // The claws move is always angry.
   const expr = idle === 'claws' ? 'angry' : ownFace ? 'happy' : look.expression;
   if (expr === 'grin') P.mouth = { w: P.mouth.w + 0.6, curve: P.mouth.curve, open: 1 };
@@ -1918,8 +2556,14 @@ export function sceneFrame(look: RigLook, t: number, seed: number): Frame {
   if (P.lie) {
     // Rest the lowest point on the ground and centre the figure so nothing runs off the edge.
     const pts: number[][] = [
-      [HEAD.x, HEAD.y, HEAD.r + 3], [30, 38, 5.5], [30, 57, 2.4], [HIP.x, HIP.y, 2],
-      [elbowL.x, elbowL.y, 2], [handL.x, handL.y, 2], [elbowR.x, elbowR.y, 2], [handR.x, handR.y, 2],
+      [HEAD.x, HEAD.y, HEAD.r + 3],
+      [30, 38, 5.5],
+      [30, 57, 2.4],
+      [HIP.x, HIP.y, 2],
+      [elbowL.x, elbowL.y, 2],
+      [handL.x, handL.y, 2],
+      [elbowR.x, elbowR.y, 2],
+      [handR.x, handR.y, 2],
     ];
     let low = -1e9;
     let minX = 1e9;
@@ -1969,10 +2613,23 @@ export function sceneFrame(look: RigLook, t: number, seed: number): Frame {
     const nx = -dy / len;
     const ny = dx / len;
     return (
-      'M' + f(a.x + (nx * wa) / 2) + ' ' + f(a.y + (ny * wa) / 2) +
-      'L' + f(b.x + (nx * wb) / 2) + ' ' + f(b.y + (ny * wb) / 2) +
-      'L' + f(b.x - (nx * wb) / 2) + ' ' + f(b.y - (ny * wb) / 2) +
-      'L' + f(a.x - (nx * wa) / 2) + ' ' + f(a.y - (ny * wa) / 2) + 'Z'
+      'M' +
+      f(a.x + (nx * wa) / 2) +
+      ' ' +
+      f(a.y + (ny * wa) / 2) +
+      'L' +
+      f(b.x + (nx * wb) / 2) +
+      ' ' +
+      f(b.y + (ny * wb) / 2) +
+      'L' +
+      f(b.x - (nx * wb) / 2) +
+      ' ' +
+      f(b.y - (ny * wb) / 2) +
+      'L' +
+      f(a.x - (nx * wa) / 2) +
+      ' ' +
+      f(a.y - (ny * wa) / 2) +
+      'Z'
     );
   };
   for (let i = 0; i < 2; i++) {
@@ -2055,8 +2712,13 @@ export function sceneFrame(look: RigLook, t: number, seed: number): Frame {
   F.torsoFlow = baggyTop
     ? shapePath(
         [
-          ['M', 23.6, 33.2], ['Q', 23.6, 30.4, 26.6, 30.4], ['L', 33.4, 30.4], ['Q', 36.4, 30.4, 36.4, 33.2],
-          ['L', 36.7, hemY], ['L', 23.3, hemY], ['Z'],
+          ['M', 23.6, 33.2],
+          ['Q', 23.6, 30.4, 26.6, 30.4],
+          ['L', 33.4, 30.4],
+          ['Q', 36.4, 30.4, 36.4, 33.2],
+          ['L', 36.7, hemY],
+          ['L', 23.3, hemY],
+          ['Z'],
         ],
         B
       )
@@ -2064,8 +2726,10 @@ export function sceneFrame(look: RigLook, t: number, seed: number): Frame {
   F.folds = baggyTop
     ? shapePath(
         [
-          ['M', 25.8, 46.4 + dHem], ['Q', 26.6, 43.6 + dHem, 26.2, 41 + dHem],
-          ['M', 34.2, 46.4 + dHem], ['Q', 33.6, 44 + dHem, 34, 42 + dHem],
+          ['M', 25.8, 46.4 + dHem],
+          ['Q', 26.6, 43.6 + dHem, 26.2, 41 + dHem],
+          ['M', 34.2, 46.4 + dHem],
+          ['Q', 33.6, 44 + dHem, 34, 42 + dHem],
         ],
         B
       )
@@ -2231,8 +2895,21 @@ export function sceneFrame(look: RigLook, t: number, seed: number): Frame {
     F.brows = seg(Fc(25.4, 21.2), Fc(28.4, 19.9)) + seg(Fc(31.6, 19.9), Fc(34.6, 21.2));
     const q = clamp01(P.tear / 0.7);
     const tp = Fc(26.4, 25.2 + 5 * q * q);
-    F.tear = circlePath(tp, 0.85) + 'M' + f(tp.x - 0.8) + ' ' + f(tp.y - 0.2) + 'L' + f(tp.x) + ' ' + f(tp.y - 1.9)
-      + 'L' + f(tp.x + 0.8) + ' ' + f(tp.y - 0.2) + 'Z';
+    F.tear =
+      circlePath(tp, 0.85) +
+      'M' +
+      f(tp.x - 0.8) +
+      ' ' +
+      f(tp.y - 0.2) +
+      'L' +
+      f(tp.x) +
+      ' ' +
+      f(tp.y - 1.9) +
+      'L' +
+      f(tp.x + 0.8) +
+      ' ' +
+      f(tp.y - 0.2) +
+      'Z';
     F.tearO = P.tear < 0.7 ? Math.sin(Math.PI * q) : 0;
   } else {
     // Angry: brows slanting down toward the middle.
@@ -2258,7 +2935,23 @@ export function sceneFrame(look: RigLook, t: number, seed: number): Frame {
     const zs = 3 + q * 2.6;
     const zx = hc.x + 6 + q * 8;
     const zy = hc.y - 12 - q * 12;
-    F.zzz = 'M' + f(zx) + ' ' + f(zy) + 'L' + f(zx + zs) + ' ' + f(zy) + 'L' + f(zx) + ' ' + f(zy + zs) + 'L' + f(zx + zs) + ' ' + f(zy + zs);
+    F.zzz =
+      'M' +
+      f(zx) +
+      ' ' +
+      f(zy) +
+      'L' +
+      f(zx + zs) +
+      ' ' +
+      f(zy) +
+      'L' +
+      f(zx) +
+      ' ' +
+      f(zy + zs) +
+      'L' +
+      f(zx + zs) +
+      ' ' +
+      f(zy + zs);
     F.zzzO = Math.sin(Math.PI * q);
   } else {
     F.zzz = 'M0 0';
@@ -2285,11 +2978,58 @@ export function sceneFrame(look: RigLook, t: number, seed: number): Frame {
     const hr = hands[1]!;
     const mx = (hl.x + hr.x) / 2;
     const my = (hl.y + hr.y) / 2;
-    F.needles = 'M' + f(hl.x) + ' ' + f(hl.y) + 'L' + f(hl.x + 4.6) + ' ' + f(hl.y - 7)
-      + 'M' + f(hr.x) + ' ' + f(hr.y) + 'L' + f(hr.x - 4.6) + ' ' + f(hr.y - 7);
-    F.swatch = 'M' + f(mx - 2.6) + ' ' + f(my + 0.6) + 'L' + f(mx + 2.6) + ' ' + f(my + 0.6) + 'L' + f(mx + 2.2) + ' ' + f(my + 4.4)
-      + 'Q' + f(mx) + ' ' + f(my + 5.2) + ' ' + f(mx - 2.2) + ' ' + f(my + 4.4) + 'Z';
-    F.thread = 'M' + f(mx + 1.6) + ' ' + f(my + 4.6) + 'Q' + f(mx + 9) + ' ' + f(my + 14) + ' ' + f(YARN_BALL.x - 1) + ' ' + f(YARN_BALL.y - 2.2);
+    F.needles =
+      'M' +
+      f(hl.x) +
+      ' ' +
+      f(hl.y) +
+      'L' +
+      f(hl.x + 4.6) +
+      ' ' +
+      f(hl.y - 7) +
+      'M' +
+      f(hr.x) +
+      ' ' +
+      f(hr.y) +
+      'L' +
+      f(hr.x - 4.6) +
+      ' ' +
+      f(hr.y - 7);
+    F.swatch =
+      'M' +
+      f(mx - 2.6) +
+      ' ' +
+      f(my + 0.6) +
+      'L' +
+      f(mx + 2.6) +
+      ' ' +
+      f(my + 0.6) +
+      'L' +
+      f(mx + 2.2) +
+      ' ' +
+      f(my + 4.4) +
+      'Q' +
+      f(mx) +
+      ' ' +
+      f(my + 5.2) +
+      ' ' +
+      f(mx - 2.2) +
+      ' ' +
+      f(my + 4.4) +
+      'Z';
+    F.thread =
+      'M' +
+      f(mx + 1.6) +
+      ' ' +
+      f(my + 4.6) +
+      'Q' +
+      f(mx + 9) +
+      ' ' +
+      f(my + 14) +
+      ' ' +
+      f(YARN_BALL.x - 1) +
+      ' ' +
+      f(YARN_BALL.y - 2.2);
   } else {
     F.needles = 'M0 0';
     F.swatch = 'M0 0';
@@ -2311,9 +3051,38 @@ export function sceneFrame(look: RigLook, t: number, seed: number): Frame {
     const ax = tail.x - P.bow.fly;
     const tip = ax - 24;
     F.arrow = 'M' + f(ax) + ' ' + f(tail.y) + 'L' + f(tip) + ' ' + f(tail.y);
-    F.arrowHead = 'M' + f(tip - 2.4) + ' ' + f(tail.y) + 'L' + f(tip + 0.4) + ' ' + f(tail.y - 1.3) + 'L' + f(tip + 0.4) + ' ' + f(tail.y + 1.3) + 'Z';
-    F.fletch = 'M' + f(ax - 0.4) + ' ' + f(tail.y) + 'L' + f(ax - 3) + ' ' + f(tail.y - 1.4) + 'L' + f(ax - 2.4) + ' ' + f(tail.y)
-      + 'L' + f(ax - 3) + ' ' + f(tail.y + 1.4) + 'Z';
+    F.arrowHead =
+      'M' +
+      f(tip - 2.4) +
+      ' ' +
+      f(tail.y) +
+      'L' +
+      f(tip + 0.4) +
+      ' ' +
+      f(tail.y - 1.3) +
+      'L' +
+      f(tip + 0.4) +
+      ' ' +
+      f(tail.y + 1.3) +
+      'Z';
+    F.fletch =
+      'M' +
+      f(ax - 0.4) +
+      ' ' +
+      f(tail.y) +
+      'L' +
+      f(ax - 3) +
+      ' ' +
+      f(tail.y - 1.4) +
+      'L' +
+      f(ax - 2.4) +
+      ' ' +
+      f(tail.y) +
+      'L' +
+      f(ax - 3) +
+      ' ' +
+      f(tail.y + 1.4) +
+      'Z';
     F.arrowO = P.bow.arrowO;
   }
 
@@ -2335,7 +3104,23 @@ export function sceneFrame(look: RigLook, t: number, seed: number): Frame {
     const nx = 44 + 5 * q;
     const ny = 32 - 16 * q;
     F.noteHead = circlePath({ x: nx, y: ny }, 1.2);
-    F.noteStem = 'M' + f(nx + 1.1) + ' ' + f(ny) + 'L' + f(nx + 1.1) + ' ' + f(ny - 5) + 'Q' + f(nx + 3.4) + ' ' + f(ny - 4) + ' ' + f(nx + 3) + ' ' + f(ny - 2);
+    F.noteStem =
+      'M' +
+      f(nx + 1.1) +
+      ' ' +
+      f(ny) +
+      'L' +
+      f(nx + 1.1) +
+      ' ' +
+      f(ny - 5) +
+      'Q' +
+      f(nx + 3.4) +
+      ' ' +
+      f(ny - 4) +
+      ' ' +
+      f(nx + 3) +
+      ' ' +
+      f(ny - 2);
     F.noteO = Math.sin(Math.PI * q);
   }
 
@@ -2436,8 +3221,13 @@ export function sceneFrame(look: RigLook, t: number, seed: number): Frame {
     const b = Math.sin(P.cape * 4.3 + 1);
     F.cape = shapePath(
       [
-        ['M', 24.5, 31.8], ['L', 35.5, 31.8], ['Q', 39, 42, 39.5 + 2 * a, 55],
-        ['Q', 34.5, 53 + b, 30 + a, 56.4 + b], ['Q', 25.5, 53 - b, 20.5 - 1.5 * a, 55], ['Q', 21, 42, 24.5, 31.8], ['Z'],
+        ['M', 24.5, 31.8],
+        ['L', 35.5, 31.8],
+        ['Q', 39, 42, 39.5 + 2 * a, 55],
+        ['Q', 34.5, 53 + b, 30 + a, 56.4 + b],
+        ['Q', 25.5, 53 - b, 20.5 - 1.5 * a, 55],
+        ['Q', 21, 42, 24.5, 31.8],
+        ['Z'],
       ],
       B
     );

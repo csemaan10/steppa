@@ -30,11 +30,7 @@ export function StepCheckCard() {
 
   return (
     <Card mode="contained" style={glassCard(theme)}>
-      <Card.Title
-        title="Step check"
-        subtitle="Compare with your Health app if your steps look wrong"
-        titleVariant="titleMedium"
-      />
+      <Card.Title title="Step check" subtitle="Compare with your Health app if your steps look wrong" titleVariant="titleMedium" />
       <Card.Content style={styles.content}>
         <Collapsible expanded={!!lines} style={styles.lines}>
           {lines?.map((line) => (

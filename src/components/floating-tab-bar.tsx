@@ -6,13 +6,7 @@ import type { ComponentProps, ReactNode, RefObject } from 'react';
 import { createContext, use, useEffect } from 'react';
 import { AppState, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useTheme } from 'react-native-paper';
-import Animated, {
-  ReduceMotion,
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-  type WithSpringConfig,
-} from 'react-native-reanimated';
+import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring, type WithSpringConfig } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const BUTTON_WIDTH = 74;
@@ -118,9 +112,7 @@ export function FloatingTabBar({ blurTarget, tabs, children }: Props) {
             tint={theme.dark ? 'dark' : 'light'}
             style={StyleSheet.absoluteFill}
           />
-          <Animated.View
-            style={[styles.indicator, { backgroundColor: theme.colors.primary }, indicatorStyle]}
-          />
+          <Animated.View style={[styles.indicator, { backgroundColor: theme.colors.primary }, indicatorStyle]} />
           <View style={styles.row}>
             <ButtonWidthContext value={buttonWidth}>
               <ActiveTabContext value={activeTab}>{children}</ActiveTabContext>

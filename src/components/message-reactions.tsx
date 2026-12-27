@@ -127,33 +127,30 @@ function Chip({ emoji, selected, names, onPress }: ChipProps) {
     <Animated.View entering={chipIn(reduceMotion)} exiting={chipOut(reduceMotion)} layout={CHIP_MOVE}>
       <Animated.View style={dip}>
         <Pressable
-        onPress={onPress}
-        onPressIn={press.onPressIn}
-        onPressOut={press.onPressOut}
-        onLongPress={() => Alert.alert(emoji, names.join('\n'))}
-        accessibilityRole="button"
-        accessibilityState={{ selected }}
-        accessibilityLabel={`${emoji} ${count}: ${names.join(', ')}`}
-        style={[
-          styles.chip,
-          {
-            backgroundColor: selected ? theme.colors.primaryContainer : theme.colors.elevation.level2,
-            borderColor: selected ? theme.colors.primary : theme.colors.outlineVariant,
-          },
-        ]}>
-        <Text style={styles.emoji}>{emoji}</Text>
-        {count > 1 ? (
-          // Keyed by count so each change remounts and replays the roll.
-          <Animated.Text
-            key={count}
-            entering={countIn(reduceMotion)}
-            style={[
-              theme.fonts.labelSmall,
-              { color: selected ? theme.colors.onPrimaryContainer : theme.colors.onSurfaceVariant },
-            ]}>
-            {count}
-          </Animated.Text>
-        ) : null}
+          onPress={onPress}
+          onPressIn={press.onPressIn}
+          onPressOut={press.onPressOut}
+          onLongPress={() => Alert.alert(emoji, names.join('\n'))}
+          accessibilityRole="button"
+          accessibilityState={{ selected }}
+          accessibilityLabel={`${emoji} ${count}: ${names.join(', ')}`}
+          style={[
+            styles.chip,
+            {
+              backgroundColor: selected ? theme.colors.primaryContainer : theme.colors.elevation.level2,
+              borderColor: selected ? theme.colors.primary : theme.colors.outlineVariant,
+            },
+          ]}>
+          <Text style={styles.emoji}>{emoji}</Text>
+          {count > 1 ? (
+            // Keyed by count so each change remounts and replays the roll.
+            <Animated.Text
+              key={count}
+              entering={countIn(reduceMotion)}
+              style={[theme.fonts.labelSmall, { color: selected ? theme.colors.onPrimaryContainer : theme.colors.onSurfaceVariant }]}>
+              {count}
+            </Animated.Text>
+          ) : null}
         </Pressable>
       </Animated.View>
     </Animated.View>

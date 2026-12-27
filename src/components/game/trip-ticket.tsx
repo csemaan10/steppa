@@ -1,14 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Text } from 'react-native-paper';
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withDelay,
-  withSequence,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withSequence, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import Svg, { Rect } from 'react-native-svg';
 
@@ -133,18 +126,9 @@ export function TripTicket({ place, number, name, onDone }: Props) {
   }));
 
   return (
-    <Modal
-      transparent
-      visible
-      statusBarTranslucent
-      navigationBarTranslucent
-      animationType="none"
-      onRequestClose={leave}>
+    <Modal transparent visible statusBarTranslucent navigationBarTranslucent animationType="none" onRequestClose={leave}>
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: BACKDROP }, backdrop]} />
-      <Pressable
-        style={styles.page}
-        onPress={stamped ? leave : undefined}
-        accessibilityLabel={`${name} is off to ${place.stop.name}`}>
+      <Pressable style={styles.page} onPress={stamped ? leave : undefined} accessibilityLabel={`${name} is off to ${place.stop.name}`}>
         <Animated.View style={[styles.ticket, { width: ticketWidth }, ticket]}>
           <View style={[styles.header, { backgroundColor: color }]}>
             <Text style={styles.airline}>{magic ? '✨ STEPPA MAGIC' : '✈ STEPPA AIR'}</Text>

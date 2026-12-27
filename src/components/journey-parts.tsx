@@ -11,15 +11,7 @@ import { useAppTheme } from '@/theme';
 /** Pieces shared by solo journeys (the journey screen) and group journeys (a group's Journey tab). */
 
 /** Every stop's postcard: open ones to tap, the rest showing how far away they are. */
-export function PostcardCollection({
-  route,
-  progress,
-  onOpen,
-}: {
-  route: Route;
-  progress: Progress;
-  onOpen: (stop: Stop) => void;
-}) {
+export function PostcardCollection({ route, progress, onOpen }: { route: Route; progress: Progress; onOpen: (stop: Stop) => void }) {
   return (
     <View style={styles.section}>
       <SectionHeader title="Postcards" note={`${progress.reached} of ${route.stops.length}`} />

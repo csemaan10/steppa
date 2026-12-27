@@ -155,7 +155,14 @@ export function UserAvatar({ name, color, icon, size = 40 }: Props) {
     return (
       <View
         accessible={false}
-        style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}>
+        style={{
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          backgroundColor: color,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}>
         <PlayingCard card={card} color={color} size={size * 0.78} />
       </View>
     );

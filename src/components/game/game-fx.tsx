@@ -26,17 +26,7 @@ const RIBBON_DROP = 10;
  * A banner ribbon with folded tails, for the big moments: "LEVEL UP!", "NEW TRICK!". It unfurls from
  * the middle out.
  */
-export function Ribbon({
-  text,
-  width = 260,
-  color,
-  delay = 0,
-}: {
-  text: string;
-  width?: number;
-  color?: string;
-  delay?: number;
-}) {
+export function Ribbon({ text, width = 260, color, delay = 0 }: { text: string; width?: number; color?: string; delay?: number }) {
   const theme = useAppTheme();
   const fill = color ?? theme.colors.primary;
   const unfurl = useSharedValue(0);
@@ -75,14 +65,7 @@ export function Ribbon({
           <Path key={`f${left}`} d={fold(left)} fill="rgba(0,0,0,0.45)" />
         ))}
         <Rect x={RIBBON_TAIL} y={0} width={w - RIBBON_TAIL * 2} height={RIBBON_H} rx={5} fill={fill} />
-        <Rect
-          x={RIBBON_TAIL}
-          y={0}
-          width={w - RIBBON_TAIL * 2}
-          height={RIBBON_H * 0.45}
-          rx={5}
-          fill="rgba(255,255,255,0.16)"
-        />
+        <Rect x={RIBBON_TAIL} y={0} width={w - RIBBON_TAIL * 2} height={RIBBON_H * 0.45} rx={5} fill="rgba(255,255,255,0.16)" />
       </Svg>
       <View style={[styles.ribbonText, { left: RIBBON_TAIL, right: RIBBON_TAIL }]}>
         <Text numberOfLines={1} adjustsFontSizeToFit style={styles.ribbonLabel}>
@@ -190,11 +173,7 @@ function Sparkle({ index, count, radius, delay }: { index: number; count: number
   }));
   return (
     <Animated.View
-      style={[
-        styles.sparkle,
-        { width: size, height: size, backgroundColor: SPARKLE_COLORS[index % SPARKLE_COLORS.length] },
-        style,
-      ]}
+      style={[styles.sparkle, { width: size, height: size, backgroundColor: SPARKLE_COLORS[index % SPARKLE_COLORS.length] }, style]}
     />
   );
 }

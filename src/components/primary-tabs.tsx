@@ -37,7 +37,10 @@ export function PrimaryTabs<T extends string>({ value, onChange, tabs, position 
   const [tabBoxes, setTabBoxes] = useState<Partial<Record<T, Box>>>({});
   const [contentBoxes, setContentBoxes] = useState<Partial<Record<T, Box>>>({});
 
-  const index = Math.max(0, tabs.findIndex((t) => t.value === value));
+  const index = Math.max(
+    0,
+    tabs.findIndex((t) => t.value === value)
+  );
   const own = useSharedValue(index);
   useEffect(() => {
     own.set(withSpring(index, motion.spatial));
@@ -79,9 +82,7 @@ export function PrimaryTabs<T extends string>({ value, onChange, tabs, position 
         />
       ))}
       {measured ? (
-        <Animated.View
-          style={[styles.indicator, { width: base, backgroundColor: theme.colors.primary }, indicatorStyle]}
-        />
+        <Animated.View style={[styles.indicator, { width: base, backgroundColor: theme.colors.primary }, indicatorStyle]} />
       ) : null}
     </View>
   );

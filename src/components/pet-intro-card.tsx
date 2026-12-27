@@ -73,8 +73,8 @@ export function PetIntroCard({ profile }: { profile: Profile }) {
         <Card.Content style={styles.text}>
           <Text variant="titleMedium">Adopt a pet</Text>
           <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-            A little buddy that grows up with every step you take. Pick a cat, a dog, a dragon, even a tiger, and unlock
-            hats, toys and more as you walk.
+            A little buddy that grows up with every step you take. Pick a cat, a dog, a dragon, even a tiger, and unlock hats, toys and
+            more as you walk.
           </Text>
         </Card.Content>
         <Card.Actions>

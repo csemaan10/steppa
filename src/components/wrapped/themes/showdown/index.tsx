@@ -46,7 +46,15 @@ const glow: TextStyle = {
 const text: Record<TextRole, TextStyle> = {
   header: { fontFamily: F.display, fontSize: 18, lineHeight: 24, letterSpacing: 3.6, color: C.header, textTransform: 'uppercase' },
   title: { fontFamily: F.display, fontSize: 32, lineHeight: 38, letterSpacing: 2.5, color: C.ink, textTransform: 'uppercase' },
-  headline: { fontFamily: F.display, fontSize: 52, lineHeight: 60, letterSpacing: 2, color: C.green, textTransform: 'uppercase', ...glow },
+  headline: {
+    fontFamily: F.display,
+    fontSize: 52,
+    lineHeight: 60,
+    letterSpacing: 2,
+    color: C.green,
+    textTransform: 'uppercase',
+    ...glow,
+  },
   number: {
     fontFamily: F.display,
     fontSize: 84,

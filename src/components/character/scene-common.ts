@@ -53,9 +53,7 @@ export function useSteppedClock(clock: SharedValue<number>, fps: number): Shared
 /** Lighten (amount > 0) or darken a #RRGGBB colour. */
 export function shade(hex: string, amount: number): string {
   const n = parseInt(hex.slice(1), 16);
-  const ch = [n >> 16, (n >> 8) & 255, n & 255].map((v) =>
-    Math.round(amount < 0 ? v * (1 + amount) : v + (255 - v) * amount)
-  );
+  const ch = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(amount < 0 ? v * (1 + amount) : v + (255 - v) * amount));
   return '#' + ch.map((v) => v.toString(16).padStart(2, '0')).join('');
 }
 

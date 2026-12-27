@@ -51,12 +51,7 @@ export function ChatPodiumCard({ rows, day, userId }: Props) {
                   {row.rank}
                 </Text>
               </View>
-              <UserAvatar
-                name={row.display_name}
-                color={row.avatar_color}
-                icon={row.avatar_icon}
-                size={24}
-              />
+              <UserAvatar name={row.display_name} color={row.avatar_color} icon={row.avatar_icon} size={24} />
               <View style={styles.nameLine}>
                 <Text
                   variant="bodyMedium"

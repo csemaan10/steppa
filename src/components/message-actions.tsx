@@ -68,10 +68,7 @@ export function MessageActions({ visible, body, current, actions, onReact, onDis
 
         {/* Rises in under the picker; Paper's modal fades the backdrop behind both. */}
         <Animated.View entering={enter(0, reduceMotion)} style={[styles.menu, { backgroundColor: theme.colors.elevation.level3 }]}>
-          <Text
-            variant="bodyMedium"
-            numberOfLines={3}
-            style={[styles.preview, { color: theme.colors.onSurfaceVariant }]}>
+          <Text variant="bodyMedium" numberOfLines={3} style={[styles.preview, { color: theme.colors.onSurfaceVariant }]}>
             {body}
           </Text>
           {actions.map((a) => {

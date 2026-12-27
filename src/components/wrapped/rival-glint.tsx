@@ -39,12 +39,7 @@ export function RivalGlint({ progress, until }: { progress: SharedValue<number>;
   const open = useSharedValue(1);
   useEffect(() => {
     if (reduceMotion) return;
-    open.set(
-      withRepeat(
-        withSequence(withDelay(OPEN_MS, withTiming(0.1, { duration: 70 })), withTiming(1, { duration: 90 })),
-        -1
-      )
-    );
+    open.set(withRepeat(withSequence(withDelay(OPEN_MS, withTiming(0.1, { duration: 70 })), withTiming(1, { duration: 90 })), -1));
   }, [open, reduceMotion]);
   const blink = useAnimatedStyle(() => {
     const left = until - progress.get();
@@ -54,7 +49,11 @@ export function RivalGlint({ progress, until }: { progress: SharedValue<number>;
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       <Animated.View
-        style={[styles.spot, { width: size, height: size, left: width - unit * 0.45 - size / 2, top: height * 0.3 - size / 2 }, blink]}>
+        style={[
+          styles.spot,
+          { width: size, height: size, left: width - unit * 0.45 - size / 2, top: height * 0.3 - size / 2 },
+          blink,
+        ]}>
         <Canvas style={{ width: size, height: size }}>
           <Group
             transform={[{ translateX: size / 2 }, { translateY: size / 2 + MASK_Y * unit }, { scale: unit * MASK_SCALE }]}

@@ -25,9 +25,7 @@ export function SectionHeader({ title, note, onPress }: Props) {
     transform: [{ scale: interpolate(press.pressed.value, [0, 1], [1, 0.96]) }],
   }));
   const noteText = note ? (
-    <Text
-      variant="labelMedium"
-      style={[styles.note, { color: onPress ? theme.colors.primary : theme.colors.onSurfaceVariant }]}>
+    <Text variant="labelMedium" style={[styles.note, { color: onPress ? theme.colors.primary : theme.colors.onSurfaceVariant }]}>
       {note.toUpperCase()}
     </Text>
   ) : null;

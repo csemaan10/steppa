@@ -1,13 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { StyleSheet } from 'react-native';
 import { Text } from 'react-native-paper';
-import Animated, {
-  FadeIn,
-  useAnimatedStyle,
-  useSharedValue,
-  withDelay,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { TRICK_COLOR } from '@/components/game/colors';

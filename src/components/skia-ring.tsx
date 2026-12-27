@@ -155,7 +155,15 @@ function RaceRing({ lap1, lap2, size, stroke, color, overflowColor }: Omit<Props
       <Path path={start.black} color={RACE.dark} />
       <Group transform={TURN} origin={origin}>
         <Path path={middle} style="stroke" strokeWidth={track * 0.2} strokeCap="round" color={color} opacity={0.55} end={lap1} />
-        <Path path={middle} style="stroke" strokeWidth={track * 0.2} strokeCap="round" color={overflowColor} opacity={0.7} end={lap2} />
+        <Path
+          path={middle}
+          style="stroke"
+          strokeWidth={track * 0.2}
+          strokeCap="round"
+          color={overflowColor}
+          opacity={0.7}
+          end={lap2}
+        />
       </Group>
       <Group transform={carAt}>
         <Path path={car.tyres} color={RACE.dark} />

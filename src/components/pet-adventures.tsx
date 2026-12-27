@@ -136,9 +136,7 @@ function PetPlaceScene({
       accessibilityLabel={`Your pet in ${place.stop.name}`}>
       {/* Like a journey scene, cropped at the sides so the ground stays at the bottom. */}
       {picture(scene.shapes)}
-      <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: [landX, feetY, 0] }, moving]}>
-        {picture(pet)}
-      </Animated.View>
+      <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: [landX, feetY, 0] }, moving]}>{picture(pet)}</Animated.View>
       {arriving && width ? (
         <View pointerEvents="none" style={[styles.landing, { left: landX, top: landY }]}>
           <SparkleBurst count={10} radius={height * 0.22} delay={ARRIVE_AT + HOP_IN_MS} />
@@ -185,9 +183,7 @@ function PetPostcard({ place, steps, picks, name, recipient, number, width, arri
 const BACKDROP_THEME = { colors: { backdrop: 'rgba(10, 12, 22, 0.92)' } };
 
 /** The postcard in focus, from a trip or a visit to a friend: a new one just in, or one from the album. */
-export type OpenPostcard =
-  | { place: Place; number: number; isNew: boolean }
-  | { visit: VisitCard; number: number; isNew: boolean };
+export type OpenPostcard = { place: Place; number: number; isNew: boolean } | { visit: VisitCard; number: number; isNew: boolean };
 
 export function PetPostcardModal({
   open,

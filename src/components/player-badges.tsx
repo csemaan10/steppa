@@ -50,9 +50,7 @@ export function RankDelta({ rank, prevRank }: { rank: number; prevRank: number }
   const up = delta > 0;
   const color = up ? theme.colors.primary : theme.colors.error;
   return (
-    <View
-      style={styles.delta}
-      accessibilityLabel={`${up ? 'Up' : 'Down'} ${Math.abs(delta)} since yesterday`}>
+    <View style={styles.delta} accessibilityLabel={`${up ? 'Up' : 'Down'} ${Math.abs(delta)} since yesterday`}>
       <MaterialCommunityIcons name={up ? 'arrow-up-bold' : 'arrow-down-bold'} size={14} color={color} />
       <Text variant="labelSmall" style={{ color }}>
         {Math.abs(delta)}

@@ -80,10 +80,7 @@ export function DropdownMenu({
 
   const panel = useAnimatedStyle(() => ({
     opacity: fade.value,
-    transform: [
-      { translateY: (1 - shown.value) * (below ? -8 : 8) },
-      { scaleY: 0.9 + 0.1 * shown.value },
-    ],
+    transform: [{ translateY: (1 - shown.value) * (below ? -8 : 8) }, { scaleY: 0.9 + 0.1 * shown.value }],
   }));
 
   return (
@@ -102,11 +99,7 @@ export function DropdownMenu({
                 fade.set(withTiming(1, motion.fade));
               }
             }}
-            style={[
-              styles.panel,
-              { left: spot.x, top, width: spot.width, transformOrigin: below ? 'top' : 'bottom' },
-              panel,
-            ]}>
+            style={[styles.panel, { left: spot.x, top, width: spot.width, transformOrigin: below ? 'top' : 'bottom' }, panel]}>
             {children}
           </Animated.View>
         </Portal>

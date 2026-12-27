@@ -88,7 +88,6 @@ function eyesAlpha(v: number): number {
   return on * (1 - (1 - GLINT) * clamp01((v - GONE - 0.2) / 0.3));
 }
 
-
 type Props = {
   me: { look: CharacterLook; seed: number };
   costume: CostumeKey;

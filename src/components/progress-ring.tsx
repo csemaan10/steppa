@@ -66,12 +66,7 @@ export function ProgressRing({
       />
       {style === 'classic' ? (
         <>
-          <View
-            style={[
-              StyleSheet.absoluteFill,
-              { borderRadius: size / 2, borderWidth: stroke, borderColor: trackColor },
-            ]}
-          />
+          <View style={[StyleSheet.absoluteFill, { borderRadius: size / 2, borderWidth: stroke, borderColor: trackColor }]} />
           <Lap progress={lap1} size={size} stroke={stroke} color={color} />
           <Lap progress={lap2} size={size} stroke={stroke} color={overflowColor} />
         </>
@@ -109,10 +104,7 @@ function Lap({ progress, size, stroke, color }: LapProps) {
   const endCapStyle = useAnimatedStyle(() => {
     const angle = progress.value * 2 * Math.PI;
     return {
-      transform: [
-        { translateX: radius * Math.sin(angle) },
-        { translateY: -radius * Math.cos(angle) },
-      ],
+      transform: [{ translateX: radius * Math.sin(angle) }, { translateY: -radius * Math.cos(angle) }],
     };
   });
 

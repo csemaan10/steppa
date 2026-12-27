@@ -20,10 +20,7 @@ function ordinal(n: number): string {
 }
 
 /** Where the viewer finished, with a medal line on the podium or a sad character off it. */
-export type Placement =
-  | { kind: 'podium'; place: number }
-  | { kind: 'off'; rank: number; behind: number }
-  | { kind: 'none' };
+export type Placement = { kind: 'podium'; place: number } | { kind: 'off'; rank: number; behind: number } | { kind: 'none' };
 
 export function placementOf(me: LeaderboardRow, podium: LeaderboardRow[]): Placement {
   if (me.total_steps <= 0) return { kind: 'none' };
@@ -72,9 +69,7 @@ export function RecapPlacement({ me, podium, total, compact = false, play }: Pro
 
   const title = placement.kind === 'off' ? `You placed ${ordinal(placement.rank)} of ${total}` : 'No steps logged';
   const detail =
-    placement.kind === 'off'
-      ? `${formatSteps(placement.behind)} steps short of bronze`
-      : 'Sync your steps to get on the podium.';
+    placement.kind === 'off' ? `${formatSteps(placement.behind)} steps short of bronze` : 'Sync your steps to get on the podium.';
 
   if (compact) {
     return (

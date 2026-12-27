@@ -178,16 +178,7 @@ function Glow({ time, tier, fill }: Anim & { fill: string }) {
     opacity: tier.glow * (0.8 + 0.2 * Math.sin(TAU * 1.1 * time.value)),
   }));
   const k = tier.scale;
-  return (
-    <AnimatedEllipse
-      animatedProps={animatedProps}
-      cx={CX}
-      cy={BY - 44 * k}
-      rx={50 * k}
-      ry={58 * k}
-      fill={fill}
-    />
-  );
+  return <AnimatedEllipse animatedProps={animatedProps} cx={CX} cy={BY - 44 * k} rx={50 * k} ry={58 * k} fill={fill} />;
 }
 
 /** A spark rises off the fire, drifts, shrinks and fades, then starts again. */

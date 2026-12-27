@@ -88,9 +88,7 @@ export function usePlaydate() {
   }
 
   function jump(pet: Moves, height: number) {
-    pet.hop.set(
-      withSequence(withTiming(height, { duration: 170, easing: UP }), withTiming(0, { duration: 210, easing: DOWN }))
-    );
+    pet.hop.set(withSequence(withTiming(height, { duration: 170, easing: UP }), withTiming(0, { duration: 210, easing: DOWN })));
   }
 
   /** Little hops in turn, when nothing else is going on. */
@@ -117,12 +115,29 @@ export function usePlaydate() {
       // Your friend's pet dashes off, yours gives chase, and they come back together.
       busyUntil.current = Date.now() + 2200;
       const run = { easing: SWING };
-      theirs.slide.set(withSequence(withTiming(64, { duration: 420, ...run }), withDelay(300, withTiming(0, { duration: 700, ...run }))));
-      mine.slide.set(
-        withDelay(180, withSequence(withTiming(110, { duration: 560, ...run }), withDelay(160, withTiming(0, { duration: 760, ...run }))))
+      theirs.slide.set(
+        withSequence(withTiming(64, { duration: 420, ...run }), withDelay(300, withTiming(0, { duration: 700, ...run })))
       );
-      theirs.tilt.set(withSequence(withTiming(8, { duration: 200 }), withDelay(520, withTiming(-8, { duration: 200 })), withDelay(500, withTiming(0, { duration: 200 }))));
-      mine.tilt.set(withSequence(withDelay(180, withTiming(8, { duration: 200 })), withDelay(520, withTiming(-8, { duration: 200 })), withDelay(560, withTiming(0, { duration: 200 }))));
+      mine.slide.set(
+        withDelay(
+          180,
+          withSequence(withTiming(110, { duration: 560, ...run }), withDelay(160, withTiming(0, { duration: 760, ...run })))
+        )
+      );
+      theirs.tilt.set(
+        withSequence(
+          withTiming(8, { duration: 200 }),
+          withDelay(520, withTiming(-8, { duration: 200 })),
+          withDelay(500, withTiming(0, { duration: 200 }))
+        )
+      );
+      mine.tilt.set(
+        withSequence(
+          withDelay(180, withTiming(8, { duration: 200 })),
+          withDelay(520, withTiming(-8, { duration: 200 })),
+          withDelay(560, withTiming(0, { duration: 200 }))
+        )
+      );
       for (let t = 0; t < 1700; t += 170) {
         later(t, () => jump(theirs, 6));
         later(t + 90, () => jump(mine, 6));
@@ -133,11 +148,7 @@ export function usePlaydate() {
     // A twirl together: both spin round, jump, and land in a shower of hearts.
     busyUntil.current = Date.now() + 1600;
     for (const pet of [mine, theirs]) {
-      pet.turn.set(
-        withSequence(
-          ...[-1, 1, -1, 1].map((to) => withTiming(to, { duration: 130, easing: SWING }))
-        )
-      );
+      pet.turn.set(withSequence(...[-1, 1, -1, 1].map((to) => withTiming(to, { duration: 130, easing: SWING }))));
     }
     later(300, () => {
       jump(mine, 22);
@@ -302,11 +313,7 @@ function VolleyBall({ ball, heads, scale }: { ball: SharedValue<number>; heads: 
     const y = fy + (ty - fy) * t - Math.sin(t * Math.PI) * 50;
     return {
       opacity: 1,
-      transform: [
-        { translateX: x * scale - size / 2 },
-        { translateY: y * scale - size / 2 },
-        { rotate: `${v * 300}deg` },
-      ],
+      transform: [{ translateX: x * scale - size / 2 }, { translateY: y * scale - size / 2 }, { rotate: `${v * 300}deg` }],
     };
   });
   return (

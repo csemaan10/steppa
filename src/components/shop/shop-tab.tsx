@@ -8,16 +8,7 @@ import { SpendButton } from '@/components/game/spend-button';
 import { SectionHeader } from '@/components/section-header';
 import { GAP, ItemTile, useTileSize, type Lock } from '@/components/shop/item-tile';
 import type { ShopPrice } from '@/lib/api';
-import {
-  onSale,
-  saleMonths,
-  SECTION_TITLES,
-  SECTIONS,
-  SHOP,
-  subsections,
-  type ShopSection,
-  type ShopThing,
-} from '@/lib/shop';
+import { onSale, saleMonths, SECTION_TITLES, SECTIONS, SHOP, subsections, type ShopSection, type ShopThing } from '@/lib/shop';
 import type { Choice, Picks, WorldDef } from '@/lib/world';
 import { glass, useAppTheme } from '@/theme';
 

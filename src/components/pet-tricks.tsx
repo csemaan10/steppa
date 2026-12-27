@@ -53,9 +53,7 @@ export function TrickMenu({
           {learned.map((trick) => (
             <MenuItem
               key={trick.id}
-              icon={({ size, color }: { size: number; color: string }) => (
-                <TrickIcon trick={trick.id} size={size + 4} color={color} />
-              )}
+              icon={({ size, color }: { size: number; color: string }) => <TrickIcon trick={trick.id} size={size + 4} color={color} />}
               label={trick.name}
               onPress={() => choose(() => onShowOff(trick.id))}
             />
@@ -69,9 +67,7 @@ export function TrickMenu({
             icon="storefront-outline"
             label="Trick shop"
             supporting={
-              learning
-                ? `Learning ${learning.trick.name} · ${learning.given}/${learning.trick.treats} treats`
-                : 'Every trick learned'
+              learning ? `Learning ${learning.trick.name} · ${learning.given}/${learning.trick.treats} treats` : 'Every trick learned'
             }
             onPress={() => choose(onShop)}
           />
