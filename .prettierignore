@@ -1,0 +1,15 @@
+package-lock.json
+node_modules/
+android/
+ios/
+dist/
+web-build/
+.expo/
+.kotlin/
+assets/
+supabase/
+expo-env.d.ts
+google-services.json
+README.md
+AGENTS.md
+CLAUDE.md
