@@ -8,18 +8,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCookieFlights } from '@/components/game/cookie-flights';
 import { MagicPoof } from '@/components/game/game-fx';
-import { gameMotion, riseIn } from '@/components/game/game-motion';
 import { useGameToast } from '@/components/game/game-toast';
 import { NewTrick } from '@/components/game/new-trick';
 import { SouvenirReveal } from '@/components/game/souvenir-reveal';
 import { TreatCounter } from '@/components/game/treat-counter';
 import { TripTicket } from '@/components/game/trip-ticket';
-import { GlassBackAction } from '@/components/glass-action';
 import { PetPostcardModal, type OpenPostcard } from '@/components/pet-adventures';
 import { usePetPlay } from '@/components/pet-play';
 import { TreatsSheet } from '@/components/pet-treats';
-import { TreatIcon } from '@/components/treat-icon';
-import { SegmentedTabs } from '@/components/segmented-tabs';
 import { hasFreshLooks, LooksTab } from '@/components/shop/looks-tab';
 import { PetIdentity } from '@/components/shop/pet-identity';
 import { BuyCard, ShopTab as ForSaleTab } from '@/components/shop/shop-tab';
@@ -30,6 +26,11 @@ import { worldTitle } from '@/components/world-parts';
 import { WorldScene } from '@/components/world-scene';
 import { useLoader } from '@/hooks/use-loader';
 import { useWorldEditor } from '@/hooks/use-world-editor';
+import { gameMotion, riseIn } from '@/theme/game-motion';
+import { spacing } from '@/theme/tokens';
+import { TreatIcon } from '@/ui/icons/treat-icon';
+import { SegmentedTabs } from '@/ui/navigation/segmented-tabs';
+import { GlassBackAction } from '@/ui/surfaces/glass-action';
 import {
   buyItem,
   feedPetMany,
@@ -710,6 +711,6 @@ const styles = StyleSheet.create({
   tabs: { marginHorizontal: 16, marginTop: 4, marginBottom: 4 },
   stageScale: { transformOrigin: 'top' },
   mouth: { position: 'absolute', width: 4, height: 4 },
-  content: { padding: 16, paddingTop: 12 },
+  content: { padding: spacing.lg, paddingTop: spacing.md },
   message: { textAlign: 'center', marginTop: 24 },
 });

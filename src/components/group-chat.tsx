@@ -1,7 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, StyleSheet, TextInput, View } from 'react-native';
-import { Icon, IconButton, Text, useTheme } from 'react-native-paper';
+import { Icon, IconButton, Text } from 'react-native-paper';
 import Animated, {
   FadeIn,
   FadeOut,
@@ -19,8 +19,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChatPodiumCard } from '@/components/chat-podium-card';
 import { MessageActions, type MessageAction } from '@/components/message-actions';
 import { ReactionChips } from '@/components/message-reactions';
-import { PressableScale } from '@/components/pressable-scale';
-import { UserAvatar } from '@/components/user-avatar';
+import { PressableScale } from '@/ui/primitives/pressable-scale';
+import { UserAvatar } from '@/ui/primitives/user-avatar';
 import {
   blockUser,
   deleteMessage,
@@ -43,6 +43,7 @@ import {
 import { attempt } from '@/lib/attempt';
 import { markRead } from '@/lib/chat-read';
 import { addDays, startOfDay, toDayKey } from '@/lib/dates';
+import { useAppTheme } from '@/theme';
 import { enter, layoutMove, leave, motion } from '@/theme/motion';
 
 type Member = { display_name: string; avatar_color: string; avatar_icon: string | null };
@@ -132,7 +133,7 @@ function formatTime(iso: string): string {
 }
 
 export function GroupChat({ groupId, userId, members, onRead, active = true }: Props) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const insets = useSafeAreaInsets();
   // Newest first, rendered in an inverted list.
   const [messages, setMessages] = useState<ChatMessage[]>([]);

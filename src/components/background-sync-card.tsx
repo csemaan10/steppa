@@ -1,19 +1,20 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Platform } from 'react-native';
-import { Card, List, Switch, useTheme } from 'react-native-paper';
+import { Card, List, Switch } from 'react-native-paper';
 
-import { Button } from '@/components/button';
-import { Collapsible } from '@/components/collapsible';
 import { isBackgroundSyncEnabled, setBackgroundSyncEnabled } from '@/lib/background-sync';
 import { backgroundAccess, healthSourceName, openHealthSettings, requestBackgroundAccess } from '@/lib/health';
-import { glassCard } from '@/theme';
+import { useAppTheme } from '@/theme';
+import { glassCard } from '@/theme/surfaces';
+import { Button } from '@/ui/primitives/button';
+import { Collapsible } from '@/ui/surfaces/collapsible';
 
 type Access = 'granted' | 'denied' | 'unavailable' | null;
 
 /** Settings switch for syncing steps while Steppa is closed, with whether it can actually run. */
 export function BackgroundSyncCard() {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const [enabled, setEnabled] = useState(isBackgroundSyncEnabled);
   const [access, setAccess] = useState<Access>(null);
   const [busy, setBusy] = useState(false);

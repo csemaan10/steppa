@@ -13,17 +13,17 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { Button } from '@/components/button';
 import type { Motion } from '@/components/character/rig';
-import { gameMotion, riseIn } from '@/components/game/game-motion';
-import { FlagIcon } from '@/components/flag-icon';
 import { JourneyScene, type Person } from '@/components/journey-scene';
-import { PlaceIcon } from '@/components/place-icon';
-import { PressableScale } from '@/components/pressable-scale';
 import { hashString } from '@/lib/character';
 import { formatKm, SKIES, type Route, type Sky, type Stop } from '@/lib/journeys';
 import type { TimeOfDay } from '@/lib/scene-art';
 import { useAppTheme, withAlpha } from '@/theme';
+import { gameMotion, riseIn } from '@/theme/game-motion';
+import { FlagIcon } from '@/ui/icons/flag-icon';
+import { PlaceIcon } from '@/ui/icons/place-icon';
+import { Button } from '@/ui/primitives/button';
+import { PressableScale } from '@/ui/primitives/pressable-scale';
 
 /** Postcards are 25:16, like the real thing. */
 const ASPECT = 0.64;

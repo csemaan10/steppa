@@ -2,15 +2,16 @@ import 'expo-sqlite/localStorage/install';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Card, Text, useTheme } from 'react-native-paper';
+import { Card, Text } from 'react-native-paper';
 
-import { Appear } from '@/components/appear';
-import { Button } from '@/components/button';
 import { CharacterCanvas } from '@/components/character/character-canvas';
 import type { Profile } from '@/lib/api';
 import { hashString, normalizeLook } from '@/lib/character';
 import { rememberLook } from '@/lib/look-store';
-import { glassCard } from '@/theme';
+import { useAppTheme } from '@/theme';
+import { glassCard } from '@/theme/surfaces';
+import { Appear } from '@/ui/motion/appear';
+import { Button } from '@/ui/primitives/button';
 
 const SEEN_KEY = 'steppa:character-intro-seen';
 
@@ -34,7 +35,7 @@ function markSeen() {
  * until it's dismissed or opened. `onDone` hears when it goes.
  */
 export function CharacterIntroCard({ profile, onDone }: { profile: Profile; onDone?: () => void }) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const [seen, setSeen] = useState(characterIntroSeen);
   const look = useMemo(() => normalizeLook(profile.podium_character, profile.id), [profile.podium_character, profile.id]);
 

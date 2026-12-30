@@ -1,15 +1,15 @@
 import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Text, useTheme } from 'react-native-paper';
+import { Text } from 'react-native-paper';
 
 import { TrophyIcon } from '@/components/award-icons';
 import { CharacterCanvas } from '@/components/character/character-canvas';
-import { RainCloud } from '@/components/recap/celebration';
 import { MEDAL_COLORS } from '@/components/character/scene-common';
+import { RainCloud } from '@/components/recap/celebration';
 import type { LeaderboardRow } from '@/lib/api';
 import { hashString, normalizeLook } from '@/lib/character';
 import { formatSteps } from '@/lib/dates';
-import { withAlpha } from '@/theme';
+import { withAlpha, useAppTheme } from '@/theme';
 
 const MEDAL_NAMES = ['gold', 'silver', 'bronze'];
 
@@ -40,7 +40,7 @@ type Props = {
 };
 
 export function RecapPlacement({ me, podium, total, compact = false, play }: Props) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const placement = placementOf(me, podium);
   const look = useMemo(() => normalizeLook(me.podium_character, me.user_id), [me.podium_character, me.user_id]);
   const seed = (hashString(me.user_id) % 1000) / 1000;

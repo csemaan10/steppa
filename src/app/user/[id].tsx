@@ -2,19 +2,21 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { ActivityIndicator, Appbar, Card, Divider, Text } from 'react-native-paper';
 
-import { Appear } from '@/components/appear';
 import { ProfileCharacter } from '@/components/character/profile-character';
-import { GlassBackAction } from '@/components/glass-action';
 import { PetProfileCard } from '@/components/pet-profile-card';
 import { TrophyCase } from '@/components/trophy-case';
-import { UserAvatar } from '@/components/user-avatar';
 import { WeekChart } from '@/components/week-chart';
 import { useLoader } from '@/hooks/use-loader';
 import { getMateWorld, getProfile, getProfileStats, getStepHistory, getWorld, summarize } from '@/lib/api';
 import { formatSteps } from '@/lib/dates';
 import { WORLDS } from '@/lib/world';
 import { useUserId } from '@/providers/auth-provider';
-import { glassCard, screenBackground, transparentHeader, useAppTheme } from '@/theme';
+import { screenBackground, transparentHeader, useAppTheme } from '@/theme';
+import { glassCard } from '@/theme/surfaces';
+import { spacing } from '@/theme/tokens';
+import { Appear } from '@/ui/motion/appear';
+import { UserAvatar } from '@/ui/primitives/user-avatar';
+import { GlassBackAction } from '@/ui/surfaces/glass-action';
 
 export default function UserScreen() {
   const theme = useAppTheme();
@@ -186,7 +188,7 @@ export default function UserScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  content: { padding: 16, gap: 16 },
+  content: { padding: spacing.lg, gap: spacing.lg },
   self: { alignItems: 'center', gap: 2, marginTop: -8 },
   versus: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   person: { alignItems: 'center', gap: 6, width: 96 },

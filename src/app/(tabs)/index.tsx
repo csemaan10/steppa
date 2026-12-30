@@ -4,13 +4,8 @@ import { AppState, Platform, RefreshControl, ScrollView, StyleSheet, View, type 
 import { Appbar, Card, Snackbar, Text } from 'react-native-paper';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 
-import { Appear } from '@/components/appear';
-import { Button } from '@/components/button';
 import { CharacterIntroCard, characterIntroSeen } from '@/components/character/character-intro-card';
-import { TAB_BAR_OFFSET, useTabBarSpace } from '@/components/floating-tab-bar';
-import { GlassAction } from '@/components/glass-action';
 import { GroupPreview } from '@/components/group-preview';
-import type { Rect } from '@/components/expanding-card';
 import { GoalSegments, InsightTile } from '@/components/insight-tile';
 import { JourneyIntroCard } from '@/components/journey-intro-card';
 import { JourneyPreview } from '@/components/journey-preview';
@@ -18,12 +13,19 @@ import { PetIntroCard } from '@/components/pet-intro-card';
 import { StreakCard } from '@/components/profile-stats';
 import { ProgressRing } from '@/components/progress-ring';
 import { RecapPreview } from '@/components/recap/recap-preview';
-import { WrappedPreview } from '@/components/wrapped/wrapped-preview';
-import { SectionHeader } from '@/components/section-header';
 import { WeekDetail, type WeekDetailKind } from '@/components/week-detail';
-import { useCountUp } from '@/hooks/use-count-up';
+import { WrappedPreview } from '@/components/wrapped/wrapped-preview';
 import { useLoader } from '@/hooks/use-loader';
 import { registerBackgroundSync } from '@/lib/background-sync';
+import { glassCard } from '@/theme/surfaces';
+import { spacing } from '@/theme/tokens';
+import { Appear } from '@/ui/motion/appear';
+import { useCountUp } from '@/ui/motion/use-count-up';
+import { TAB_BAR_OFFSET, useTabBarSpace } from '@/ui/navigation/floating-tab-bar';
+import { Button } from '@/ui/primitives/button';
+import { SectionHeader } from '@/ui/primitives/section-header';
+import type { Rect } from '@/ui/surfaces/expanding-card';
+import { GlassAction } from '@/ui/surfaces/glass-action';
 import {
   getCurrentJourney,
   getLatestMessageId,
@@ -44,11 +46,11 @@ import { syncPushToken } from '@/lib/notifications';
 import { notifyPetMilestone, syncPetPushSetting } from '@/lib/pet-milestones';
 import { firstUnseenGroup, isRecapShowing, loadRecap, markRecapSeen } from '@/lib/recap';
 import { updateWidgets } from '@/lib/widgets';
+import { readWidgetState } from '@/lib/widgets/data';
 import { wrappedYear } from '@/lib/wrapped';
 import { useWrappedDismissed } from '@/lib/wrapped-dismiss';
-import { readWidgetState } from '@/lib/widgets/data';
 import { useUserId } from '@/providers/auth-provider';
-import { glassCard, ringTrack, screenBackground, transparentHeader, useAppTheme } from '@/theme';
+import { ringTrack, screenBackground, transparentHeader, useAppTheme } from '@/theme';
 import { layoutMove } from '@/theme/motion';
 
 /** How often the Today tab re-reads the health store while it's on screen. */
@@ -413,7 +415,7 @@ function RingCount({ steps, goal }: { steps: number; goal: number }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: { padding: 16, gap: 16 },
+  content: { padding: spacing.lg, gap: spacing.lg },
   hero: { alignItems: 'center', paddingVertical: 8 },
   row: { flexDirection: 'row', gap: 12 },
   grid: { gap: 12 },

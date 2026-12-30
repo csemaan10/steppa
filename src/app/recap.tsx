@@ -5,9 +5,6 @@ import { ActivityIndicator, Text } from 'react-native-paper';
 import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button } from '@/components/button';
-import { GlassAction } from '@/components/glass-action';
-import { GroupAvatar } from '@/components/group-avatar';
 import { Confetti } from '@/components/recap/celebration';
 import { RecapPlacement, placementOf } from '@/components/recap/recap-placement';
 import { RecapPodium } from '@/components/recap/recap-podium';
@@ -17,6 +14,9 @@ import { cachedRecap, loadRecap, markRecapSeen, recapDay, recapDayLabel, setReca
 import { useUserId } from '@/providers/auth-provider';
 import { screenBackground, useAppTheme } from '@/theme';
 import { layoutMove, motion } from '@/theme/motion';
+import { Button } from '@/ui/primitives/button';
+import { GroupAvatar } from '@/ui/primitives/group-avatar';
+import { GlassAction } from '@/ui/surfaces/glass-action';
 
 /**
  * Morning recap: yesterday's final podium in each group whose results are out, one page per group.

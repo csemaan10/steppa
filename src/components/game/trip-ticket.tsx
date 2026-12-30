@@ -5,11 +5,11 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withSequ
 import { scheduleOnRN } from 'react-native-worklets';
 import Svg, { Rect } from 'react-native-svg';
 
-import { FlagIcon } from '@/components/flag-icon';
-import { MAGIC_COLOR, TRIP_COLOR } from '@/components/game/colors';
 import { InkStamp, SparkleBurst } from '@/components/game/game-fx';
-import { gameMotion, popIn, riseIn } from '@/components/game/game-motion';
 import type { Place } from '@/lib/pet-adventures';
+import { MAGIC_COLOR, TRIP_COLOR } from '@/theme/game-colors';
+import { gameMotion, popIn, riseIn } from '@/theme/game-motion';
+import { FlagIcon } from '@/ui/icons/flag-icon';
 
 const STAMP_RED = '#E5484D';
 /** The board's tiles: an airport's, or a magic one's. */

@@ -1,14 +1,14 @@
 import { StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
 
-import { FlagIcon } from '@/components/flag-icon';
-import { TRIP_COLOR } from '@/components/game/colors';
-import { ProgressBar } from '@/components/journey-parts';
-import { PlaceIcon } from '@/components/place-icon';
-import { PreviewCard } from '@/components/preview-card';
 import { hashString } from '@/lib/character';
 import type { Page, PageStamp } from '@/lib/passport';
 import { useAppTheme, withAlpha } from '@/theme';
+import { TRIP_COLOR } from '@/theme/game-colors';
+import { FlagIcon } from '@/ui/icons/flag-icon';
+import { PlaceIcon } from '@/ui/icons/place-icon';
+import { ProgressBar } from '@/ui/primitives/progress-bar';
+import { PreviewCard } from '@/ui/surfaces/preview-card';
 
 const STAMP = 70;
 

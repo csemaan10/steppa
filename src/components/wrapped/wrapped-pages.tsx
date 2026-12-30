@@ -15,14 +15,13 @@ import { powerFor, UNMASK_SECONDS } from '@/components/character/rig';
 import { useSceneClock } from '@/components/character/scene-common';
 import { ProgressRing } from '@/components/progress-ring';
 import { Confetti } from '@/components/recap/celebration';
+import { StageBadge } from '@/components/world-parts';
+import { WorldScene } from '@/components/world-scene';
 import { DOOM_EYES_MS, DoomFigure } from '@/components/wrapped/doom';
 import { DOT_SWEEP_MS, DotMap, dayMap } from '@/components/wrapped/dot-map';
 import { BEAT, Reveal, Stamp, useSeen } from '@/components/wrapped/reveal';
 import { useWrappedCostume, useWrappedTheme, WText } from '@/components/wrapped/themes/parts';
 import { EARTH_KM, WorldGlobe } from '@/components/wrapped/world-globe';
-import { StageBadge } from '@/components/world-parts';
-import { WorldScene } from '@/components/world-scene';
-import { useCountUp } from '@/hooks/use-count-up';
 import { hashString, normalizeLook, type CharacterLook } from '@/lib/character';
 import { formatSteps } from '@/lib/dates';
 import { formatKm } from '@/lib/journeys';
@@ -31,6 +30,7 @@ import { drawWorld, stageOf, WORLDS } from '@/lib/world';
 import { WEEKDAYS, type Wrapped } from '@/lib/wrapped';
 import { ringTrack, useAppTheme, withAlpha } from '@/theme';
 import { motion } from '@/theme/motion';
+import { useCountUp } from '@/ui/motion/use-count-up';
 
 export type PageProps = { w: Wrapped; play: boolean; width: number; height: number };
 

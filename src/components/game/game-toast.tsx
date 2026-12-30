@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Portal, Text } from 'react-native-paper';
 import Animated, { FadeOutDown } from 'react-native-reanimated';
 
-import { popIn } from '@/components/game/game-motion';
+import { popIn } from '@/theme/game-motion';
 
 const SHOWN_MS = 2400;
 

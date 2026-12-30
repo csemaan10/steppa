@@ -1,13 +1,14 @@
 import { Alert, View } from 'react-native';
-import { Card, List, useTheme } from 'react-native-paper';
+import { Card, List } from 'react-native-paper';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 
-import { Button } from '@/components/button';
-import { UserAvatar } from '@/components/user-avatar';
 import { useLoader } from '@/hooks/use-loader';
 import { getBlockedUsers, unblockUser, type BlockedUser } from '@/lib/api';
-import { glassCard } from '@/theme';
+import { useAppTheme } from '@/theme';
 import { layoutMove, leave } from '@/theme/motion';
+import { glassCard } from '@/theme/surfaces';
+import { Button } from '@/ui/primitives/button';
+import { UserAvatar } from '@/ui/primitives/user-avatar';
 
 /**
  * People you've blocked from chat, with unblock. Hidden when the list is empty. Someone unblocked
@@ -15,7 +16,7 @@ import { layoutMove, leave } from '@/theme/motion';
  * entrance of its own: the screen it sits on brings its blocks in.
  */
 export function BlockedUsersCard({ userId }: { userId: string }) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const reduceMotion = useReducedMotion();
   const { data, reload } = useLoader(() => getBlockedUsers(userId), `blocked:${userId}`);
 

@@ -1,7 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Text, useTheme } from 'react-native-paper';
+import { Text } from 'react-native-paper';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -13,16 +13,17 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { PlayerBadges, RankDelta } from '@/components/player-badges';
 import { CharacterCanvas } from '@/components/character/character-canvas';
 import { ENTRANCE_HEADS_OFF, ENTRANCE_POSE, ENTRANCE_SECONDS } from '@/components/character/entrance';
 import { EntranceStage, bringToFront } from '@/components/character/entrance-stage';
-import { useCountUp } from '@/hooks/use-count-up';
-import { usePressed } from '@/hooks/use-pressed';
+import { PlayerBadges, RankDelta } from '@/components/player-badges';
 import { activeAverage, type LeaderboardRow } from '@/lib/api';
 import { hashString, normalizeLook } from '@/lib/character';
 import { formatSteps } from '@/lib/dates';
+import { useAppTheme } from '@/theme';
 import { motion } from '@/theme/motion';
+import { useCountUp } from '@/ui/motion/use-count-up';
+import { usePressScale } from '@/ui/motion/use-press-scale';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -89,7 +90,7 @@ type SpotProps = {
 };
 
 function PodiumSpot({ row, place, showAverage, isMe, animate, replayKey, onPress }: SpotProps) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const reduceMotion = useReducedMotion();
   const height = useSharedValue(0);
   const reveal = useSharedValue(0);
@@ -163,8 +164,7 @@ function PodiumSpot({ row, place, showAverage, isMe, animate, replayKey, onPress
   }));
 
   // The whole spot dips while held, like the app's cards.
-  const press = usePressed();
-  const dip = useAnimatedStyle(() => ({ transform: [{ scale: 1 - press.pressed.value * 0.03 }] }));
+  const press = usePressScale(0.97);
 
   const seed = (hashString(row.user_id) % 1000) / 1000;
 
@@ -176,7 +176,7 @@ function PodiumSpot({ row, place, showAverage, isMe, animate, replayKey, onPress
 
   return (
     <AnimatedPressable
-      style={[styles.spot, { zIndex: z }, dip]}
+      style={[styles.spot, { zIndex: z }, press.scale]}
       onPress={onPress}
       onPressIn={press.onPressIn}
       onPressOut={press.onPressOut}

@@ -5,20 +5,23 @@ import { ActivityIndicator, Appbar, Card, Text } from 'react-native-paper';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Appear } from '@/components/appear';
 import { TrophyIcon } from '@/components/award-icons';
-import { Button } from '@/components/button';
-import { FlagIcon } from '@/components/flag-icon';
-import { popIn } from '@/components/game/game-motion';
-import { GlassBackAction } from '@/components/glass-action';
-import { Chip, PostcardCollection, ProgressBar } from '@/components/journey-parts';
+import { Chip, PostcardCollection } from '@/components/journey-parts';
 import { JourneyScene } from '@/components/journey-scene';
-import { PlaceIcon } from '@/components/place-icon';
 import { PostcardModal } from '@/components/postcard';
 import { mapHeightFor, RouteMap, type Traveller } from '@/components/route-map';
-import { SectionHeader } from '@/components/section-header';
-import { useCountUp } from '@/hooks/use-count-up';
 import { useLoader } from '@/hooks/use-loader';
+import { popIn } from '@/theme/game-motion';
+import { glassCard } from '@/theme/surfaces';
+import { spacing } from '@/theme/tokens';
+import { FlagIcon } from '@/ui/icons/flag-icon';
+import { PlaceIcon } from '@/ui/icons/place-icon';
+import { Appear } from '@/ui/motion/appear';
+import { useCountUp } from '@/ui/motion/use-count-up';
+import { Button } from '@/ui/primitives/button';
+import { ProgressBar } from '@/ui/primitives/progress-bar';
+import { SectionHeader } from '@/ui/primitives/section-header';
+import { GlassBackAction } from '@/ui/surfaces/glass-action';
 import {
   endJourney,
   getCompletedJourneys,
@@ -46,7 +49,7 @@ import {
   type Stop,
 } from '@/lib/journeys';
 import { useUserId } from '@/providers/auth-provider';
-import { glassCard, screenBackground, transparentHeader, useAppTheme } from '@/theme';
+import { screenBackground, transparentHeader, useAppTheme } from '@/theme';
 import { enter } from '@/theme/motion';
 
 type PostcardView = { stops: Stop[]; title: string; open: boolean };
@@ -474,7 +477,7 @@ function skyGradient(stop: Stop): string {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  content: { padding: 16, gap: 16 },
+  content: { padding: spacing.lg, gap: spacing.lg },
   bold: { fontWeight: '700' },
   centerText: { textAlign: 'center' },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12 },

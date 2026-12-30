@@ -1,10 +1,11 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Text, useTheme } from 'react-native-paper';
+import { Text } from 'react-native-paper';
 
 import { MedalIcon, StreakIcon } from '@/components/award-icons';
 import type { LeaderboardRow } from '@/lib/api';
+import { useAppTheme } from '@/theme';
 
 type BadgeRow = Pick<LeaderboardRow, 'streak' | 'gold' | 'silver' | 'bronze'>;
 
@@ -12,7 +13,7 @@ const BADGE_ICON = 16;
 
 /** Streak and gold, silver and bronze medal counts; renders nothing when there's nothing to show. */
 export function PlayerBadges({ row, center }: { row: BadgeRow; center?: boolean }) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const items: { key: string; icon: ReactNode; count: number; label: string }[] = [];
   if (row.streak > 0) {
     const icon = <StreakIcon streak={row.streak} size={BADGE_ICON} />;
@@ -42,7 +43,7 @@ export function PlayerBadges({ row, center }: { row: BadgeRow; center?: boolean 
 
 /** ▲/▼ change in rank since yesterday. */
 export function RankDelta({ rank, prevRank }: { rank: number; prevRank: number }) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const delta = prevRank - rank;
   if (delta === 0) {
     return <MaterialCommunityIcons name="minus" size={14} color={theme.colors.outline} />;

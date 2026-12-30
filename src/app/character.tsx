@@ -15,15 +15,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CharacterCanvas } from '@/components/character/character-canvas';
 import { CharacterEditor, type SectionKey } from '@/components/character/character-editor';
-import { Collapsible } from '@/components/collapsible';
-import { useExpandTransition } from '@/components/expand-transition';
-import { GlassBackAction } from '@/components/glass-action';
 import { getProfile, updateProfile } from '@/lib/api';
 import { hashString, normalizeLook, type CharacterLook } from '@/lib/character';
 import { peekLook, rememberLook } from '@/lib/look-store';
 import { useUserId } from '@/providers/auth-provider';
-import { glass, screenBackground, transparentHeader, useAppTheme } from '@/theme';
+import { screenBackground, transparentHeader, useAppTheme } from '@/theme';
 import { motion } from '@/theme/motion';
+import { glass } from '@/theme/surfaces';
+import { spacing } from '@/theme/tokens';
+import { Collapsible } from '@/ui/surfaces/collapsible';
+import { useExpandTransition } from '@/ui/surfaces/expand-transition';
+import { GlassBackAction } from '@/ui/surfaces/glass-action';
 
 /** Gap between the top bar and the floating preview. */
 const STAGE_TOP = 4;
@@ -182,7 +184,7 @@ export default function CharacterScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: { paddingHorizontal: 16, gap: 12 },
+  content: { paddingHorizontal: spacing.lg, gap: spacing.md },
   loading: { marginTop: 24 },
   error: { paddingTop: 12 },
   stage: {

@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Text, useTheme } from 'react-native-paper';
+import { Text } from 'react-native-paper';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 
-import type { DaySteps } from '@/lib/api';
 import { Dimmable } from '@/components/week-chart';
+import type { DaySteps } from '@/lib/api';
 import { formatSteps } from '@/lib/dates';
+import { useAppTheme } from '@/theme';
 import { enter, leave } from '@/theme/motion';
 
 const LABELS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -26,7 +27,7 @@ export function weekdayAverages(history: DaySteps[]): number[] {
 
 /** Picking a weekday fades the others down and raises its average over its bar, as in the week chart. */
 export function WeekdayChart({ history }: { history: DaySteps[] }) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const reduceMotion = useReducedMotion();
   const averages = weekdayAverages(history);
   const max = Math.max(1, ...averages);

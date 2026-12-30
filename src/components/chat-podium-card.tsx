@@ -1,10 +1,11 @@
 import { StyleSheet, View } from 'react-native';
-import { Card, Icon, Text, useTheme } from 'react-native-paper';
+import { Card, Icon, Text } from 'react-native-paper';
 
-import { UserAvatar } from '@/components/user-avatar';
 import type { LeaderboardRow } from '@/lib/api';
 import { formatSteps } from '@/lib/dates';
-import { liftedCard } from '@/theme';
+import { useAppTheme } from '@/theme';
+import { liftedCard } from '@/theme/surfaces';
+import { UserAvatar } from '@/ui/primitives/user-avatar';
 
 const MEDALS = ['#E3B341', '#A8B0B8', '#C3834C'];
 
@@ -18,7 +19,7 @@ type Props = {
 
 /** Small card shown in chat at the start of a day, summarising the previous day's top three. */
 export function ChatPodiumCard({ rows, day, userId }: Props) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const date = new Date(`${day}T12:00:00`).toLocaleDateString(undefined, {
     weekday: 'long',
     month: 'short',

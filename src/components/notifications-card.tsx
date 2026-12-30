@@ -1,18 +1,19 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Linking } from 'react-native';
-import { Card, List, Switch, useTheme } from 'react-native-paper';
+import { Card, List, Switch } from 'react-native-paper';
 
-import { Button } from '@/components/button';
-import { Collapsible } from '@/components/collapsible';
 import { updateProfile, type Profile } from '@/lib/api';
 import { askForPush, pushPermission, type PushPermission } from '@/lib/notifications';
 import { isPetPushEnabled, setPetPushEnabled, syncPetPushSetting } from '@/lib/pet-milestones';
-import { glassCard } from '@/theme';
+import { useAppTheme } from '@/theme';
+import { glassCard } from '@/theme/surfaces';
+import { Button } from '@/ui/primitives/button';
+import { Collapsible } from '@/ui/surfaces/collapsible';
 
 /** Settings switches for the two notifications Steppa sends, with whether the phone lets it notify. */
 export function NotificationsCard({ profile }: { profile: Profile }) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const [results, setResults] = useState(profile.recap_push ?? true);
   const [pet, setPet] = useState(isPetPushEnabled);
   const [permission, setPermission] = useState<PushPermission | null>(null);

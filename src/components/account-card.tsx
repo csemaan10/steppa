@@ -1,17 +1,18 @@
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
-import { Card, HelperText, useTheme } from 'react-native-paper';
+import { Card, HelperText } from 'react-native-paper';
 
-import { Button } from '@/components/button';
-import { Collapsible } from '@/components/collapsible';
 import { deleteMyAccount, importStepHistory } from '@/lib/api';
 import { healthSourceName, isHealthAvailable, requestHealthPermission, requestHistoryPermission } from '@/lib/health';
 import { useAppLock } from '@/providers/app-lock-provider';
-import { glassCard } from '@/theme';
+import { useAppTheme } from '@/theme';
+import { glassCard } from '@/theme/surfaces';
+import { Button } from '@/ui/primitives/button';
+import { Collapsible } from '@/ui/surfaces/collapsible';
 
 /** Settings card for the account: import a year of steps, sign out, or delete the account. */
 export function AccountCard({ userId }: { userId: string }) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const { signOut, forget, setEnabled } = useAppLock();
   const [importing, setImporting] = useState(false);
   const [notice, setNotice] = useState<{ text: string; error: boolean } | null>(null);

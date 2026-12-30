@@ -2,12 +2,13 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Icon, IconButton, Modal, Portal, Text, TextInput } from 'react-native-paper';
 
-import { Button } from '@/components/button';
-import { TREAT } from '@/components/game/colors';
 import { ChoiceArt, GAP, ItemTile, stepsLock, useTileSize } from '@/components/shop/item-tile';
 import { IDENTITY_SLOTS } from '@/components/shop/looks-tab';
 import { choiceLevel, NAME_LENGTH, type Picks, type WorldDef } from '@/lib/world';
-import { glass, useAppTheme } from '@/theme';
+import { useAppTheme } from '@/theme';
+import { TREAT } from '@/theme/game-colors';
+import { glass } from '@/theme/surfaces';
+import { Button } from '@/ui/primitives/button';
 
 /** Species in a row on the sheet. */
 const SHEET_COLUMNS = 4;

@@ -5,11 +5,12 @@ import { Icon, Text } from 'react-native-paper';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
-import { Button } from '@/components/button';
-import { shapePath } from '@/components/glass-shape';
-import { TapCard } from '@/components/tap-card';
 import { dismissWrapped } from '@/lib/wrapped-dismiss';
-import { glassCard, useAppTheme, withAlpha } from '@/theme';
+import { useAppTheme, withAlpha } from '@/theme';
+import { glassCard } from '@/theme/surfaces';
+import { Button } from '@/ui/primitives/button';
+import { shapePath } from '@/ui/surfaces/glass-shape';
+import { TapCard } from '@/ui/surfaces/tap-card';
 
 /** The sticker with the year on it. */
 const BADGE = 112;

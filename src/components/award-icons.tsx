@@ -1,7 +1,7 @@
 import { MEDAL_COLORS } from '@/components/character/scene-common';
-import { ColorGlyph } from '@/components/glyph';
 import { flameTier } from '@/components/streak-flame';
 import { flameIcon, medalIcon, trophyIcon } from '@/lib/award-art';
+import { ColorGlyph } from '@/ui/icons/glyph';
 
 const MEDALS = MEDAL_COLORS.map(medalIcon);
 const TROPHY = trophyIcon(MEDAL_COLORS[0]);

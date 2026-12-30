@@ -1,19 +1,20 @@
 import { useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Card, Icon, Text, useTheme } from 'react-native-paper';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import { Card, Icon, Text } from 'react-native-paper';
+import Animated from 'react-native-reanimated';
 
-import { openGroupFrom } from '@/components/expand-transition';
 import { PlayerBadges, RankDelta } from '@/components/player-badges';
-import { GroupAvatar } from '@/components/group-avatar';
-import { SwapText } from '@/components/swap-text';
-import { UserAvatar } from '@/components/user-avatar';
-import { usePressed } from '@/hooks/use-pressed';
 import type { GroupWithCount, LeaderboardRow } from '@/lib/api';
 import { getLastRead } from '@/lib/chat-read';
 import { formatSteps } from '@/lib/dates';
-import { glassCard, withAlpha } from '@/theme';
+import { withAlpha, useAppTheme } from '@/theme';
 import { layoutMove } from '@/theme/motion';
+import { glassCard } from '@/theme/surfaces';
+import { SwapText } from '@/ui/motion/swap-text';
+import { usePressScale } from '@/ui/motion/use-press-scale';
+import { GroupAvatar } from '@/ui/primitives/group-avatar';
+import { UserAvatar } from '@/ui/primitives/user-avatar';
+import { openGroupFrom } from '@/ui/surfaces/expand-transition';
 
 const MEDALS = ['#E3B341', '#A8B0B8', '#C3834C'];
 const TOP = 3;
@@ -28,15 +29,14 @@ type Props = {
 };
 
 export function GroupPreview({ group, rows, userId, latestMessageId, showOwner }: Props) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const myIndex = rows.findIndex((r) => r.user_id === userId);
   const showMe = myIndex >= TOP;
   const cardRef = useRef<View>(null);
   // Same "last read" marker as the Chat tab's dot, so opening the chat clears both.
   const unreadChat = !!latestMessageId && latestMessageId > getLastRead(group.id);
   // The card dips while held. The ref stays on the outer view, so the group opens from the card's resting size.
-  const { pressed, onPressIn, onPressOut } = usePressed();
-  const dip = useAnimatedStyle(() => ({ transform: [{ scale: 1 - pressed.value * 0.02 }] }));
+  const { onPressIn, onPressOut, scale: dip } = usePressScale(0.98);
 
   return (
     <View ref={cardRef} collapsable={false}>
@@ -104,7 +104,7 @@ export function GroupPreview({ group, rows, userId, latestMessageId, showOwner }
 
 /** One person on the card. When the order changes on a refresh, rows slide to their new places and the counts crossfade. */
 function Row({ row, isMe }: { row: LeaderboardRow; isMe: boolean }) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const medal = MEDALS[row.rank - 1];
 
   return (

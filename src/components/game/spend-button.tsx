@@ -2,8 +2,8 @@ import { useEffect, useRef, useState, type ComponentProps } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 
-import { Button } from '@/components/button';
-import { treatButtonIcon } from '@/components/treat-icon';
+import { treatButtonIcon } from '@/ui/icons/treat-icon';
+import { Button } from '@/ui/primitives/button';
 
 /** How long "Sure?" waits for the second press. */
 const CONFIRM_MS = 3000;

@@ -1,13 +1,14 @@
 import { useState, type ComponentProps, type ReactNode } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
-import { Chip, Text, useTheme } from 'react-native-paper';
-import Animated, { interpolate, useAnimatedStyle, useReducedMotion } from 'react-native-reanimated';
+import { Chip, Text } from 'react-native-paper';
+import Animated, { useReducedMotion } from 'react-native-reanimated';
 
 import { EntrancePreview } from '@/components/character/entrance-preview';
-import { useGlide } from '@/components/button-group';
-import { CollapsibleSection } from '@/components/collapsible-section';
-import { PressableScale } from '@/components/pressable-scale';
-import { usePressed } from '@/hooks/use-pressed';
+import { useAppTheme } from '@/theme';
+import { usePressScale } from '@/ui/motion/use-press-scale';
+import { useGlide } from '@/ui/primitives/button-group';
+import { PressableScale } from '@/ui/primitives/pressable-scale';
+import { CollapsibleSection } from '@/ui/surfaces/collapsible-section';
 import {
   BOTTOMS,
   ENTRANCES,
@@ -50,7 +51,7 @@ export type SectionKey = 'move' | 'entrance' | 'body' | 'face' | 'clothes' | 'wa
 
 /** The podium character's options, in folding sections. `onChange` applies (and saves) each pick. */
 export function CharacterEditor({ look, userId, onChange: change, onSectionOpen, onSectionLayout }: Props) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   // One section open at a time keeps the list short; all start closed.
   const [open, setOpen] = useState<SectionKey | null>(null);
   const toggle = (key: SectionKey) => {
@@ -263,10 +264,9 @@ function Row({ title, children }: { title: string; children: ReactNode }) {
 
 /** Paper's chip with the app's press: it dips on touch-down, before the pick lands. */
 function DipChip({ onPressIn, onPressOut, ...props }: ComponentProps<typeof Chip>) {
-  const press = usePressed();
-  const dip = useAnimatedStyle(() => ({ transform: [{ scale: interpolate(press.pressed.value, [0, 1], [1, 0.97]) }] }));
+  const press = usePressScale(0.97);
   return (
-    <Animated.View style={dip}>
+    <Animated.View style={press.scale}>
       <Chip
         {...props}
         onPressIn={(e) => {
@@ -299,7 +299,7 @@ function SwatchRow({
   onPick: (color: string) => void;
   none?: ReactNode;
 }) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const ring = useGlide(value === null ? -1 : values.indexOf(value));
   return (
     <Row title={title}>

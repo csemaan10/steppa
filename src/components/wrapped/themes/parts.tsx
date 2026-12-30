@@ -3,10 +3,10 @@ import { createContext, useContext, useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, Text, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { PressableScale } from '@/components/pressable-scale';
 import type { CloseButtonProps, NextButtonProps, TextRole, WrappedTheme } from '@/components/wrapped/themes/types';
 import type { CostumeKey } from '@/lib/costumes';
 import { layoutMove, motion } from '@/theme/motion';
+import { PressableScale } from '@/ui/primitives/pressable-scale';
 
 /**
  * Shared pieces for the Wrapped themes: the theme context, themed text, and plain versions of the

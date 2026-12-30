@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { Text, useTheme } from 'react-native-paper';
+import { Text } from 'react-native-paper';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import type { DaySteps } from '@/lib/api';
 import { formatSteps, shortWeekday } from '@/lib/dates';
+import { useAppTheme } from '@/theme';
 import { enter, leave, motion } from '@/theme/motion';
 
 type Series = { name: string; color: string; data: DaySteps[] };
@@ -22,7 +23,7 @@ type Props = {
  * value rises in over its bar (and fades away when another day is picked).
  */
 export function WeekChart({ series, goal, height = 140, highlight }: Props) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const reduceMotion = useReducedMotion();
   // A day picked from the start (`highlight`) is already showing as the card opens; only taps animate it in.
   const [touched, setTouched] = useState(false);

@@ -4,14 +4,15 @@ import { HelperText, Text, TextInput } from 'react-native-paper';
 import Animated, { useAnimatedKeyboard, useAnimatedStyle, useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button } from '@/components/button';
-import { ButtonGroup } from '@/components/button-group';
-import { Collapsible } from '@/components/collapsible';
 import { supabase } from '@/lib/supabase';
 import { useAppLock } from '@/providers/app-lock-provider';
 import { useAuth } from '@/providers/auth-provider';
 import { screenBackground, useAppTheme } from '@/theme';
 import { enter, leave } from '@/theme/motion';
+import { spacing } from '@/theme/tokens';
+import { Button } from '@/ui/primitives/button';
+import { ButtonGroup } from '@/ui/primitives/button-group';
+import { Collapsible } from '@/ui/surfaces/collapsible';
 
 type Mode = 'sign-in' | 'sign-up';
 
@@ -226,7 +227,7 @@ export default function SignInScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   center: { textAlign: 'center' },
-  container: { padding: 24, gap: 16, flexGrow: 1, justifyContent: 'center' },
+  container: { padding: spacing.xl, gap: spacing.lg, flexGrow: 1, justifyContent: 'center' },
   hero: { alignItems: 'center', marginBottom: 16, gap: 4 },
   panel: { gap: 16 },
   // A fold's gap to what's above it, inside the fold so it opens and shuts with it.

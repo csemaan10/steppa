@@ -3,10 +3,10 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 
-import { ButtonGroup, useGlide } from '@/components/button-group';
-import { CollapsibleCard } from '@/components/collapsible-card';
-import { PressableScale } from '@/components/pressable-scale';
 import { ProgressRing } from '@/components/progress-ring';
+import { ButtonGroup, useGlide } from '@/ui/primitives/button-group';
+import { PressableScale } from '@/ui/primitives/pressable-scale';
+import { CollapsibleCard } from '@/ui/surfaces/collapsible-card';
 import {
   RING_COLORS,
   RING_STYLES,

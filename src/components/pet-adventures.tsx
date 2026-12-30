@@ -14,13 +14,13 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
-import { Button } from '@/components/button';
 import { SparkleBurst } from '@/components/game/game-fx';
 import { PostcardFrame } from '@/components/postcard';
 import { VisitPostcard, type VisitCard } from '@/components/visit-postcard';
 import type { Place } from '@/lib/pet-adventures';
 import { drawScene, SCENE_HEIGHT, SCENE_WIDTH, type TimeOfDay } from '@/lib/scene-art';
 import { drawPetPhoto, levelOf, stageOf, type KindPicks } from '@/lib/world';
+import { Button } from '@/ui/primitives/button';
 
 /** Where the pet stands in a journey scene: a third of the way in, where a character would. */
 const PHOTO_X = 108;

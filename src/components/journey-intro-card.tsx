@@ -4,13 +4,14 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Card, Text } from 'react-native-paper';
 
-import { Appear } from '@/components/appear';
-import { Button } from '@/components/button';
 import { JourneyScene } from '@/components/journey-scene';
 import type { Profile } from '@/lib/api';
 import { hashString } from '@/lib/character';
 import { ROUTES } from '@/lib/journeys';
-import { glassCard, useAppTheme } from '@/theme';
+import { useAppTheme } from '@/theme';
+import { glassCard } from '@/theme/surfaces';
+import { Appear } from '@/ui/motion/appear';
+import { Button } from '@/ui/primitives/button';
 
 const SEEN_KEY = 'steppa:journey-intro-seen';
 

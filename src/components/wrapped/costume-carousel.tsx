@@ -17,12 +17,12 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { CharacterCanvas } from '@/components/character/character-canvas';
 import { powerFor } from '@/components/character/rig';
 import { SuitUp } from '@/components/character/suit-up';
-import { GlassAction } from '@/components/glass-action';
-import { PressableScale } from '@/components/pressable-scale';
-import { SwapText } from '@/components/swap-text';
 import type { CharacterLook } from '@/lib/character';
 import { COSTUME_INFO, COSTUMES, type CostumeKey } from '@/lib/costumes';
 import { useAppTheme } from '@/theme';
+import { SwapText } from '@/ui/motion/swap-text';
+import { PressableScale } from '@/ui/primitives/pressable-scale';
+import { GlassAction } from '@/ui/surfaces/glass-action';
 
 /** How small and faint the costumes either side of the middle one stand. */
 const SIDE_SCALE = 0.68;

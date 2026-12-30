@@ -1,18 +1,19 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
-import { Icon, Text, useTheme } from 'react-native-paper';
+import { Icon, Text } from 'react-native-paper';
 
-import { Button } from '@/components/button';
-import { TapCard } from '@/components/tap-card';
 import { recapDayLabel, type Recap } from '@/lib/recap';
-import { glassCard, withAlpha } from '@/theme';
+import { withAlpha, useAppTheme } from '@/theme';
+import { glassCard } from '@/theme/surfaces';
+import { Button } from '@/ui/primitives/button';
+import { TapCard } from '@/ui/surfaces/tap-card';
 
 /**
  * Small Today-screen card pointing to the morning recap. It doesn't show the results, so the
  * podium stays a surprise until the recap is opened.
  */
 export function RecapPreview({ recap }: { recap: Recap }) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const count = recap.groups.length;
   const open = () => router.push('/recap');
 

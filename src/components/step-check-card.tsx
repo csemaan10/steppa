@@ -1,19 +1,20 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Card, Text, useTheme } from 'react-native-paper';
+import { Card, Text } from 'react-native-paper';
 
-import { Button } from '@/components/button';
-import { Collapsible } from '@/components/collapsible';
-import { SwapText } from '@/components/swap-text';
 import { diagnoseToday, type DiagnosticLine } from '@/lib/health';
-import { glassCard } from '@/theme';
+import { useAppTheme } from '@/theme';
+import { glassCard } from '@/theme/surfaces';
+import { SwapText } from '@/ui/motion/swap-text';
+import { Button } from '@/ui/primitives/button';
+import { Collapsible } from '@/ui/surfaces/collapsible';
 
 /**
  * Reads today's steps several ways and shows the results, for tracking down wrong step counts. The
  * results open above the button, and on a re-run each changed figure crossfades in place.
  */
 export function StepCheckCard() {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const [lines, setLines] = useState<DiagnosticLine[] | null>(null);
   const [running, setRunning] = useState(false);
 

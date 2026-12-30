@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useTheme } from 'react-native-paper';
 import { Easing, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
-import { Button } from '@/components/button';
-import { SwapText } from '@/components/swap-text';
 import { CharacterCanvas } from '@/components/character/character-canvas';
 import { ENTRANCE_POSE, ENTRANCE_SECONDS, type EntranceKind } from '@/components/character/entrance';
 import { EntranceStage } from '@/components/character/entrance-stage';
 import { ENTRANCES, LABELS, hashString, type CharacterLook } from '@/lib/character';
+import { useAppTheme } from '@/theme';
+import { SwapText } from '@/ui/motion/swap-text';
+import { Button } from '@/ui/primitives/button';
 
 const WIDTH = 116;
 const BLOCK = 44;
@@ -18,7 +18,7 @@ const KINDS = ENTRANCES.filter((e): e is EntranceKind => e !== 'rise');
 
 /** A small podium block where entrances play on demand: yours, or step through them all. */
 export function EntrancePreview({ look, userId }: { look: CharacterLook; userId: string }) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   // Starts on your own entrance (or the first one); "Next" steps through the rest without changing yours.
   const [kind, setKind] = useState<EntranceKind>(look.entrance === 'rise' ? KINDS[0]! : look.entrance);
   const clock = useSharedValue(-1);

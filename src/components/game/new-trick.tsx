@@ -4,11 +4,11 @@ import { Text } from 'react-native-paper';
 import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { TRICK_COLOR } from '@/components/game/colors';
 import { Ribbon, SparkleBurst } from '@/components/game/game-fx';
-import { popIn } from '@/components/game/game-motion';
-import { TrickIcon } from '@/components/trick-icon';
 import type { Trick } from '@/lib/world';
+import { TRICK_COLOR } from '@/theme/game-colors';
+import { popIn } from '@/theme/game-motion';
+import { TrickIcon } from '@/ui/icons/trick-icon';
 
 const SHOWN_MS = 2300;
 

@@ -2,14 +2,14 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Icon, ProgressBar, Text } from 'react-native-paper';
 
-import { ExpandingCard, type Rect } from '@/components/expanding-card';
-import { SectionHeader } from '@/components/section-header';
 import { WeekChart } from '@/components/week-chart';
 import { WeekdayChart, weekdayAverages } from '@/components/weekday-chart';
 import { activeAverage, summarize, type DaySteps } from '@/lib/api';
 import { addDays, formatSteps, shortWeekday, toDayKey } from '@/lib/dates';
 import { KCAL_PER_STEP, KM_PER_STEP, STEPS_PER_MINUTE } from '@/lib/estimates';
 import { useAppTheme, withAlpha } from '@/theme';
+import { SectionHeader } from '@/ui/primitives/section-header';
+import { ExpandingCard, type Rect } from '@/ui/surfaces/expanding-card';
 
 export type WeekDetailKind = 'average' | 'total' | 'best' | 'goal';
 

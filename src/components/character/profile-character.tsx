@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useTheme } from 'react-native-paper';
 import { Easing, useReducedMotion, useSharedValue, withDelay, withSequence, withTiming } from 'react-native-reanimated';
 
 import { CharacterCanvas } from '@/components/character/character-canvas';
 import { ENTRANCE_POSE, ENTRANCE_SECONDS } from '@/components/character/entrance';
 import { EntranceStage } from '@/components/character/entrance-stage';
-import { PressableScale } from '@/components/pressable-scale';
 import { CHEER_HOP } from '@/components/character/rig';
 import type { Profile } from '@/lib/api';
 import { hashString, normalizeLook } from '@/lib/character';
-import { glassCard } from '@/theme';
+import { useAppTheme } from '@/theme';
+import { glassCard } from '@/theme/surfaces';
+import { PressableScale } from '@/ui/primitives/pressable-scale';
 
 /** Big enough to fill the card on any phone (the character's body is the middle of this stage). */
 const WIDTH = 240;
@@ -22,7 +22,7 @@ const CHEER_MS = CHEER_HOP * 4 * 1000;
 
 /** A player's character on a small block: makes their entrance on open, and again on a tap. */
 export function ProfileCharacter({ profile }: { profile: Profile }) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const reduceMotion = useReducedMotion();
   const look = useMemo(() => normalizeLook(profile.podium_character, profile.id), [profile.podium_character, profile.id]);
   const seed = (hashString(profile.id) % 1000) / 1000;

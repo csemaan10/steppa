@@ -2,17 +2,16 @@ import { Alert, Pressable, StyleSheet } from 'react-native';
 import { Text } from 'react-native-paper';
 import Animated, {
   LinearTransition,
-  useAnimatedStyle,
   useReducedMotion,
   withSpring,
   withTiming,
   type EntryExitAnimationFunction,
 } from 'react-native-reanimated';
 
-import { usePressed } from '@/hooks/use-pressed';
 import type { Reaction, ReactionKey } from '@/lib/api';
 import { useAppTheme } from '@/theme';
 import { motion } from '@/theme/motion';
+import { usePressScale } from '@/ui/motion/use-press-scale';
 
 /** Picker order (three rows of five); keys are what the database stores. */
 export const REACTION_EMOJI: Record<ReactionKey, string> = {
@@ -118,14 +117,13 @@ function Chip({ emoji, selected, names, onPress }: ChipProps) {
   const theme = useAppTheme();
   const reduceMotion = useReducedMotion();
   // Dips on touch-down like the app's small buttons, and settles back as the toggle lands.
-  const press = usePressed();
-  const dip = useAnimatedStyle(() => ({ transform: [{ scale: 1 - press.pressed.value * 0.08 }] }));
+  const press = usePressScale(0.92);
   const count = names.length;
 
   return (
     // The dip lives on an inner view so its transform doesn't fight the entering grow.
     <Animated.View entering={chipIn(reduceMotion)} exiting={chipOut(reduceMotion)} layout={CHIP_MOVE}>
-      <Animated.View style={dip}>
+      <Animated.View style={press.scale}>
         <Pressable
           onPress={onPress}
           onPressIn={press.onPressIn}

@@ -4,13 +4,14 @@ import { Icon, Text } from 'react-native-paper';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 
-import { TREAT } from '@/components/game/colors';
-import { gameMotion } from '@/components/game/game-motion';
-import { PressableScale } from '@/components/pressable-scale';
 import { STEPS_PER_TREAT } from '@/lib/api';
 import { formatSteps } from '@/lib/dates';
-import { glass, useAppTheme, withAlpha } from '@/theme';
-import { TreatIcon } from '@/components/treat-icon';
+import { useAppTheme, withAlpha } from '@/theme';
+import { TREAT } from '@/theme/game-colors';
+import { gameMotion } from '@/theme/game-motion';
+import { glass } from '@/theme/surfaces';
+import { TreatIcon } from '@/ui/icons/treat-icon';
+import { PressableScale } from '@/ui/primitives/pressable-scale';
 
 /** Counts from where it was to `target`, easing out, so a change rolls rather than jumps. */
 function useRollingNumber(target: number, duration = 450): number {

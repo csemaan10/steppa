@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Card, Text, TextInput } from 'react-native-paper';
 
-import { Button } from '@/components/button';
 import { usePetPlay } from '@/components/pet-play';
 import { ChoiceChips } from '@/components/world-parts';
 import { WorldScene } from '@/components/world-scene';
 import { timeOfDay } from '@/lib/scene-art';
 import { drawWorld, NAME_LENGTH, resolvePicks, WORLDS, type KindPicks } from '@/lib/world';
-import { glassCard, useAppTheme } from '@/theme';
+import { useAppTheme } from '@/theme';
+import { glassCard } from '@/theme/surfaces';
+import { Button } from '@/ui/primitives/button';
 
 /**
  * Adopting a pet: the baby pet in its yard, changing as you pick its species, colour and pattern

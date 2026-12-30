@@ -17,20 +17,22 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { Appear } from '@/components/appear';
-import { ButtonGroup, FLOATING_HEIGHT } from '@/components/button-group';
-import { useExpandTransition } from '@/components/expand-transition';
-import { GlassAction, GlassBackAction } from '@/components/glass-action';
-import { GroupAvatar } from '@/components/group-avatar';
-import { UserAvatar } from '@/components/user-avatar';
 import { GroupChat } from '@/components/group-chat';
 import { GroupJourney } from '@/components/group-journey';
-import { loadGroupMedals, TrophyCabinet } from '@/components/trophy-cabinet';
 import { PlayerBadges, RankDelta } from '@/components/player-badges';
 import { Podium } from '@/components/podium';
-import { PrimaryTabs } from '@/components/primary-tabs';
-import { PressableScale } from '@/components/pressable-scale';
+import { loadGroupMedals, TrophyCabinet } from '@/components/trophy-cabinet';
 import { useLoader } from '@/hooks/use-loader';
+import { liftedCard } from '@/theme/surfaces';
+import { spacing } from '@/theme/tokens';
+import { Appear } from '@/ui/motion/appear';
+import { PrimaryTabs } from '@/ui/navigation/primary-tabs';
+import { ButtonGroup, FLOATING_HEIGHT } from '@/ui/primitives/button-group';
+import { GroupAvatar } from '@/ui/primitives/group-avatar';
+import { PressableScale } from '@/ui/primitives/pressable-scale';
+import { UserAvatar } from '@/ui/primitives/user-avatar';
+import { useExpandTransition } from '@/ui/surfaces/expand-transition';
+import { GlassAction, GlassBackAction } from '@/ui/surfaces/glass-action';
 import {
   activeAverage,
   deleteGroup,
@@ -45,7 +47,7 @@ import {
 import { getLastRead } from '@/lib/chat-read';
 import { formatSteps } from '@/lib/dates';
 import { useUserId } from '@/providers/auth-provider';
-import { liftedCard, screenBackground, transparentHeader, useAppTheme } from '@/theme';
+import { screenBackground, transparentHeader, useAppTheme } from '@/theme';
 import { enter, layoutMove, motion } from '@/theme/motion';
 
 type GroupView = 'board' | 'chat' | 'journey' | 'trophies';
@@ -654,7 +656,7 @@ const styles = StyleSheet.create({
   viewSwitch: {},
   title: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   titleText: { flexShrink: 1 },
-  content: { padding: 16, paddingTop: 8, gap: 10 },
+  content: { padding: spacing.lg, paddingTop: spacing.sm, gap: 10 },
   header: { gap: 12, marginBottom: 12 },
   card: { overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 },

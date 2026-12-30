@@ -11,7 +11,8 @@ import { formatSteps } from '@/lib/dates';
 import { awayToday } from '@/lib/pet-adventures';
 import { timeOfDay } from '@/lib/scene-art';
 import { drawAway, drawWorld, learnedTricks, levelOf, WORLDS } from '@/lib/world';
-import { glassCard, useAppTheme } from '@/theme';
+import { useAppTheme } from '@/theme';
+import { glassCard } from '@/theme/surfaces';
 
 /**
  * Someone's pet on their profile: its name, how grown it is and the steps behind it, in its yard (or

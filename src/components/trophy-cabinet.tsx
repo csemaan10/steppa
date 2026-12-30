@@ -1,20 +1,21 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View, type ViewToken } from 'react-native';
-import { ActivityIndicator, Icon, Text, useTheme } from 'react-native-paper';
+import { ActivityIndicator, Icon, Text } from 'react-native-paper';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CharacterCanvas } from '@/components/character/character-canvas';
 import { CAT_X, DOG_X, HORSE_X } from '@/components/character/rig';
-import { FilterChip } from '@/components/filter-chip';
-import { PressableScale } from '@/components/pressable-scale';
-import { SwapText } from '@/components/swap-text';
-import { TapCard } from '@/components/tap-card';
 import { getGroupMedals, type LeaderboardRow } from '@/lib/api';
 import { DOGS, hashString, isSmallPet, normalizeLook, type CharacterLook, type Pet } from '@/lib/character';
 import { countMedals, periodLabel, periodsFor, type MedalCount, type MedalDay, type MedalScope } from '@/lib/medal-periods';
-import { glass, glassCard } from '@/theme';
+import { useAppTheme } from '@/theme';
 import { enter, layoutMove, leave } from '@/theme/motion';
+import { glass, glassCard } from '@/theme/surfaces';
+import { SwapText } from '@/ui/motion/swap-text';
+import { FilterChip } from '@/ui/primitives/filter-chip';
+import { PressableScale } from '@/ui/primitives/pressable-scale';
+import { TapCard } from '@/ui/surfaces/tap-card';
 
 /** Stage width for cabinet characters: twice the podium's, so only a few shelves fit on screen. */
 const STAGE_WIDTH = 176;
@@ -245,7 +246,7 @@ function CabinetFilter({
   /** -1 newer, +1 older. */
   onStep: (by: number) => void;
 }) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const reduceMotion = useReducedMotion();
   return (
     <View style={styles.filter}>
@@ -277,7 +278,7 @@ function CabinetFilter({
 }
 
 function StepArrow({ icon, enabled, onPress, label }: { icon: string; enabled: boolean; onPress: () => void; label: string }) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   return (
     <PressableScale
       onPress={onPress}
@@ -308,7 +309,7 @@ type ShelfProps = {
 
 /** Memoised so a row only re-renders when its own data or on-screen state changes. */
 const Shelf = memo(function Shelf({ row, isMe, animate, gold, silver, bronze, when, onPressUser }: ShelfProps) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const look = useMemo(() => normalizeLook(row.podium_character, row.user_id), [row.podium_character, row.user_id]);
   const seed = (hashString(row.user_id) % 1000) / 1000;
   const loaded = gold !== undefined;

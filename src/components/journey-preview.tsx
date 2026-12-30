@@ -3,15 +3,16 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Card, Icon, Text } from 'react-native-paper';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 
-import { Button } from '@/components/button';
-import { FlagIcon } from '@/components/flag-icon';
-import { PlaceIcon } from '@/components/place-icon';
-import { TapCard } from '@/components/tap-card';
 import { mapHeightFor, RouteMap } from '@/components/route-map';
 import type { CurrentJourney, Profile } from '@/lib/api';
 import { formatKm, getRoute, journeyDay, progressOn, ROUTES } from '@/lib/journeys';
-import { glassCard, useAppTheme } from '@/theme';
+import { useAppTheme } from '@/theme';
 import { enter } from '@/theme/motion';
+import { glassCard } from '@/theme/surfaces';
+import { FlagIcon } from '@/ui/icons/flag-icon';
+import { PlaceIcon } from '@/ui/icons/place-icon';
+import { Button } from '@/ui/primitives/button';
+import { TapCard } from '@/ui/surfaces/tap-card';
 
 /** The route the "start a journey" card draws as a teaser. */
 const FEATURED = getRoute('toronto-ottawa')!;

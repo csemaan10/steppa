@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { Button } from '@/components/button';
-import { DropdownMenu, MenuGroup, MenuItem } from '@/components/dropdown-menu';
-import { TrickIcon } from '@/components/trick-icon';
 import { learnedTricks, training, type TrickId } from '@/lib/world';
+import { TrickIcon } from '@/ui/icons/trick-icon';
+import { DropdownMenu, MenuGroup, MenuItem } from '@/ui/navigation/dropdown-menu';
+import { Button } from '@/ui/primitives/button';
 
 /**
  * The Tricks button under Pet and Play: a menu of the tricks it knows, so you can ask for one and

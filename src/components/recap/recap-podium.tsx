@@ -1,7 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Text, useTheme } from 'react-native-paper';
+import { Text } from 'react-native-paper';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -18,10 +18,11 @@ import { ENTRANCE_HEADS_OFF, ENTRANCE_POSE, ENTRANCE_SECONDS, type EntranceKind 
 import { EntranceStage, bringToFront } from '@/components/character/entrance-stage';
 import { CHEER_HOP } from '@/components/character/rig';
 import { MEDAL_COLORS } from '@/components/character/scene-common';
-import { useCountUp } from '@/hooks/use-count-up';
 import type { LeaderboardRow } from '@/lib/api';
 import { hashString, normalizeLook, type CharacterLook } from '@/lib/character';
 import { formatSteps } from '@/lib/dates';
+import { useAppTheme } from '@/theme';
+import { useCountUp } from '@/ui/motion/use-count-up';
 
 const SIZES = {
   full: { heights: [112, 86, 66], character: 136, gap: 8 },
@@ -98,7 +99,7 @@ type SpotProps = {
 };
 
 function Spot({ row, look, entrance, start, slot, isMe, compact, play }: SpotProps) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const reduceMotion = useReducedMotion();
   const size = SIZES[compact ? 'compact' : 'full'];
   // Ties share a rank, so the medal follows the rank, not the slot.

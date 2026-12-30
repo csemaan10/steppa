@@ -16,7 +16,7 @@ import { SparkleBurst } from '@/components/game/game-fx';
 import { PHOTO_FEET, PHOTO_SIZE } from '@/components/pet-adventures';
 import { drawScene, SCENE_HEIGHT, SCENE_WIDTH, type Shape, type TimeOfDay } from '@/lib/scene-art';
 import { drawPetPhoto, levelOf, stageOf, type KindPicks } from '@/lib/world';
-import { TreatIcon } from '@/components/treat-icon';
+import { TreatIcon } from '@/ui/icons/treat-icon';
 
 const UP = Easing.out(Easing.quad);
 const DOWN = Easing.in(Easing.quad);

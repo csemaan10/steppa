@@ -3,13 +3,14 @@ import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { Card, Modal, Portal, Text } from 'react-native-paper';
 import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
-import { Button } from '@/components/button';
-import { Frost, frostPane } from '@/components/frost';
 import { getTreatBonuses, type TreatBonus } from '@/lib/api';
 import { formatSteps } from '@/lib/dates';
 import { describeBonus, EARN_NOTES, waysToEarn } from '@/lib/treats';
-import { glassCard, useAppTheme } from '@/theme';
+import { useAppTheme } from '@/theme';
 import { motion } from '@/theme/motion';
+import { frostPane, glassCard } from '@/theme/surfaces';
+import { Button } from '@/ui/primitives/button';
+import { Frost } from '@/ui/surfaces/frost';
 
 /**
  * How treats work, opened from the treat count: what you have, every way to earn more and what each

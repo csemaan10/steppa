@@ -3,14 +3,15 @@ import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Icon, Text } from 'react-native-paper';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 
-import { TREAT } from '@/components/game/colors';
 import { NewBadge, SparkleBurst } from '@/components/game/game-fx';
-import { gameMotion } from '@/components/game/game-motion';
-import { TreatIcon } from '@/components/treat-icon';
 import { shortSteps } from '@/components/world-parts';
-import { usePressed } from '@/hooks/use-pressed';
 import { LEVELS, type Choice } from '@/lib/world';
-import { glass, useAppTheme, withAlpha, type AppTheme } from '@/theme';
+import { useAppTheme, withAlpha, type AppTheme } from '@/theme';
+import { TREAT } from '@/theme/game-colors';
+import { gameMotion } from '@/theme/game-motion';
+import { glass } from '@/theme/surfaces';
+import { TreatIcon } from '@/ui/icons/treat-icon';
+import { usePressed } from '@/ui/motion/use-pressed';
 
 /** Tiles in a row on a shelf. */
 const COLUMNS = 3;
@@ -39,11 +40,6 @@ export function useTileSize(columns = COLUMNS, inset = 32) {
   const { width } = useWindowDimensions();
   // Rounded down: tiles that add up to exactly the row would wrap the last one on rounding.
   return Math.floor((Math.min(width, 520) - inset - GAP * (columns - 1)) / columns) - 1;
-}
-
-/** A solid, opaque fill for what's chosen: white in light mode, a raised grey in dark. */
-export function solidFill(theme: AppTheme): string {
-  return theme.dark ? theme.colors.elevation.level3 : '#FFFFFF';
 }
 
 /** A look's picture: its colour as a round swatch, its emoji, or a crossed-out circle for "None". */

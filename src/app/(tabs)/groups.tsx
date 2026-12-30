@@ -5,10 +5,6 @@ import { Appbar, Avatar, Dialog, HelperText, Portal, Text, TextInput } from 'rea
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Appear } from '@/components/appear';
-import { Button } from '@/components/button';
-import { FabMenu } from '@/components/fab-menu';
-import { TAB_BAR_OFFSET, useTabBarSpace } from '@/components/floating-tab-bar';
 import { GroupPreview } from '@/components/group-preview';
 import { useLoader } from '@/hooks/use-loader';
 import { createGroup, getLeaderboard, getMyGroupsWithLatestMessage, joinGroup } from '@/lib/api';
@@ -16,6 +12,10 @@ import { attempt } from '@/lib/attempt';
 import { useUserId } from '@/providers/auth-provider';
 import { screenBackground, transparentHeader, useAppTheme } from '@/theme';
 import { enter, layoutMove, leave } from '@/theme/motion';
+import { Appear } from '@/ui/motion/appear';
+import { FabMenu } from '@/ui/navigation/fab-menu';
+import { TAB_BAR_OFFSET, useTabBarSpace } from '@/ui/navigation/floating-tab-bar';
+import { Button } from '@/ui/primitives/button';
 
 type DialogKind = 'create' | 'join' | null;
 

@@ -3,11 +3,12 @@ import { Card, Divider, Icon, ProgressBar, Text } from 'react-native-paper';
 
 import { ProgressRing } from '@/components/progress-ring';
 import { StreakFlame, flameTier } from '@/components/streak-flame';
-import { SwapText } from '@/components/swap-text';
 import { summarize, type DaySteps, type ProfileStats } from '@/lib/api';
 import { formatSteps } from '@/lib/dates';
 import { KCAL_PER_STEP, KM_PER_STEP, STEPS_PER_MINUTE } from '@/lib/estimates';
-import { glassCard, ringTrack, useAppTheme } from '@/theme';
+import { ringTrack, useAppTheme } from '@/theme';
+import { glassCard } from '@/theme/surfaces';
+import { SwapText } from '@/ui/motion/swap-text';
 
 const MARATHON_KM = 42.195;
 

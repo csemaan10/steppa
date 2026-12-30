@@ -2,15 +2,16 @@ import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Icon, Text } from 'react-native-paper';
 
-import { Button } from '@/components/button';
-import { FilterChip } from '@/components/filter-chip';
 import { SpendButton } from '@/components/game/spend-button';
-import { SectionHeader } from '@/components/section-header';
 import { GAP, ItemTile, useTileSize, type Lock } from '@/components/shop/item-tile';
 import type { ShopPrice } from '@/lib/api';
 import { onSale, saleMonths, SECTION_TITLES, SECTIONS, SHOP, subsections, type ShopSection, type ShopThing } from '@/lib/shop';
 import type { Choice, Picks, WorldDef } from '@/lib/world';
-import { glass, useAppTheme } from '@/theme';
+import { useAppTheme } from '@/theme';
+import { glass } from '@/theme/surfaces';
+import { Button } from '@/ui/primitives/button';
+import { FilterChip } from '@/ui/primitives/filter-chip';
+import { SectionHeader } from '@/ui/primitives/section-header';
 
 type Props = {
   def: WorldDef;

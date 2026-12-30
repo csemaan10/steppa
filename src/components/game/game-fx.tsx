@@ -13,8 +13,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
-import { gameMotion } from '@/components/game/game-motion';
 import { useAppTheme } from '@/theme';
+import { gameMotion } from '@/theme/game-motion';
 
 // ---------- Ribbon ----------
 

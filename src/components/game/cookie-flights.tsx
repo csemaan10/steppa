@@ -4,7 +4,7 @@ import { Portal } from 'react-native-paper';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { TreatIcon } from '@/components/treat-icon';
+import { TreatIcon } from '@/ui/icons/treat-icon';
 
 type Point = { x: number; y: number };
 

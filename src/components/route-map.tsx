@@ -14,11 +14,11 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle, Line, Path, Text as SvgText } from 'react-native-svg';
 
-import { popIn } from '@/components/game/game-motion';
-import { UserAvatar } from '@/components/user-avatar';
 import { isStop, latLng, type Route } from '@/lib/journeys';
 import { GEOGRAPHY, type LatLng } from '@/lib/map-geography';
 import { useAppTheme, withAlpha } from '@/theme';
+import { popIn } from '@/theme/game-motion';
+import { UserAvatar } from '@/ui/primitives/user-avatar';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);

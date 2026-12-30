@@ -2,18 +2,19 @@ import { useRef, useState, type RefObject } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Icon, Text } from 'react-native-paper';
 
-import { Button } from '@/components/button';
-import { MAGIC_COLOR, TRIP_COLOR } from '@/components/game/colors';
-import { FlagIcon } from '@/components/flag-icon';
 import { SpendButton } from '@/components/game/spend-button';
-import { EXPRESSIVE_SHAPES, GlassShape, type ExpressiveShape } from '@/components/glass-shape';
 import type { OpenPostcard } from '@/components/pet-adventures';
-import { PlaceIcon } from '@/components/place-icon';
 import { PostcardThumb, type PostcardPlace } from '@/components/postcard';
-import { SectionHeader } from '@/components/section-header';
 import { visitPlace, type VisitCard } from '@/components/visit-postcard';
 import type { Adventure, PetMate } from '@/lib/api';
 import { SKIES } from '@/lib/journeys';
+import { MAGIC_COLOR, TRIP_COLOR } from '@/theme/game-colors';
+import { glassCard } from '@/theme/surfaces';
+import { FlagIcon } from '@/ui/icons/flag-icon';
+import { PlaceIcon } from '@/ui/icons/place-icon';
+import { Button } from '@/ui/primitives/button';
+import { SectionHeader } from '@/ui/primitives/section-header';
+import { EXPRESSIVE_SHAPES, GlassShape, type ExpressiveShape } from '@/ui/surfaces/glass-shape';
 import {
   ADVENTURE_COST,
   COUNTRIES,
@@ -25,7 +26,7 @@ import {
   type Destination,
   type Place,
 } from '@/lib/pet-adventures';
-import { glassCard, useAppTheme, withAlpha } from '@/theme';
+import { useAppTheme, withAlpha } from '@/theme';
 
 /** A passport stamp's size. */
 const STAMP = 46;

@@ -1,16 +1,16 @@
-import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Icon, Text } from 'react-native-paper';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { Button } from '@/components/button';
-import { TREAT, TRICK_COLOR } from '@/components/game/colors';
 import { InkStamp } from '@/components/game/game-fx';
 import { SpendButton } from '@/components/game/spend-button';
-import { TrickIcon } from '@/components/trick-icon';
-import { TreatIcon } from '@/components/treat-icon';
 import { learnedTricks, training, TRICKS, type Trick, type TrickId } from '@/lib/world';
-import { glassCard, useAppTheme, withAlpha } from '@/theme';
+import { useAppTheme, withAlpha } from '@/theme';
+import { TREAT, TRICK_COLOR } from '@/theme/game-colors';
+import { glassCard } from '@/theme/surfaces';
+import { TreatIcon } from '@/ui/icons/treat-icon';
+import { TrickIcon } from '@/ui/icons/trick-icon';
+import { Button } from '@/ui/primitives/button';
+import { ProgressBar } from '@/ui/primitives/progress-bar';
 
 type Props = {
   /** Treats it has eaten so far. */
@@ -118,7 +118,15 @@ function TrickCard({
           </View>
         ) : state === 'learning' ? (
           <>
-            <TreatBar fraction={given / trick.treats} />
+            <ProgressBar
+              fraction={given / trick.treats}
+              color={TREAT.face}
+              trackColor={withAlpha(TREAT.face, 0.22)}
+              height={6}
+              delay={0}
+              duration={700}
+              minFill={0.03}
+            />
             <Text variant="bodySmall" style={{ color: muted }}>
               {short > 0 ? `${short} more ${short === 1 ? 'treat' : 'treats'} to go` : `${given} of ${trick.treats} treats`}
             </Text>
@@ -161,27 +169,6 @@ function TrickCard({
   );
 }
 
-/** Treats given toward the trick, in cookie colours. */
-function TreatBar({ fraction }: { fraction: number }) {
-  const fill = useSharedValue(0);
-  const trackWidth = useSharedValue(0);
-  useEffect(() => {
-    fill.set(withTiming(fraction, { duration: 700, easing: Easing.out(Easing.cubic) }));
-  }, [fill, fraction]);
-  // Slides a full-width bar in rather than growing its width, so it isn't laid out again every frame.
-  const style = useAnimatedStyle(() => ({
-    opacity: trackWidth.value ? 1 : 0,
-    transform: [{ translateX: -(1 - Math.max(fill.value, 0.03)) * trackWidth.value }],
-  }));
-  return (
-    <View
-      onLayout={(e) => trackWidth.set(e.nativeEvent.layout.width)}
-      style={[styles.track, { backgroundColor: withAlpha(TREAT.face, 0.22) }]}>
-      <Animated.View style={[styles.fill, style]} />
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   page: { gap: 12 },
   card: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 },
@@ -200,8 +187,6 @@ const styles = StyleSheet.create({
   middle: { flex: 1, gap: 4 },
   bold: { fontWeight: '700' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  track: { height: 6, borderRadius: 3, overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: 3, backgroundColor: TREAT.face },
   // Over the middle of the card, like a stamp on a form.
   stamp: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
 });

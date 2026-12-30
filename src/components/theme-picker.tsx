@@ -1,13 +1,13 @@
 import { Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
-import { Icon, Text, useTheme } from 'react-native-paper';
-import Animated, { interpolate, useAnimatedStyle } from 'react-native-reanimated';
+import { Icon, Text } from 'react-native-paper';
+import Animated from 'react-native-reanimated';
 
-import { ButtonGroup, useGlide } from '@/components/button-group';
-import { CollapsibleCard } from '@/components/collapsible-card';
-import { usePressed } from '@/hooks/use-pressed';
 import { useThemeChoice, type AppearanceMode } from '@/providers/theme-provider';
-import { PALETTES, THEME_NAMES, type ThemeName } from '@/theme';
+import { PALETTES, THEME_NAMES, type ThemeName, useAppTheme } from '@/theme';
 import { enter, leave } from '@/theme/motion';
+import { usePressScale } from '@/ui/motion/use-press-scale';
+import { ButtonGroup, useGlide } from '@/ui/primitives/button-group';
+import { CollapsibleCard } from '@/ui/surfaces/collapsible-card';
 
 const MODE_LABELS: Record<AppearanceMode, string> = { system: 'System', light: 'Light', dark: 'Dark' };
 
@@ -21,7 +21,7 @@ const checkIn = enter(0, true);
 const checkOut = leave(true);
 
 export function ThemePicker() {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const { themeName, setThemeName, mode, setMode } = useThemeChoice();
   const ring = useGlide(THEME_NAMES.indexOf(themeName));
 
@@ -71,13 +71,10 @@ function ThemeOption({
   onPress: () => void;
   onLayout: (e: LayoutChangeEvent) => void;
 }) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const palette = PALETTES[name];
   // The swatch dips while held; its name stays put.
-  const press = usePressed();
-  const dip = useAnimatedStyle(() => ({
-    transform: [{ scale: interpolate(press.pressed.value, [0, 1], [1, 0.92]) }],
-  }));
+  const press = usePressScale(0.92);
   return (
     <Pressable
       onPress={onPress}
@@ -88,7 +85,7 @@ function ThemeOption({
       accessibilityRole="radio"
       accessibilityState={{ selected }}
       accessibilityLabel={`${palette.label} theme`}>
-      <Animated.View style={[styles.slot, dip]}>
+      <Animated.View style={[styles.slot, press.scale]}>
         <View style={[styles.swatch, { backgroundColor: palette.swatch }]}>
           {selected ? (
             <Animated.View entering={checkIn} exiting={checkOut}>

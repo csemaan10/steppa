@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { Card, HelperText, List, Switch, useTheme } from 'react-native-paper';
+import { Card, HelperText, List, Switch } from 'react-native-paper';
 
-import { Collapsible } from '@/components/collapsible';
 import { useAppLock } from '@/providers/app-lock-provider';
-import { glassCard } from '@/theme';
+import { useAppTheme } from '@/theme';
+import { glassCard } from '@/theme/surfaces';
+import { Collapsible } from '@/ui/surfaces/collapsible';
 
 export function AppLockCard() {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const { enabled, setEnabled } = useAppLock();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

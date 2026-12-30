@@ -1,21 +1,15 @@
 import { useEffect, useRef, useState, type ComponentProps } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Card, IconButton, Text, useTheme } from 'react-native-paper';
-import Animated, {
-  interpolate,
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withSpring,
-  withTiming,
-} from 'react-native-reanimated';
+import { Card, IconButton, Text } from 'react-native-paper';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 
-import { SwapText } from '@/components/swap-text';
-import { usePressed } from '@/hooks/use-pressed';
 import { activeAverage, getMonthSteps, type DaySteps } from '@/lib/api';
 import { addDays, formatSteps, toDayKey } from '@/lib/dates';
-import { glassCard } from '@/theme';
+import { useAppTheme } from '@/theme';
 import { motion } from '@/theme/motion';
+import { glassCard } from '@/theme/surfaces';
+import { SwapText } from '@/ui/motion/swap-text';
+import { usePressScale } from '@/ui/motion/use-press-scale';
 
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
@@ -42,7 +36,7 @@ type Props = { userId: string; goal: number };
  * its days in with a slight rise, and the title and totals crossfade.
  */
 export function MonthCard({ userId, goal }: Props) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const reduceMotion = useReducedMotion();
   const now = new Date();
   const [cursor, setCursor] = useState({ year: now.getFullYear(), month: now.getMonth() });
@@ -270,10 +264,9 @@ type DipProps = ComponentProps<typeof IconButton> & { iconStyle?: ComponentProps
  * `iconStyle` animates the button inside the dip, e.g. to turn the chevron.
  */
 function DipIconButton({ iconStyle, ...props }: DipProps) {
-  const press = usePressed();
-  const dip = useAnimatedStyle(() => ({ transform: [{ scale: interpolate(press.pressed.value, [0, 1], [1, 0.92]) }] }));
+  const press = usePressScale(0.92);
   return (
-    <Animated.View style={dip}>
+    <Animated.View style={press.scale}>
       <Animated.View style={iconStyle}>
         <IconButton {...props} onPressIn={press.onPressIn} onPressOut={press.onPressOut} />
       </Animated.View>

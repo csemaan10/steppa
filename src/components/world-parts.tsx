@@ -12,13 +12,12 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { Button } from '@/components/button';
-import { usePressed } from '@/hooks/use-pressed';
 import { choiceLevel, LEVELS, MAX_LEVEL, stageOf, unlockAt, type Choice, type Slot, type Unlock, type WorldDef } from '@/lib/world';
-import { glass, glassCard, useAppTheme, withAlpha } from '@/theme';
-
-/** Material's standard easing, for things appearing and leaving. */
-const STANDARD = Easing.bezier(0.2, 0, 0, 1);
+import { useAppTheme, withAlpha } from '@/theme';
+import { glass, glassCard } from '@/theme/surfaces';
+import { easing } from '@/theme/tokens';
+import { usePressed } from '@/ui/motion/use-pressed';
+import { Button } from '@/ui/primitives/button';
 
 /** 10K, 250K, 1.5M. */
 export function shortSteps(steps: number): string {
@@ -84,7 +83,7 @@ function ChoiceChip({
   const { pressed, onPressIn, onPressOut } = usePressed();
   const on = useSharedValue(selected ? 1 : 0);
   useEffect(() => {
-    on.set(withTiming(selected ? 1 : 0, { duration: 150, easing: STANDARD }));
+    on.set(withTiming(selected ? 1 : 0, { duration: 150, easing: easing.standard }));
   }, [on, selected]);
 
   // Worked out here: plain functions like withAlpha can't be called from the UI thread.

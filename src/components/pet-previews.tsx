@@ -1,20 +1,21 @@
 import { StyleSheet, View } from 'react-native';
 import { Card, Icon, Text } from 'react-native-paper';
 
-import { Button } from '@/components/button';
-import { TREAT, TRICK_COLOR } from '@/components/game/colors';
-import { ProgressBar } from '@/components/journey-parts';
 import type { OpenPostcard } from '@/components/pet-adventures';
-import { PlaceIcon } from '@/components/place-icon';
-import { PressableScale } from '@/components/pressable-scale';
-import { PreviewCard } from '@/components/preview-card';
-import { TrickIcon } from '@/components/trick-icon';
 import { MilestoneList, shortSteps } from '@/components/world-parts';
 import type { Adventure } from '@/lib/api';
 import { formatSteps } from '@/lib/dates';
 import { SKIES } from '@/lib/journeys';
 import type { Page } from '@/lib/passport';
 import { placeFor, PLACES, type Place } from '@/lib/pet-adventures';
+import { TREAT, TRICK_COLOR } from '@/theme/game-colors';
+import { glass, glassCard } from '@/theme/surfaces';
+import { PlaceIcon } from '@/ui/icons/place-icon';
+import { TrickIcon } from '@/ui/icons/trick-icon';
+import { Button } from '@/ui/primitives/button';
+import { PressableScale } from '@/ui/primitives/pressable-scale';
+import { ProgressBar } from '@/ui/primitives/progress-bar';
+import { PreviewCard } from '@/ui/surfaces/preview-card';
 import {
   describeUnlock,
   learnedTricks,
@@ -29,7 +30,7 @@ import {
   type Unlock,
   type WorldDef,
 } from '@/lib/world';
-import { glass, glassCard, useAppTheme, withAlpha } from '@/theme';
+import { useAppTheme, withAlpha } from '@/theme';
 
 /** A card's title, with a count on the right. */
 function Head({ title, note }: { title: string; note: string }) {

@@ -16,12 +16,12 @@ import Svg, { Path } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { FollowBody, PetBody, PetEffects, PetTarget, type PetPlay } from '@/components/pet-play';
-import { WORLD_HEIGHT, WORLD_WIDTH, type Layer, type Motion, type WorldArt } from '@/lib/world';
 import type { Shape } from '@/lib/scene-art';
+import { WORLD_HEIGHT, WORLD_WIDTH, type Layer, type Motion, type WorldArt } from '@/lib/world';
+import { easing } from '@/theme/tokens';
 
-/** The crossfade when the world changes: Material's standard easing, short. */
+/** The crossfade when the world changes, on the standard easing. */
 const FADE = 250;
-const STANDARD = Easing.bezier(0.2, 0, 0, 1);
 const VIEW_BOX = `0 0 ${WORLD_WIDTH} ${WORLD_HEIGHT}`;
 
 type Props = {
@@ -157,7 +157,7 @@ function FadeFrame({
   useEffect(() => {
     if (!fadeIn) return;
     opacity.set(
-      withTiming(1, { duration: FADE, easing: STANDARD }, (finished) => {
+      withTiming(1, { duration: FADE, easing: easing.standard }, (finished) => {
         if (finished) scheduleOnRN(onShown);
       })
     );

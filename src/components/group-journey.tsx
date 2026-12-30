@@ -5,18 +5,20 @@ import { ActivityIndicator, Card, Text } from 'react-native-paper';
 import Animated, { LayoutAnimationConfig, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Appear } from '@/components/appear';
 import { TrophyIcon } from '@/components/award-icons';
-import { Button } from '@/components/button';
-import { FlagIcon } from '@/components/flag-icon';
-import { Chip, PostcardCollection, ProgressBar } from '@/components/journey-parts';
+import { Chip, PostcardCollection } from '@/components/journey-parts';
 import { JourneyScene, type Person } from '@/components/journey-scene';
-import { PlaceIcon } from '@/components/place-icon';
 import { PostcardModal } from '@/components/postcard';
 import { mapHeightFor, RouteMap } from '@/components/route-map';
-import { SectionHeader } from '@/components/section-header';
-import { UserAvatar } from '@/components/user-avatar';
 import { useLoader } from '@/hooks/use-loader';
+import { glassCard } from '@/theme/surfaces';
+import { FlagIcon } from '@/ui/icons/flag-icon';
+import { PlaceIcon } from '@/ui/icons/place-icon';
+import { Appear } from '@/ui/motion/appear';
+import { Button } from '@/ui/primitives/button';
+import { ProgressBar } from '@/ui/primitives/progress-bar';
+import { SectionHeader } from '@/ui/primitives/section-header';
+import { UserAvatar } from '@/ui/primitives/user-avatar';
 import {
   endGroupJourney,
   getGroupJourney,
@@ -39,7 +41,7 @@ import {
   type Route,
   type Stop,
 } from '@/lib/journeys';
-import { glassCard, useAppTheme, withAlpha } from '@/theme';
+import { useAppTheme, withAlpha } from '@/theme';
 import { enter, layoutMove } from '@/theme/motion';
 
 type Props = {

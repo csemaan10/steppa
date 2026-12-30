@@ -2,12 +2,12 @@ import { Modal, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Text } from 'react-native-paper';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
-import { Button } from '@/components/button';
-import { MAGIC_COLOR, TRIP_COLOR } from '@/components/game/colors';
 import { InkStamp, Ribbon, SparkleBurst, Sunburst } from '@/components/game/game-fx';
-import { popIn, riseIn } from '@/components/game/game-motion';
 import type { Destination } from '@/lib/pet-adventures';
 import type { Souvenir } from '@/lib/world';
+import { MAGIC_COLOR, TRIP_COLOR } from '@/theme/game-colors';
+import { popIn, riseIn } from '@/theme/game-motion';
+import { Button } from '@/ui/primitives/button';
 
 const CARD = 148;
 /** The beats, in ms: the card pops up, the ribbon unfurls, it's stamped, then the words and buttons. */

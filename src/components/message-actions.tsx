@@ -3,10 +3,10 @@ import { List, Modal, Portal, Text } from 'react-native-paper';
 import Animated, { FadeIn, interpolate, useAnimatedStyle, useReducedMotion, ZoomIn } from 'react-native-reanimated';
 
 import { REACTION_EMOJI, REACTION_KEYS } from '@/components/message-reactions';
-import { usePressed } from '@/hooks/use-pressed';
 import type { ReactionKey } from '@/lib/api';
 import { useAppTheme } from '@/theme';
 import { enter, motion } from '@/theme/motion';
+import { usePressed } from '@/ui/motion/use-pressed';
 
 export type MessageAction = { icon: string; label: string; destructive?: boolean; onPress: () => void };
 

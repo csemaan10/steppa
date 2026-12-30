@@ -6,23 +6,16 @@ import { Alert, RefreshControl, ScrollView, StyleSheet, useWindowDimensions, Vie
 import { ActivityIndicator, Appbar, Card, Text } from 'react-native-paper';
 import Animated from 'react-native-reanimated';
 
-import { Appear } from '@/components/appear';
-import { Button } from '@/components/button';
-import { FlagIcon } from '@/components/flag-icon';
-import { useTabBarSpace } from '@/components/floating-tab-bar';
 import { useCookieFlights } from '@/components/game/cookie-flights';
 import { useGameToast } from '@/components/game/game-toast';
 import { LevelUp } from '@/components/game/level-up';
 import { SouvenirReveal } from '@/components/game/souvenir-reveal';
 import { TreatCounter } from '@/components/game/treat-counter';
-import { GlassAction } from '@/components/glass-action';
 import { PetPostcardModal, type OpenPostcard } from '@/components/pet-adventures';
 import { PetCreator } from '@/components/pet-creator';
-import { PlaceIcon } from '@/components/place-icon';
 import { usePetPlay } from '@/components/pet-play';
 import { AdventuresPreview, LooksPreview, MilestonesPreview, TricksPreview } from '@/components/pet-previews';
 import { NewTreatsCard, TreatsSheet } from '@/components/pet-treats';
-import { TreatIcon } from '@/components/treat-icon';
 import { TrickMenu } from '@/components/pet-tricks';
 import { StageBadge, worldTitle } from '@/components/world-parts';
 import { WorldScene } from '@/components/world-scene';
@@ -30,6 +23,15 @@ import { useKeyboardSpace } from '@/hooks/use-keyboard-space';
 import { useLoader } from '@/hooks/use-loader';
 import { useScreenFocused } from '@/hooks/use-screen-focused';
 import { useWorldEditor } from '@/hooks/use-world-editor';
+import { glass, glassCard } from '@/theme/surfaces';
+import { spacing } from '@/theme/tokens';
+import { FlagIcon } from '@/ui/icons/flag-icon';
+import { PlaceIcon } from '@/ui/icons/place-icon';
+import { TreatIcon } from '@/ui/icons/treat-icon';
+import { Appear } from '@/ui/motion/appear';
+import { useTabBarSpace } from '@/ui/navigation/floating-tab-bar';
+import { Button } from '@/ui/primitives/button';
+import { GlassAction } from '@/ui/surfaces/glass-action';
 import {
   claimKeepsakes,
   claimTreats,
@@ -77,7 +79,7 @@ import {
   type Visitor,
 } from '@/lib/world';
 import { useUserId } from '@/providers/auth-provider';
-import { glass, glassCard, screenBackground, transparentHeader, useAppTheme } from '@/theme';
+import { screenBackground, transparentHeader, useAppTheme } from '@/theme';
 
 /** The scene never takes more than this share of the screen's height, so there's room below it. */
 const SCENE_SHARE = 0.42;
@@ -711,7 +713,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   message: { textAlign: 'center' },
-  content: { padding: 16, gap: 12 },
+  content: { padding: spacing.lg, gap: spacing.md },
   // Over the scene's top-right corner, like a game's HUD.
   treats: { marginRight: 8 },
   sceneCard: { alignSelf: 'center' },

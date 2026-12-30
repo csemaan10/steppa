@@ -1,15 +1,16 @@
 import { useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Card, Icon, Text } from 'react-native-paper';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import { CharacterCanvas } from '@/components/character/character-canvas';
-import { openCharacterFrom } from '@/components/expand-transition';
-import { usePressed } from '@/hooks/use-pressed';
 import type { Profile } from '@/lib/api';
 import { hashString, LABELS, normalizeLook } from '@/lib/character';
 import { rememberLook, useRememberedLook } from '@/lib/look-store';
-import { glassCard, useAppTheme } from '@/theme';
+import { useAppTheme } from '@/theme';
+import { glassCard } from '@/theme/surfaces';
+import { usePressScale } from '@/ui/motion/use-press-scale';
+import { openCharacterFrom } from '@/ui/surfaces/expand-transition';
 
 /** Settings card showing your podium character; tapping it opens the editor out of the card. */
 export function CharacterCard({ profile }: { profile: Profile }) {
@@ -19,8 +20,7 @@ export function CharacterCard({ profile }: { profile: Profile }) {
   const look = edited ?? normalizeLook(profile.podium_character, profile.id);
   const seed = (hashString(profile.id) % 1000) / 1000;
   const pets = look.pets.length ? ` · ${look.pets.length === 1 ? LABELS[look.pets[0]!] : `${look.pets.length} pets`}` : '';
-  const { pressed, onPressIn, onPressOut } = usePressed();
-  const dip = useAnimatedStyle(() => ({ transform: [{ scale: 1 - pressed.value * 0.02 }] }));
+  const { onPressIn, onPressOut, scale: dip } = usePressScale(0.98);
 
   function open() {
     // The editor starts from this look, so it opens with the character already drawn.

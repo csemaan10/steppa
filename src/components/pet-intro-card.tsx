@@ -4,8 +4,6 @@ import { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Card, Text } from 'react-native-paper';
 
-import { Appear } from '@/components/appear';
-import { Button } from '@/components/button';
 import { usePetPlay } from '@/components/pet-play';
 import { WorldScene } from '@/components/world-scene';
 import { useScreenFocused } from '@/hooks/use-screen-focused';
@@ -13,7 +11,10 @@ import type { Profile } from '@/lib/api';
 import { hashString } from '@/lib/character';
 import { timeOfDay } from '@/lib/scene-art';
 import { drawWorld, WORLDS, type KindPicks } from '@/lib/world';
-import { glassCard, useAppTheme } from '@/theme';
+import { useAppTheme } from '@/theme';
+import { glassCard } from '@/theme/surfaces';
+import { Appear } from '@/ui/motion/appear';
+import { Button } from '@/ui/primitives/button';
 
 const SEEN_KEY = 'steppa:pet-intro-seen';
 /** The panel shows the bottom of the yard: the pet and the ground it stands on. */

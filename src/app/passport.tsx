@@ -4,9 +4,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { ActivityIndicator, Appbar, Text } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Appear } from '@/components/appear';
 import { SouvenirReveal } from '@/components/game/souvenir-reveal';
-import { GlassBackAction } from '@/components/glass-action';
 import { PassportPage } from '@/components/passport';
 import { worldTitle } from '@/components/world-parts';
 import { useLoader } from '@/hooks/use-loader';
@@ -16,6 +14,9 @@ import { keepsakeNamed, passportPages } from '@/lib/passport';
 import { WORLDS } from '@/lib/world';
 import { useUserId } from '@/providers/auth-provider';
 import { screenBackground, transparentHeader, useAppTheme } from '@/theme';
+import { spacing } from '@/theme/tokens';
+import { Appear } from '@/ui/motion/appear';
+import { GlassBackAction } from '@/ui/surfaces/glass-action';
 
 /**
  * Your pet's passport: a page for each country, stamped wherever it has been on a trip. A full page
@@ -103,7 +104,7 @@ export default function PassportScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  content: { padding: 16, paddingTop: 8, gap: 12 },
+  content: { padding: spacing.lg, paddingTop: spacing.sm, gap: spacing.md },
   intro: { gap: 4, paddingHorizontal: 4, paddingBottom: 4 },
   bold: { fontWeight: '700' },
 });

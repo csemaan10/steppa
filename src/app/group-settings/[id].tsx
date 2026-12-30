@@ -5,14 +5,16 @@ import { ActivityIndicator, Appbar, Card, HelperText, IconButton, Text, TextInpu
 import Animated, { interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Appear } from '@/components/appear';
-import { Button } from '@/components/button';
-import { GlassAction, GlassBackAction } from '@/components/glass-action';
-import { GROUP_ICONS, GroupAvatar } from '@/components/group-avatar';
-import { SwapText } from '@/components/swap-text';
-import { UserAvatar } from '@/components/user-avatar';
-import { usePressed } from '@/hooks/use-pressed';
 import { useLoader } from '@/hooks/use-loader';
+import { glassCard } from '@/theme/surfaces';
+import { spacing } from '@/theme/tokens';
+import { Appear } from '@/ui/motion/appear';
+import { SwapText } from '@/ui/motion/swap-text';
+import { usePressScale } from '@/ui/motion/use-press-scale';
+import { Button } from '@/ui/primitives/button';
+import { GROUP_ICONS, GroupAvatar } from '@/ui/primitives/group-avatar';
+import { UserAvatar } from '@/ui/primitives/user-avatar';
+import { GlassAction, GlassBackAction } from '@/ui/surfaces/glass-action';
 import {
   deleteGroup,
   getGroup,
@@ -24,7 +26,7 @@ import {
   type LeaderboardRow,
 } from '@/lib/api';
 import { useUserId } from '@/providers/auth-provider';
-import { avatarColors, glassCard, screenBackground, transparentHeader, useAppTheme } from '@/theme';
+import { avatarColors, screenBackground, transparentHeader, useAppTheme } from '@/theme';
 import { layoutMove, leave, motion } from '@/theme/motion';
 
 export default function GroupSettingsScreen() {
@@ -292,12 +294,11 @@ type ChoiceProps = {
  * fades in as it settles onto it (and out of the one that was picked before).
  */
 function Choice({ selected, onPress, accessibilityLabel, ringStyle, children }: ChoiceProps) {
-  const press = usePressed();
+  const press = usePressScale(0.92);
   const on = useSharedValue(selected ? 1 : 0);
   useEffect(() => {
     on.set(withSpring(selected ? 1 : 0, motion.snappy));
   }, [on, selected]);
-  const dip = useAnimatedStyle(() => ({ transform: [{ scale: 1 - press.pressed.value * 0.08 }] }));
   const ring = useAnimatedStyle(() => ({
     opacity: on.value,
     transform: [{ scale: interpolate(on.value, [0, 1], [1.12, 1]) }],
@@ -309,7 +310,7 @@ function Choice({ selected, onPress, accessibilityLabel, ringStyle, children }: 
       onPressOut={press.onPressOut}
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ selected }}
-      style={dip}>
+      style={press.scale}>
       {children}
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, ringStyle, ring]} />
     </AnimatedPressable>
@@ -321,7 +322,7 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  content: { padding: 16, gap: 12 },
+  content: { padding: spacing.lg, gap: spacing.md },
   preview: { alignItems: 'center', gap: 8, marginBottom: 4 },
   section: { gap: 12 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

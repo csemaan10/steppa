@@ -9,23 +9,25 @@ import { AccountCard } from '@/components/account-card';
 import { AppLockCard } from '@/components/app-lock-card';
 import { BackgroundSyncCard } from '@/components/background-sync-card';
 import { BlockedUsersCard } from '@/components/blocked-users-card';
-import { useGlide } from '@/components/button-group';
 import { CharacterCard } from '@/components/character/character-card';
-import { Collapsible } from '@/components/collapsible';
-import { CollapsibleSection } from '@/components/collapsible-section';
-import { GlassBackAction } from '@/components/glass-action';
 import { NotificationsCard } from '@/components/notifications-card';
-import { PressableScale } from '@/components/pressable-scale';
-import { SectionHeader } from '@/components/section-header';
 import { RingStylePicker } from '@/components/ring-style-picker';
 import { StepCheckCard } from '@/components/step-check-card';
 import { ThemePicker } from '@/components/theme-picker';
-import { AVATAR_ICONS, UserAvatar } from '@/components/user-avatar';
 import { useLoader } from '@/hooks/use-loader';
 import { getProfile, updateProfile, type Profile } from '@/lib/api';
 import { useUserId } from '@/providers/auth-provider';
-import { avatarColors, glassCard, screenBackground, transparentHeader, useAppTheme } from '@/theme';
+import { avatarColors, screenBackground, transparentHeader, useAppTheme } from '@/theme';
 import { enter } from '@/theme/motion';
+import { glassCard } from '@/theme/surfaces';
+import { spacing } from '@/theme/tokens';
+import { useGlide } from '@/ui/primitives/button-group';
+import { PressableScale } from '@/ui/primitives/pressable-scale';
+import { SectionHeader } from '@/ui/primitives/section-header';
+import { AVATAR_ICONS, UserAvatar } from '@/ui/primitives/user-avatar';
+import { Collapsible } from '@/ui/surfaces/collapsible';
+import { CollapsibleSection } from '@/ui/surfaces/collapsible-section';
+import { GlassBackAction } from '@/ui/surfaces/glass-action';
 
 export default function SettingsScreen() {
   const theme = useAppTheme();
@@ -256,7 +258,7 @@ function SettingsForm({ profile, userId }: { profile: Profile; userId: string })
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  content: { padding: 16, gap: 12 },
+  content: { padding: spacing.lg, gap: spacing.md },
   rest: { gap: 12 },
   preview: { alignItems: 'center', gap: 8, marginBottom: 4 },
   section: { gap: 12 },

@@ -4,13 +4,13 @@ import { Text } from 'react-native-paper';
 import Animated, { Easing, FadeIn, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
-import { Button } from '@/components/button';
 import { NewBadge, Ribbon, SparkleBurst, Sunburst } from '@/components/game/game-fx';
-import { gameMotion, riseIn } from '@/components/game/game-motion';
 import { formatSteps } from '@/lib/dates';
 import { rewardsBetween, type Reward } from '@/lib/shop';
 import { LEVELS, type WorldDef } from '@/lib/world';
 import { useAppTheme } from '@/theme';
+import { gameMotion, riseIn } from '@/theme/game-motion';
+import { Button } from '@/ui/primitives/button';
 
 const MEDAL = 132;
 /** Reward cards shown; any more are counted underneath. */

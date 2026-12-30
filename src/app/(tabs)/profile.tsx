@@ -4,9 +4,6 @@ import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 're
 import { Appbar, Card, Text } from 'react-native-paper';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 
-import { GlassAction } from '@/components/glass-action';
-import { UserAvatar } from '@/components/user-avatar';
-import { useTabBarSpace } from '@/components/floating-tab-bar';
 import { MonthCard } from '@/components/month-card';
 import { LifetimeCard, StepsOverviewCard, StreakCard } from '@/components/profile-stats';
 import { TrophyCase } from '@/components/trophy-case';
@@ -19,8 +16,13 @@ import { formatSteps } from '@/lib/dates';
 import { wrappedYear } from '@/lib/wrapped';
 import { useWrappedDismissed } from '@/lib/wrapped-dismiss';
 import { useUserId } from '@/providers/auth-provider';
-import { glassCard, screenBackground, transparentHeader, useAppTheme } from '@/theme';
+import { screenBackground, transparentHeader, useAppTheme } from '@/theme';
 import { enter } from '@/theme/motion';
+import { glassCard } from '@/theme/surfaces';
+import { spacing } from '@/theme/tokens';
+import { useTabBarSpace } from '@/ui/navigation/floating-tab-bar';
+import { UserAvatar } from '@/ui/primitives/user-avatar';
+import { GlassAction } from '@/ui/surfaces/glass-action';
 
 /**
  * One of the page's blocks, rising in once in a short top-to-bottom stagger when the profile loads.
@@ -134,7 +136,7 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: { padding: 16, gap: 12 },
+  content: { padding: spacing.lg, gap: spacing.md },
   header: { alignItems: 'center', gap: 6, marginBottom: 12 },
   rest: { gap: 12 },
 });

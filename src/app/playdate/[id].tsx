@@ -4,22 +4,23 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { ActivityIndicator, Appbar, Text } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Appear } from '@/components/appear';
-import { Button } from '@/components/button';
 import { useCookieFlights } from '@/components/game/cookie-flights';
 import { useGameToast } from '@/components/game/game-toast';
 import { TreatCounter } from '@/components/game/treat-counter';
-import { GlassBackAction } from '@/components/glass-action';
+import { PHOTO_FEET, PHOTO_SIZE } from '@/components/pet-adventures';
 import { PlaydateScene, usePlaydate } from '@/components/playdate-scene';
 import { worldTitle } from '@/components/world-parts';
 import { useLoader } from '@/hooks/use-loader';
 import { getMateWorld, getProfile, getTreats, getWorld, giveTreat, lastTreatGiven, type Treats } from '@/lib/api';
-import { PHOTO_FEET, PHOTO_SIZE } from '@/components/pet-adventures';
 import { timeOfDay } from '@/lib/scene-art';
 import { levelOf, stageOf, WORLDS, type KindPicks } from '@/lib/world';
 import { useUserId } from '@/providers/auth-provider';
 import { screenBackground, transparentHeader, useAppTheme } from '@/theme';
-import { TreatIcon, treatButtonIcon } from '@/components/treat-icon';
+import { spacing } from '@/theme/tokens';
+import { TreatIcon, treatButtonIcon } from '@/ui/icons/treat-icon';
+import { Appear } from '@/ui/motion/appear';
+import { Button } from '@/ui/primitives/button';
+import { GlassBackAction } from '@/ui/surfaces/glass-action';
 
 function sameDay(a: Date, b: Date): boolean {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
@@ -210,7 +211,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 },
   message: { textAlign: 'center' },
-  content: { alignItems: 'center', gap: 16, paddingHorizontal: 16, paddingTop: 8 },
+  content: { alignItems: 'center', gap: spacing.lg, paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
   names: { alignItems: 'center', gap: 2 },
   bold: { fontWeight: '800' },
   actions: { flexDirection: 'row', gap: 8 },

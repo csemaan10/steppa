@@ -2,10 +2,11 @@ import { useRef, type ReactNode } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { ProgressBar, Text } from 'react-native-paper';
 
-import type { Rect } from '@/components/expanding-card';
-import { PressableScale } from '@/components/pressable-scale';
-import { SwapText } from '@/components/swap-text';
-import { glassCard, useAppTheme } from '@/theme';
+import { useAppTheme } from '@/theme';
+import { glassCard } from '@/theme/surfaces';
+import { SwapText } from '@/ui/motion/swap-text';
+import { PressableScale } from '@/ui/primitives/pressable-scale';
+import type { Rect } from '@/ui/surfaces/expanding-card';
 
 type Props = {
   label: string;

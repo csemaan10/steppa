@@ -13,13 +13,13 @@ import Svg, { Path } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { WORLD_WIDTH, type PetSpot, type TrickId } from '@/lib/world';
+import { easing } from '@/theme/tokens';
 
 // Everything eases in and out, like the rest of the app's motion: a hop rises fast and falls under
 // gravity, with no spring overshoot or bounce.
 const UP = Easing.out(Easing.quad);
 const DOWN = Easing.in(Easing.quad);
 const SWING = Easing.inOut(Easing.sin);
-const STANDARD = Easing.bezier(0.2, 0, 0, 1);
 const HEART = '#FF6F91';
 
 /** The tap reactions, taken in turn. */
@@ -171,8 +171,8 @@ export function usePetPlay(spot: PetSpot | undefined, { tricks = [], says = [] }
     if (reaction === 'turn') {
       turn.set(
         withSequence(
-          withTiming(-1, { duration: 260, easing: STANDARD }),
-          withDelay(260, withTiming(1, { duration: 260, easing: STANDARD }))
+          withTiming(-1, { duration: 260, easing: easing.standard }),
+          withDelay(260, withTiming(1, { duration: 260, easing: easing.standard }))
         )
       );
     }
@@ -185,7 +185,7 @@ export function usePetPlay(spot: PetSpot | undefined, { tricks = [], says = [] }
   function holdStart() {
     if (!spot || stroking.current) return;
     busy(3000);
-    squish.set(withTiming(1, { duration: 220, easing: STANDARD }));
+    squish.set(withTiming(1, { duration: 220, easing: easing.standard }));
     joy.set(withTiming(1, { duration: 120 }));
     say(spot.sounds[0]);
     hearts(1);
@@ -196,7 +196,7 @@ export function usePetPlay(spot: PetSpot | undefined, { tricks = [], says = [] }
     if (!stroking.current) return;
     clearInterval(stroking.current);
     stroking.current = null;
-    squish.set(withTiming(0, { duration: 260, easing: STANDARD }));
+    squish.set(withTiming(0, { duration: 260, easing: easing.standard }));
     joy.set(withDelay(250, withTiming(0, { duration: 160 })));
   }
 
@@ -255,7 +255,7 @@ export function usePetPlay(spot: PetSpot | undefined, { tricks = [], says = [] }
     const room = spot.bowl ? 0.15 : 1;
     // Rolls and dashes head for whichever side has more room.
     const dir = spot.box[0] + spot.box[2] / 2 < WORLD_WIDTH / 2 ? 1 : -1;
-    const ease = { easing: STANDARD };
+    const ease = { easing: easing.standard };
     switch (trick) {
       case 'sit':
         squish.set(
@@ -397,7 +397,9 @@ export function usePetPlay(spot: PetSpot | undefined, { tricks = [], says = [] }
       )
     );
     later(flight - LEAP_UP - 150, () =>
-      squish.set(withSequence(withTiming(0.8, { duration: 150, easing: STANDARD }), withTiming(0, { duration: 110, easing: UP })))
+      squish.set(
+        withSequence(withTiming(0.8, { duration: 150, easing: easing.standard }), withTiming(0, { duration: 110, easing: UP }))
+      )
     );
     later(flight - LEAP_UP, () => jump(spot.box[3] * leap));
   }
@@ -427,7 +429,7 @@ export function usePetPlay(spot: PetSpot | undefined, { tricks = [], says = [] }
       withTiming(-dir * far, { duration: 260, easing: SWING }),
       withTiming(-dir * far * 0.3, { duration: 220, easing: SWING }),
     ]);
-    slide.set(withDelay(ROPE_IN, withSequence(...pulls, withTiming(0, { duration: 320, easing: STANDARD }))));
+    slide.set(withDelay(ROPE_IN, withSequence(...pulls, withTiming(0, { duration: 320, easing: easing.standard }))));
     const leans = [0, 1, 2].flatMap(() => [
       withTiming(-dir * 8, { duration: 260, easing: SWING }),
       withTiming(-dir * 2, { duration: 220, easing: SWING }),
@@ -490,8 +492,8 @@ export function usePetPlay(spot: PetSpot | undefined, { tricks = [], says = [] }
     if (spot.bowl) {
       roll.set(
         withSequence(
-          withTiming(360, { duration: 700, easing: STANDARD }),
-          withTiming(720, { duration: 700, easing: STANDARD }),
+          withTiming(360, { duration: 700, easing: easing.standard }),
+          withTiming(720, { duration: 700, easing: easing.standard }),
           withTiming(0, { duration: 0 })
         )
       );
@@ -582,15 +584,15 @@ export function usePetPlay(spot: PetSpot | undefined, { tricks = [], says = [] }
         // Nose down, paws going, earth flying out behind.
         tilt.set(
           withSequence(
-            withTiming(dir * 12, { duration: 200, easing: STANDARD }),
+            withTiming(dir * 12, { duration: 200, easing: easing.standard }),
             ...Array.from({ length: 6 }, (_, i) => withTiming(dir * (i % 2 ? 12 : 16), { duration: 120, easing: SWING })),
-            withTiming(0, { duration: 240, easing: STANDARD })
+            withTiming(0, { duration: 240, easing: easing.standard })
           )
         );
         squish.set(
           withSequence(
-            withTiming(0.5, { duration: 200, easing: STANDARD }),
-            withDelay(720, withTiming(0, { duration: 240, easing: STANDARD }))
+            withTiming(0.5, { duration: 200, easing: easing.standard }),
+            withDelay(720, withTiming(0, { duration: 240, easing: easing.standard }))
           )
         );
         for (let i = 0; i < 4; i++) later(220 + i * 180, () => add({ kind: 'dirt', dir: -dir }));
@@ -604,7 +606,7 @@ export function usePetPlay(spot: PetSpot | undefined, { tricks = [], says = [] }
         const far = 34 * (spot.bowl ? 0.15 : 1);
         squish.set(
           withSequence(
-            withTiming(0.9, { duration: 260, easing: STANDARD }),
+            withTiming(0.9, { duration: 260, easing: easing.standard }),
             withDelay(440, withTiming(0, { duration: 120, easing: UP }))
           )
         );
@@ -620,8 +622,8 @@ export function usePetPlay(spot: PetSpot | undefined, { tricks = [], says = [] }
           jump(h * 0.2 * small);
           slide.set(
             withSequence(
-              withTiming(dir * far, { duration: 380, easing: STANDARD }),
-              withDelay(500, withTiming(0, { duration: 600, easing: STANDARD }))
+              withTiming(dir * far, { duration: 380, easing: easing.standard }),
+              withDelay(500, withTiming(0, { duration: 600, easing: easing.standard }))
             )
           );
         });

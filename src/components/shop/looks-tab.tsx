@@ -2,13 +2,14 @@ import { Fragment, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Icon, Text } from 'react-native-paper';
 
-import { Button } from '@/components/button';
-import { PressableScale } from '@/components/pressable-scale';
-import { SectionHeader } from '@/components/section-header';
-import { GAP, ItemTile, solidFill, stepsLock, useTileSize } from '@/components/shop/item-tile';
+import { GAP, ItemTile, stepsLock, useTileSize } from '@/components/shop/item-tile';
 import { shortSteps } from '@/components/world-parts';
 import { destinationNamed } from '@/lib/pet-adventures';
 import { isFresh, type Fresh } from '@/lib/shop';
+import { glass, solidFill } from '@/theme/surfaces';
+import { Button } from '@/ui/primitives/button';
+import { PressableScale } from '@/ui/primitives/pressable-scale';
+import { SectionHeader } from '@/ui/primitives/section-header';
 import {
   choiceLevel,
   COLOURABLE_SLOTS,
@@ -20,7 +21,7 @@ import {
   type Slot,
   type WorldDef,
 } from '@/lib/world';
-import { glass, useAppTheme, withAlpha } from '@/theme';
+import { useAppTheme, withAlpha } from '@/theme';
 
 /** Who your pet is rather than what it wears: set in PetIdentity, with its name, not in the wardrobe. */
 export const IDENTITY_SLOTS = ['species'];
@@ -389,7 +390,7 @@ function ColourPicker({
 }) {
   const theme = useAppTheme();
   return (
-    <View style={[glass(theme, 'card'), styles.colours]}>
+    <View style={[glass(theme), styles.colours]}>
       <View style={styles.coloursHead}>
         <Text variant="titleSmall" numberOfLines={1} style={[styles.bold, styles.flex]}>
           {`${label} colour`}
