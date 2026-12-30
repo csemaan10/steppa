@@ -1,5 +1,5 @@
 import { DarkTheme as NavDark, DefaultTheme as NavLight, type Theme } from 'expo-router';
-import { Platform, StyleSheet, type ViewStyle } from 'react-native';
+import { Platform, type ViewStyle } from 'react-native';
 import { configureFonts, MD3DarkTheme, MD3LightTheme, useTheme, type MD3Theme } from 'react-native-paper';
 
 import { PALETTES, type ThemeName } from '@/theme/palettes';
@@ -13,8 +13,7 @@ export type AppTheme = MD3Theme & {
   blobs: [string, string, string];
 };
 
-// Some Android OEM system fonts (OnePlus, Oppo, Xiaomi...) measure bold text with the regular face,
-// then clip its last letters when drawing. Naming the family outright makes the two agree.
+// Some OEM system fonts measure bold with the regular face and clip it; naming the family fixes that.
 const fonts = Platform.OS === 'android' ? configureFonts({ config: { fontFamily: 'Roboto' } }) : MD3LightTheme.fonts;
 
 export function buildTheme(name: ThemeName, dark: boolean): AppTheme {
@@ -108,9 +107,8 @@ export function withAlpha(color: string, alpha: number): string {
 }
 
 /**
- * Screen background: three soft glows of the theme colour for the glass cards to frost over. They're on the
- * screen, not the scroll content, so they stay put while cards slide across them like glass over light.
- * Each glow fades to its own colour at zero alpha; fading to `transparent` (black) would grey the edges.
+ * Screen background: three fixed glows of the theme colour for the glass to frost over. Each fades to
+ * its own colour at zero alpha; `transparent` (black) would grey the edges.
  */
 export function screenBackground(theme: AppTheme): ViewStyle {
   const strength = theme.dark ? 0.55 : 0.75;
@@ -126,79 +124,7 @@ export function screenBackground(theme: AppTheme): ViewStyle {
 
 export const transparentHeader: ViewStyle = { backgroundColor: 'transparent' };
 
-/**
- * The unfilled part of a progress ring. In light mode a dark wash rather than the pale surfaceVariant,
- * which is about as light as the glows and see-through glass behind it and disappears into them.
- */
+/** A progress ring's unfilled track: a dark wash in light mode, where surfaceVariant vanishes into the glows. */
 export function ringTrack(theme: MD3Theme): string {
   return theme.dark ? theme.colors.surfaceVariant : withAlpha(theme.colors.onSurface, 0.12);
-}
-
-const CARD_RADIUS = 24;
-
-/**
- * Frosted glass tokens, the same frost as the floating tab bar's blur: `fill` is the tint expo-blur
- * lays over its blur at the bar's intensity (60), a near-white veil in light mode and a smoky one in
- * dark, even all over, with the bar's hairline outlineVariant rim. The shadows are kept faint and
- * wide, just enough to hold a pane's edge where it sits over plain background rather than a glow;
- * small things like the top-bar buttons get only a tight one, so nothing smudges below them.
- */
-const GLASS = {
-  light: {
-    fill: 'rgba(249, 249, 249, 0.47)',
-    shadow: '0px 1px 3px rgba(0, 0, 0, 0.03), 0px 6px 18px rgba(0, 0, 0, 0.05)',
-    smallShadow: '0px 1px 2px rgba(0, 0, 0, 0.05)',
-  },
-  dark: {
-    fill: 'rgba(25, 25, 25, 0.41)',
-    shadow: '0px 1px 3px rgba(0, 0, 0, 0.2), 0px 6px 18px rgba(0, 0, 0, 0.18)',
-    smallShadow: '0px 1px 2px rgba(0, 0, 0, 0.2)',
-  },
-};
-
-/** The glass colours themselves, for drawing glass in a shape of its own (see `GlassShape`). */
-export function glassTokens(theme: MD3Theme) {
-  return { ...(theme.dark ? GLASS.dark : GLASS.light), border: theme.colors.outlineVariant };
-}
-
-/**
- * Frosted glass without a shape. Behind a pane there's only the fixed glow background, which a blur
- * wouldn't change, so the tab bar's tint over it gives the same look without a blur pass per card.
- * - `card`: menu cards.
- * - `small`: buttons and other small panes: the same frost with only a tight shadow.
- * - `strong`: frosted nearly opaque, for a card floating over a dimmed screen with content behind.
- */
-export function glass(theme: MD3Theme, kind: 'card' | 'small' | 'strong' = 'card'): ViewStyle {
-  const g = glassTokens(theme);
-  const small = kind === 'small';
-  const fill = kind === 'strong' ? (theme.dark ? withAlpha(theme.colors.background, 0.8) : 'rgba(255, 255, 255, 0.8)') : g.fill;
-  return {
-    // Paper's iOS Surface paints its background colour on two stacked layers, which would double a
-    // translucent fill, so the fill is drawn as an image instead.
-    backgroundColor: 'transparent',
-    experimental_backgroundImage: `linear-gradient(${fill}, ${fill})`,
-    borderColor: g.border,
-    borderWidth: StyleSheet.hairlineWidth,
-    // Unlike `shadow*` and Android elevation, a box shadow is only drawn outside the pane, so it
-    // doesn't show through the fill as a dark smudge.
-    boxShadow: small ? g.smallShadow : g.shadow,
-  };
-}
-
-/** Frosted glass card, shared by every menu card so they read as one system. */
-export function glassCard(theme: MD3Theme): ViewStyle {
-  return { ...glass(theme), borderRadius: CARD_RADIUS };
-}
-
-/** Solid, raised card for leaderboards, so they stand up off the glass around them. */
-export function liftedCard(theme: MD3Theme): ViewStyle {
-  return {
-    backgroundColor: theme.dark ? theme.colors.elevation.level3 : theme.colors.surface,
-    borderRadius: CARD_RADIUS,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: theme.dark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.05)',
-    boxShadow: theme.dark
-      ? '0px 1px 3px rgba(0, 0, 0, 0.3), 0px 6px 16px rgba(0, 0, 0, 0.28)'
-      : '0px 1px 3px rgba(0, 0, 0, 0.05), 0px 6px 16px rgba(0, 0, 0, 0.08)',
-  };
 }
