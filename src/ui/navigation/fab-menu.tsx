@@ -1,7 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState, type ComponentProps } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Text, useTheme } from 'react-native-paper';
+import { Text } from 'react-native-paper';
 import Animated, {
   interpolate,
   interpolateColor,
@@ -13,8 +13,9 @@ import Animated, {
   type DerivedValue,
 } from 'react-native-reanimated';
 
-import { usePressed } from '@/hooks/use-pressed';
+import { useAppTheme } from '@/theme';
 import { motion } from '@/theme/motion';
+import { usePressed } from '@/ui/motion/use-pressed';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -26,7 +27,7 @@ type Props = { actions: FabMenuAction[]; bottom: number };
 
 /** Material 3 FAB menu: the FAB expands into a stack of labeled tonal buttons and turns into a close button. */
 export function FabMenu({ actions, bottom }: Props) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const [open, setOpen] = useState(false);
   const reduceMotion = useReducedMotion();
   // With reduced motion the menu fades in and out (quicker out) instead of unfolding.
@@ -102,7 +103,7 @@ type ItemProps = {
 };
 
 function FabMenuItem({ action, progress, order, still, onPress }: ItemProps) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const { pressed, onPressIn, onPressOut } = usePressed();
   const style = useAnimatedStyle(() => {
     const start = order * 0.15;

@@ -2,7 +2,8 @@ import { useId, type ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
-import { glassTokens, useAppTheme } from '@/theme';
+import { useAppTheme } from '@/theme';
+import { glassTokens } from '@/theme/surfaces';
 
 /** A few of Material 3 Expressive's shapes: scalloped, lobed and starry rounds. */
 export type ExpressiveShape = 'cookie' | 'clover' | 'flower' | 'puffy' | 'sunny' | 'burst';

@@ -4,9 +4,9 @@ import { Icon, Portal, Text } from 'react-native-paper';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { usePressed } from '@/hooks/use-pressed';
 import { useAppTheme, withAlpha } from '@/theme';
 import { motion } from '@/theme/motion';
+import { usePressed } from '@/ui/motion/use-pressed';
 
 /** Between the button and the menu, and the menu and the screen's edge. */
 const GAP = 6;

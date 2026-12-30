@@ -2,11 +2,12 @@ import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Card, Text } from 'react-native-paper';
 
-import { Collapsible } from '@/components/collapsible';
-import { Chevron } from '@/components/collapsible-section';
-import { PressableScale } from '@/components/pressable-scale';
-import { SwapText } from '@/components/swap-text';
-import { glassCard, useAppTheme } from '@/theme';
+import { useAppTheme } from '@/theme';
+import { glassCard } from '@/theme/surfaces';
+import { SwapText } from '@/ui/motion/swap-text';
+import { PressableScale } from '@/ui/primitives/pressable-scale';
+import { Collapsible } from '@/ui/surfaces/collapsible';
+import { Chevron } from '@/ui/surfaces/collapsible-section';
 
 type Props = {
   title: string;

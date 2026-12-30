@@ -1,9 +1,9 @@
 import { ScrollView, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { Text } from 'react-native-paper';
 
-import { PressableScale } from '@/components/pressable-scale';
-import type { YearMedals } from '@/lib/api';
-import { glass, useAppTheme, withAlpha } from '@/theme';
+import { useAppTheme, withAlpha } from '@/theme';
+import { glass } from '@/theme/surfaces';
+import { PressableScale } from '@/ui/primitives/pressable-scale';
 
 /**
  * A filter chip. A main one is filled with the theme's colour when chosen; a `small` one is outlined,
@@ -57,26 +57,6 @@ export function FilterChip({
   );
 }
 
-/** Medals filtered to a year, or null for all time. */
-export type MedalYear = number | null;
-
-/** The years to filter medals by: every year with medals, and this one, newest first. */
-export function medalYears(medals: readonly Pick<YearMedals, 'year'>[]): number[] {
-  return [...new Set([new Date().getFullYear(), ...medals.map((m) => m.year)])].sort((a, b) => b - a);
-}
-
-/** Medals added up over the chosen year, or all time. */
-export function medalsIn(medals: readonly YearMedals[], year: MedalYear): Omit<YearMedals, 'year'> {
-  const total = { gold: 0, silver: 0, bronze: 0 };
-  for (const m of medals) {
-    if (year !== null && m.year !== year) continue;
-    total.gold += m.gold;
-    total.silver += m.silver;
-    total.bronze += m.bronze;
-  }
-  return total;
-}
-
 /** "All time" and then a pill per year, in a row that scrolls sideways once there are many. */
 export function YearFilter({
   years,
@@ -87,8 +67,8 @@ export function YearFilter({
   contentStyle,
 }: {
   years: readonly number[];
-  value: MedalYear;
-  onChange: (year: MedalYear) => void;
+  value: number | null;
+  onChange: (year: number | null) => void;
   small?: boolean;
   style?: StyleProp<ViewStyle>;
   contentStyle?: StyleProp<ViewStyle>;

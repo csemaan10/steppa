@@ -15,9 +15,10 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 
-import { usePressed } from '@/hooks/use-pressed';
-import { glass, useAppTheme } from '@/theme';
+import { useAppTheme } from '@/theme';
 import { motion } from '@/theme/motion';
+import { glass } from '@/theme/surfaces';
+import { usePressed } from '@/ui/motion/use-pressed';
 
 const SIZE = 40;
 const ROUND = SIZE / 2;

@@ -2,8 +2,7 @@ import { BlurView } from 'expo-blur';
 import { createRef, type RefObject } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
-import { glassTokens, useAppTheme, withAlpha } from '@/theme';
-import type { MD3Theme } from 'react-native-paper';
+import { useAppTheme, withAlpha } from '@/theme';
 
 /**
  * The tab screens' blur target (a BlurTargetView in the tabs layout). Android only blurs what's inside
@@ -35,16 +34,4 @@ export function Frost({ target = tabsBlurTarget }: { target?: RefObject<View | n
       style={StyleSheet.absoluteFill}
     />
   );
-}
-
-/** The rim and shadow of a pane drawn with <Frost />: like glass(), minus the fill, which the blur brings. */
-export function frostPane(theme: MD3Theme) {
-  const g = glassTokens(theme);
-  return {
-    backgroundColor: 'transparent',
-    borderColor: g.border,
-    borderWidth: StyleSheet.hairlineWidth,
-    boxShadow: g.shadow,
-    overflow: 'hidden' as const,
-  };
 }

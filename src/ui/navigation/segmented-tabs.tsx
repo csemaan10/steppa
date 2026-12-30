@@ -1,9 +1,9 @@
 import { StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
 
-import { PressableScale } from '@/components/pressable-scale';
-import { solidFill } from '@/components/shop/item-tile';
-import { glass, useAppTheme } from '@/theme';
+import { useAppTheme } from '@/theme';
+import { glass, solidFill } from '@/theme/surfaces';
+import { PressableScale } from '@/ui/primitives/pressable-scale';
 
 /**
  * Tabs as one segmented bar on glass, each the same width: the chosen one sits on a solid fill with

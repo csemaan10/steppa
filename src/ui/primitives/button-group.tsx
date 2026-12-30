@@ -1,7 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useRef, useState, type ComponentProps, type RefObject } from 'react';
 import { Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
-import { Text, useTheme } from 'react-native-paper';
+import { Text } from 'react-native-paper';
 import Animated, {
   useAnimatedReaction,
   useAnimatedStyle,
@@ -12,9 +12,9 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 
-import { Frost } from '@/components/frost';
-import { withAlpha } from '@/theme';
+import { withAlpha, useAppTheme } from '@/theme';
 import { motion } from '@/theme/motion';
+import { Frost } from '@/ui/surfaces/frost';
 
 type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
 
@@ -49,7 +49,7 @@ const FLOATING_PADDING = 4;
  * glides: it fades in at the new choice.
  */
 export function ButtonGroup<T extends string>({ value, onChange, options, floating = false, blurTarget }: Props<T>) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const height = floating ? FLOATING_HEIGHT : HEIGHT;
   const pad = floating ? FLOATING_PADDING : PADDING;
   const thumbHeight = height - pad * 2;
@@ -206,7 +206,7 @@ type SegmentProps<T extends string> = {
 };
 
 function Segment<T extends string>({ option, x, width, height, thumbX, fade, held, selected, onPress }: SegmentProps<T>) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   // How much of this option the thumb covers, 0 to 1: its label turns chosen by that much.
   const onThumb = useAnimatedStyle(() => {
     const covered = width ? Math.max(0, 1 - Math.abs(thumbX.value - x) / width) : 0;

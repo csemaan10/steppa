@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 import { Pressable, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { interpolate, useAnimatedStyle } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
-import { usePressed } from '@/hooks/use-pressed';
+import { usePressScale } from '@/ui/motion/use-press-scale';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-type Props = Omit<PressableProps, 'style' | 'children'> & {
+type PressableScaleProps = Omit<PressableProps, 'style' | 'children'> & {
   style?: StyleProp<ViewStyle>;
   children?: ReactNode;
   /** How far it dips while held. */
@@ -14,11 +14,8 @@ type Props = Omit<PressableProps, 'style' | 'children'> & {
 };
 
 /** Expressive press feedback for big tappable things like cards: dips on touch-down, springs back on release. */
-export function PressableScale({ style, pressedScale = 0.98, onPressIn, onPressOut, children, ...rest }: Props) {
-  const press = usePressed();
-  const animated = useAnimatedStyle(() => ({
-    transform: [{ scale: interpolate(press.pressed.value, [0, 1], [1, pressedScale]) }],
-  }));
+export function PressableScale({ style, pressedScale = 0.98, onPressIn, onPressOut, children, ...rest }: PressableScaleProps) {
+  const press = usePressScale(pressedScale);
 
   return (
     <AnimatedPressable
@@ -31,7 +28,7 @@ export function PressableScale({ style, pressedScale = 0.98, onPressIn, onPressO
         press.onPressOut();
         onPressOut?.(e);
       }}
-      style={[style, animated]}>
+      style={[style, press.scale]}>
       {children}
     </AnimatedPressable>
   );

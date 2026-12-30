@@ -3,8 +3,8 @@ import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'rea
 import { ActivityIndicator, Icon, Text } from 'react-native-paper';
 import Animated, { interpolate, useAnimatedStyle } from 'react-native-reanimated';
 
-import { usePressed } from '@/hooks/use-pressed';
 import { useAppTheme, withAlpha } from '@/theme';
+import { usePressed } from '@/ui/motion/use-pressed';
 
 type Mode = 'text' | 'outlined' | 'contained' | 'contained-tonal';
 

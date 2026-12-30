@@ -4,9 +4,9 @@ import { AppState, BackHandler, Platform, useWindowDimensions, type View } from 
 import { interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 
 import { motion } from '@/theme/motion';
+import { radius } from '@/theme/tokens';
 
 const INSET = 16;
-const RADIUS = 16;
 /** About when the expand spring has landed, to switch to the static full-screen styles. */
 const OPEN_MS = 340;
 /** About when the collapse spring is back in the card (the content has long faded by then). */
@@ -132,7 +132,7 @@ export function useExpandTransition(originY?: string, originHeight?: string) {
       left: INSET * (1 - p),
       width: width - INSET * 2 * (1 - p),
       height: h + (height - h) * p,
-      borderRadius: RADIUS * (1 - p),
+      borderRadius: radius.md * (1 - p),
       overflow: 'hidden',
     };
   });

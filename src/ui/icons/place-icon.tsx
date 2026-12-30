@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Glyph } from '@/components/glyph';
 import { placeIconFor } from '@/lib/place-icons';
+import { Glyph } from '@/ui/icons/glyph';
 
 /** A place's drawn icon (src/lib/place-icons) in one colour, `size` across; its emoji if it has none. */
 export function PlaceIcon({ emoji, size = 24, color }: { emoji: string; size?: number; color: string }) {

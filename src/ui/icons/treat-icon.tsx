@@ -1,7 +1,7 @@
 import Svg, { Path } from 'react-native-svg';
 
-import { TREAT } from '@/components/game/colors';
 import { TREAT_ICON } from '@/lib/world/treat-icon';
+import { TREAT } from '@/theme/game-colors';
 
 /** Chocolate chips, darker than the cookie's own deep shade. */
 const CHIPS = '#7A4310';

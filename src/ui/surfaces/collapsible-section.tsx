@@ -1,12 +1,13 @@
 import { useEffect, type ReactNode } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
-import { Icon, Text, useTheme } from 'react-native-paper';
+import { Icon, Text } from 'react-native-paper';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
-import { Collapsible } from '@/components/collapsible';
-import { PressableScale } from '@/components/pressable-scale';
-import { SwapText } from '@/components/swap-text';
+import { useAppTheme } from '@/theme';
 import { motion } from '@/theme/motion';
+import { SwapText } from '@/ui/motion/swap-text';
+import { PressableScale } from '@/ui/primitives/pressable-scale';
+import { Collapsible } from '@/ui/surfaces/collapsible';
 
 type Props = {
   title: string;
@@ -25,7 +26,7 @@ type Props = {
  * header dips while held, and the summary crossfades when a pick inside changes it.
  */
 export function CollapsibleSection({ title, summary, accessory, expanded, onToggle, onLayout, children }: Props) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   return (
     <View style={[styles.box, { borderColor: theme.colors.outlineVariant }]} onLayout={onLayout}>
       <PressableScale

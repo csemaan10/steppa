@@ -1,22 +1,12 @@
 import { useEffect, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Card, Icon, Text } from 'react-native-paper';
-import Animated, {
-  Easing,
-  FadeIn,
-  FadeOut,
-  interpolate,
-  LinearTransition,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut, LinearTransition, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { usePressed } from '@/hooks/use-pressed';
-import { glassCard, useAppTheme } from '@/theme';
-
-/** Material's standard easing, for opening and closing. */
-const STANDARD = Easing.bezier(0.2, 0, 0, 1);
+import { useAppTheme } from '@/theme';
+import { glassCard } from '@/theme/surfaces';
+import { easing } from '@/theme/tokens';
+import { usePressScale } from '@/ui/motion/use-press-scale';
 
 /**
  * A section folded down to a line or two: its title, a count on the right and a summary underneath,
@@ -47,16 +37,15 @@ export function PreviewCard({
 }) {
   const theme = useAppTheme();
   const muted = { color: theme.colors.onSurfaceVariant };
-  const { pressed, onPressIn, onPressOut } = usePressed();
+  const { onPressIn, onPressOut, scale: press } = usePressScale(0.98);
   const open = useSharedValue(expanded ? 1 : 0);
   useEffect(() => {
-    open.set(withTiming(expanded ? 1 : 0, { duration: 250, easing: STANDARD }));
+    open.set(withTiming(expanded ? 1 : 0, { duration: 250, easing: easing.standard }));
   }, [open, expanded]);
   const chevron = useAnimatedStyle(() => ({ transform: [{ rotate: `${open.get() * 180}deg` }] }));
-  const press = useAnimatedStyle(() => ({ transform: [{ scale: interpolate(pressed.get(), [0, 1], [1, 0.98]) }] }));
 
   return (
-    <Animated.View layout={LinearTransition.duration(250).easing(STANDARD)} style={press}>
+    <Animated.View layout={LinearTransition.duration(250).easing(easing.standard)} style={press}>
       <Card mode="contained" style={glassCard(theme)}>
         <Pressable
           onPress={onToggle}

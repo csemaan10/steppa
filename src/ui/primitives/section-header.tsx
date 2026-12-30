@@ -2,8 +2,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Icon, Text } from 'react-native-paper';
 import Animated, { interpolate, useAnimatedStyle } from 'react-native-reanimated';
 
-import { usePressed } from '@/hooks/use-pressed';
 import { useAppTheme, withAlpha } from '@/theme';
+import { usePressed } from '@/ui/motion/use-pressed';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 

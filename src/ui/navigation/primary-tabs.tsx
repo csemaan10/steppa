@@ -1,10 +1,12 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useState, type ComponentProps } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Text, useTheme } from 'react-native-paper';
+import { Text } from 'react-native-paper';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSpring, type SharedValue } from 'react-native-reanimated';
 
 import { motion } from '@/theme/motion';
+
+import { useAppTheme } from '@/theme';
 
 type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
 
@@ -33,7 +35,7 @@ type Box = { x: number; width: number };
  * position while swiping, or otherwise one of the tabs' own that springs to the chosen tab.
  */
 export function PrimaryTabs<T extends string>({ value, onChange, tabs, position }: Props<T>) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const [tabBoxes, setTabBoxes] = useState<Partial<Record<T, Box>>>({});
   const [contentBoxes, setContentBoxes] = useState<Partial<Record<T, Box>>>({});
 
@@ -103,7 +105,7 @@ type TabProps<T extends string> = {
  * the colour moves in step with the indicator instead of switching when the tap lands.
  */
 function Tab<T extends string>({ tab: t, index, live, active, onPress, onTabLayout, onContentLayout }: TabProps<T>) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const on = useAnimatedStyle(() => ({ opacity: Math.max(0, 1 - Math.abs(live.value - index)) }));
   const label = (color: string) => (
     <Text variant="titleSmall" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ color }}>

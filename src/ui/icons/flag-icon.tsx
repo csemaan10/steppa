@@ -1,13 +1,13 @@
 import { useId } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { useTheme } from 'react-native-paper';
 import Svg, { ClipPath, Defs, G, LinearGradient, Path, Stop } from 'react-native-svg';
 
-import { ColorPaths, GlyphPaths } from '@/components/glyph';
 import { COUNTRY_FLAGS, FLAG, FLAG_OUTLINE, LAND_SKIES } from '@/lib/flag-art';
 import { roundRect } from '@/lib/icon-art';
 import { SKIES } from '@/lib/journeys';
 import { placeIconFor } from '@/lib/place-icons';
+import { useAppTheme } from '@/theme';
+import { ColorPaths, GlyphPaths } from '@/ui/icons/glyph';
 
 const RIM = roundRect(FLAG.x + 0.5, FLAG.y + 0.5, FLAG.w - 1, FLAG.h - 1, FLAG.r - 0.5);
 
@@ -16,7 +16,7 @@ const RIM = roundRect(FLAG.x + 0.5, FLAG.y + 0.5, FLAG.w - 1, FLAG.h - 1, FLAG.r
  * `size` is the square it sits in; the flag is 7/8 of that wide. Falls back to the emoji.
  */
 export function FlagIcon({ flag, size = 24 }: { flag: string; size?: number }) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   const country = COUNTRY_FLAGS[flag];
   const sky = LAND_SKIES[flag];

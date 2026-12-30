@@ -5,9 +5,10 @@ import type { TabTriggerSlotProps } from 'expo-router/ui';
 import type { ComponentProps, ReactNode, RefObject } from 'react';
 import { createContext, use, useEffect } from 'react';
 import { AppState, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { useTheme } from 'react-native-paper';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring, type WithSpringConfig } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { useAppTheme } from '@/theme';
 
 const BUTTON_WIDTH = 74;
 const BUTTON_HEIGHT = 56;
@@ -69,7 +70,7 @@ type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
 type Props = { blurTarget: RefObject<View | null>; tabs: string[]; children: ReactNode };
 
 export function FloatingTabBar({ blurTarget, tabs, children }: Props) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const insets = useSafeAreaInsets();
   const buttonWidth = buttonWidthFor(useWindowDimensions().width, tabs.length);
   const activeTab = useActiveTab(tabs);
@@ -132,7 +133,7 @@ type TabButtonProps = TabTriggerSlotProps & {
 };
 
 export function TabButton({ name, icon, activeIcon, label, isFocused: _stale, ...props }: TabButtonProps) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const isFocused = use(ActiveTabContext) === name;
   const width = use(ButtonWidthContext);
   return (

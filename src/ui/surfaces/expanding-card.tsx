@@ -4,15 +4,16 @@ import { Portal, Text } from 'react-native-paper';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Frost, frostPane } from '@/components/frost';
-import { GlassAction } from '@/components/glass-action';
 import { useAppTheme } from '@/theme';
 import { motion } from '@/theme/motion';
+import { frostPane } from '@/theme/surfaces';
+import { radius } from '@/theme/tokens';
+import { Frost } from '@/ui/surfaces/frost';
+import { GlassAction } from '@/ui/surfaces/glass-action';
 
 export type Rect = { x: number; y: number; width: number; height: number };
 
 const MARGIN = 12;
-const RADIUS = 28;
 const HEADER_HEIGHT = 64;
 /** Long enough for the collapse spring to settle before the card unmounts. */
 const CLOSE_MS = 260;
@@ -132,7 +133,7 @@ export function ExpandingCard({ origin, title, subtitle, onClose, children }: Pr
 }
 
 const styles = StyleSheet.create({
-  card: { position: 'absolute', borderRadius: RADIUS, overflow: 'hidden' },
+  card: { position: 'absolute', borderRadius: radius.sheet, overflow: 'hidden' },
   content: { position: 'absolute' },
   header: { height: HEADER_HEIGHT, flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 20, paddingRight: 8 },
   flex: { flex: 1 },
