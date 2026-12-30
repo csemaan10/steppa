@@ -4,16 +4,17 @@ import { ActivityIndicator, Text } from 'react-native-paper';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button } from '@/components/button';
-import { GlassAction } from '@/components/glass-action';
-import { PressableScale } from '@/components/pressable-scale';
 import { CostumeCarousel } from '@/components/wrapped/costume-carousel';
 import { WRAPPED_THEMES, type WrappedThemeKey } from '@/components/wrapped/themes';
 import { WrappedThemeContext } from '@/components/wrapped/themes/parts';
 import type { CharacterLook } from '@/lib/character';
 import type { CostumeKey } from '@/lib/costumes';
-import { glassCard, screenBackground, useAppTheme } from '@/theme';
+import { screenBackground, useAppTheme } from '@/theme';
 import { enter, layoutMove } from '@/theme/motion';
+import { glassCard } from '@/theme/surfaces';
+import { Button } from '@/ui/primitives/button';
+import { PressableScale } from '@/ui/primitives/pressable-scale';
+import { GlassAction } from '@/ui/surfaces/glass-action';
 
 type Props = {
   /** The look picked before, if any: it starts selected. */
@@ -32,7 +33,7 @@ const SIDES = 20;
  * on live, and the look if there's more than one. The chosen one suits up from their own clothes
  * and moves; the rest stand still, so a screen full of characters stays light.
  */
-export function ThemePicker({ initial, initialCostume, me, onPick, onClose }: Props) {
+export function WrappedThemePicker({ initial, initialCostume, me, onPick, onClose }: Props) {
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
   const { width, height, fontScale } = useWindowDimensions();

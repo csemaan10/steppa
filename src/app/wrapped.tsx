@@ -12,7 +12,7 @@ import { WrappedIntro } from '@/components/wrapped/intro';
 import { DoomsdayOmen } from '@/components/wrapped/omen';
 import { RivalGlint } from '@/components/wrapped/rival-glint';
 import { SharePage } from '@/components/wrapped/share-card';
-import { ThemePicker } from '@/components/wrapped/theme-picker';
+import { WrappedThemePicker } from '@/components/wrapped/wrapped-theme-picker';
 import {
   readWrappedTheme,
   saveWrappedTheme,
@@ -118,7 +118,7 @@ export default function WrappedScreen() {
 
   if (picking || !choice) {
     return (
-      <ThemePicker
+      <WrappedThemePicker
         initial={choice}
         initialCostume={costume}
         me={me}

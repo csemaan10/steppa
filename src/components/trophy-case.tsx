@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Card, Text, useTheme } from 'react-native-paper';
+import { Card, Text } from 'react-native-paper';
 
 import { MedalIcon } from '@/components/award-icons';
-import { medalsIn, medalYears, YearFilter, type MedalYear } from '@/components/filter-chip';
-import { SwapText } from '@/components/swap-text';
+import { medalsIn, medalYears, type MedalYear } from '@/components/medals';
 import type { ProfileStats } from '@/lib/api';
-import { glassCard } from '@/theme';
+import { useAppTheme } from '@/theme';
+import { glassCard } from '@/theme/surfaces';
+import { SwapText } from '@/ui/motion/swap-text';
+import { YearFilter } from '@/ui/primitives/filter-chip';
 
 const MEDALS = [
   { key: 'gold', label: 'Gold' },
@@ -16,7 +18,7 @@ const MEDALS = [
 
 /** A player's medals across their groups: all time, or in the year picked from the pills. */
 export function TrophyCase({ stats }: { stats: ProfileStats }) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const [year, setYear] = useState<MedalYear>(null);
   const byYear = stats.medals_by_year;
   const years = useMemo(() => (byYear ? medalYears(byYear) : []), [byYear]);
